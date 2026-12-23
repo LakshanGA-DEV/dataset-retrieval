@@ -184,6 +184,43 @@ def test_huggingface_contract():
     assert item.name == "My Data" and item.tasks == ["classification"] and item.access == "auth_required"
 
 
+REJECTED = [
+    {"message": [{"id": "120", "key": "Invalid value", "value": "The provided parameter value is not valid"}]}
+]
+
+
+def worldbank_with_codes(*codes, known=()):
+    """Search lists `codes`; the indicator endpoint rejects any request naming a code not in `known`."""
+
+    def handler(request):
+        path = request.url.path
+        if "/search/" in path:
+            variables = [{"id": c, "name": "Cereal yield"} for c in codes]
+            return httpx.Response(
+                200, json={"source": [{"concept": [{"id": "Series", "variable": variables}]}]}
+            )
+        asked = path.rsplit("/", 1)[-1].split(";")
+        if not set(asked) <= set(known):
+            return httpx.Response(200, json=REJECTED)
+        rows = [{"id": c, "name": c, "topics": []} for c in asked]
+        return httpx.Response(200, json=[{"total": len(rows)}, rows])
+
+    return handler
+
+
+async def test_worldbank_one_rejected_code_does_not_hide_the_others(settings):
+    handler = worldbank_with_codes("A.GOOD", "B.BAD", known={"A.GOOD"})
+    result = await WorldBank(settings, http(handler)).search(queries("cereal yield"), 5)
+    assert result.status == "success"
+    assert [r.external_id for r in result.records] == ["A.GOOD"]
+
+
+async def test_worldbank_rejecting_every_code_is_not_reported_as_success(settings):
+    handler = worldbank_with_codes("B.BAD", "C.BAD")
+    result = await WorldBank(settings, http(handler)).search(queries("cereal yield"), 5)
+    assert result.status == "failed" and not result.records
+
+
 async def test_worldbank_search_then_details(settings):
     seen = []
 

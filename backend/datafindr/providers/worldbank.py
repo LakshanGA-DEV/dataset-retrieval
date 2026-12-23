@@ -3,12 +3,14 @@
 Each indicator is a country-by-year table, so it is presented as a dataset of its own.
 """
 
+import asyncio
 from urllib.parse import quote
 
 from ..normalize import parse_license
 from ..schemas import DatasetFile, DatasetRecord
 from ..text import clean_text, content_tokens
 from .base import Provider
+from .http import ProviderError
 
 API = "https://api.worldbank.org/v2"
 
@@ -29,13 +31,37 @@ class WorldBank(Provider):
         if not ids:
             return [], 0
         chosen = ids[: min(limit, 12)]
-        details = await self.get(
-            f"{API}/en/indicator/{';'.join(chosen)}",
+        rows = await self.indicator_rows(chosen)
+        if rows is None:
+            rows = await self.one_by_one(chosen)
+        return [self.parse(row) for row in rows], len(ids)
+
+    async def indicator_rows(self, codes: list[str]) -> list[dict] | None:
+        """Details of the given series, or None when the request is rejected.
+
+        A rejection arrives as HTTP 200 with a message in place of the rows.
+        """
+        answer = await self.get(
+            f"{API}/en/indicator/{';'.join(codes)}",
             {"format": "json", "per_page": 100, "source": 2},
             ttl=self.settings.catalog_ttl_seconds,
         )
-        rows = details[1] if isinstance(details, list) and len(details) > 1 else []
-        return [self.parse(row) for row in rows or []], len(ids)
+        if isinstance(answer, list) and len(answer) > 1:
+            return answer[1] or []
+        return None
+
+    async def one_by_one(self, codes: list[str]) -> list[dict]:
+        """The search can list a series that the details request refuses, which spoils a whole batch."""
+        answers = await asyncio.gather(
+            *(self.indicator_rows([code]) for code in codes), return_exceptions=True
+        )
+        rows = [row for answer in answers if isinstance(answer, list) for row in answer]
+        if rows:
+            return rows
+        for answer in answers:
+            if isinstance(answer, BaseException):
+                raise answer
+        raise ProviderError("The provider gave no details for its own search results.", "invalid")
 
     @staticmethod
     def series_ids(answer: object, query: str) -> list[str]:

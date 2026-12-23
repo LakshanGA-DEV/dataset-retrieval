@@ -16,6 +16,7 @@ Fixed: results
 - "News" was ignored as a subject, and words in Tamil, Hindi and accented scripts were cut into pieces
 - Text such as "p < 0.05 and q > 3" was damaged; several licences, dates and DOIs were not understood
 - Text-to-speech datasets were listed as speech recognition, and time-series classification as forecasting
+- World Bank returned nothing when its search listed one series that the details request refused
 
 Fixed: inspection
 - The first row was lost in files without column names, and the first column in files with row names
