@@ -1,0 +1,1013 @@
+{
+  "corpus_size": 377,
+  "projects": 44,
+  "label_status": "provisional: single pass, not independently reviewed",
+  "ranker": "hybrid-1.0",
+  "scoring": "suitability-1.0",
+  "ranking": {
+    "dev": {
+      "keyword_overlap": {
+        "precision@5": 0.4667,
+        "precision@5_ceiling": 0.65,
+        "recall@10": 0.7259,
+        "mrr": 0.8819,
+        "ndcg@10": 0.7012,
+        "ndcg@10_ci95": [
+          0.5662,
+          0.8193
+        ]
+      },
+      "bm25": {
+        "precision@5": 0.5,
+        "precision@5_ceiling": 0.65,
+        "recall@10": 0.8212,
+        "mrr": 0.9028,
+        "ndcg@10": 0.7876,
+        "ndcg@10_ci95": [
+          0.6493,
+          0.9092
+        ]
+      },
+      "relevance_without_lexicon": {
+        "precision@5": 0.55,
+        "precision@5_ceiling": 0.65,
+        "recall@10": 0.896,
+        "mrr": 0.9333,
+        "ndcg@10": 0.8464,
+        "ndcg@10_ci95": [
+          0.7061,
+          0.9637
+        ]
+      },
+      "relevance": {
+        "precision@5": 0.55,
+        "precision@5_ceiling": 0.65,
+        "recall@10": 0.9168,
+        "mrr": 0.9375,
+        "ndcg@10": 0.8874,
+        "ndcg@10_ci95": [
+          0.7502,
+          0.9786
+        ]
+      },
+      "suitability": {
+        "precision@5": 0.6,
+        "precision@5_ceiling": 0.65,
+        "recall@10": 0.9427,
+        "mrr": 0.9583,
+        "ndcg@10": 0.8976,
+        "ndcg@10_ci95": [
+          0.7917,
+          0.9735
+        ]
+      }
+    },
+    "test": {
+      "keyword_overlap": {
+        "precision@5": 0.2875,
+        "precision@5_ceiling": 0.6062,
+        "recall@10": 0.6088,
+        "mrr": 0.786,
+        "ndcg@10": 0.6124,
+        "ndcg@10_ci95": [
+          0.5079,
+          0.7179
+        ]
+      },
+      "bm25": {
+        "precision@5": 0.3813,
+        "precision@5_ceiling": 0.6062,
+        "recall@10": 0.7163,
+        "mrr": 0.9635,
+        "ndcg@10": 0.7576,
+        "ndcg@10_ci95": [
+          0.6828,
+          0.8236
+        ]
+      },
+      "relevance_without_lexicon": {
+        "precision@5": 0.4062,
+        "precision@5_ceiling": 0.6062,
+        "recall@10": 0.7908,
+        "mrr": 0.9125,
+        "ndcg@10": 0.7767,
+        "ndcg@10_ci95": [
+          0.7023,
+          0.8476
+        ]
+      },
+      "relevance": {
+        "precision@5": 0.4625,
+        "precision@5_ceiling": 0.6062,
+        "recall@10": 0.8174,
+        "mrr": 0.9271,
+        "ndcg@10": 0.8137,
+        "ndcg@10_ci95": [
+          0.7339,
+          0.8893
+        ]
+      },
+      "suitability": {
+        "precision@5": 0.45,
+        "precision@5_ceiling": 0.6062,
+        "recall@10": 0.8201,
+        "mrr": 0.9297,
+        "ndcg@10": 0.8242,
+        "ndcg@10_ci95": [
+          0.7466,
+          0.8949
+        ]
+      }
+    }
+  },
+  "retrieval": {
+    "dev": {
+      "recall_of_candidates": 0.966,
+      "ci95": [
+        0.9167,
+        1.0
+      ]
+    },
+    "test": {
+      "recall_of_candidates": 0.8407,
+      "ci95": [
+        0.767,
+        0.9078
+      ]
+    }
+  },
+  "interpretation": {
+    "domain": {
+      "correct": 42,
+      "wrong": 2,
+      "left_unknown": 0,
+      "accuracy": 0.9545
+    },
+    "task": {
+      "correct": 36,
+      "wrong": 0,
+      "left_unknown": 0,
+      "accuracy": 1.0
+    },
+    "modality": {
+      "correct": 34,
+      "wrong": 3,
+      "left_unknown": 1,
+      "accuracy": 0.8947
+    }
+  },
+  "per_project": [
+    {
+      "id": "p01",
+      "split": "dev",
+      "title": "House Price Prediction Using Regression",
+      "keyword_overlap": 0.5,
+      "bm25": 0.631,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "sklearn/california_housing:2",
+        "statsmodels/committee:0",
+        "tfds/radon:0",
+        "tfds/svhn_cropped:0",
+        "tfds/higgs:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 19
+    },
+    {
+      "id": "p02",
+      "split": "dev",
+      "title": "Sentiment Analysis of Movie Reviews",
+      "keyword_overlap": 0.655,
+      "bm25": 0.99,
+      "relevance_without_lexicon": 0.994,
+      "relevance": 0.99,
+      "suitability": 0.942,
+      "top": [
+        "tfds/imdb_reviews:2",
+        "tfds/sentiment140:1",
+        "tfds/opinion_abstracts:1",
+        "tfds/movie_rationales:2",
+        "tfds/amazon_us_reviews:1"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 11
+    },
+    {
+      "id": "p03",
+      "split": "dev",
+      "title": "Crop Yield Prediction",
+      "keyword_overlap": 0.826,
+      "bm25": 0.826,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 0.964,
+      "suitability": 1.0,
+      "top": [
+        "vega/barley:2",
+        "vega/wheat:1",
+        "tfds/beans:0",
+        "tfds/radon:0",
+        "tfds/answer_equivalence:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 13
+    },
+    {
+      "id": "p04",
+      "split": "dev",
+      "title": "Plant Leaf Disease Classification Using Deep Learning",
+      "keyword_overlap": 0.624,
+      "bm25": 0.653,
+      "relevance_without_lexicon": 0.934,
+      "relevance": 0.951,
+      "suitability": 0.967,
+      "top": [
+        "tfds/plant_village:2",
+        "tfds/cassava:2",
+        "tfds/plant_leaves:2",
+        "tfds/beans:2",
+        "tfds/plantae_k:2"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 37
+    },
+    {
+      "id": "p05",
+      "split": "dev",
+      "title": "Network Intrusion Detection with Machine Learning",
+      "keyword_overlap": 0.92,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "sklearn/kddcup99:2",
+        "tfds/kddcup99:2",
+        "tfds/criteo:0",
+        "tfds/open_images_challenge2019_detection:0",
+        "tfds/stl10:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 32
+    },
+    {
+      "id": "p06",
+      "split": "dev",
+      "title": "Neural Machine Translation from German to English",
+      "keyword_overlap": 0.138,
+      "bm25": 0.201,
+      "relevance_without_lexicon": 0.229,
+      "relevance": 0.217,
+      "suitability": 0.421,
+      "top": [
+        "tfds/mlqa:0",
+        "tfds/opus:2",
+        "tfds/xtreme_pawsx:0",
+        "tfds/xquad:0",
+        "tfds/tatoeba:1"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 49
+    },
+    {
+      "id": "p07",
+      "split": "dev",
+      "title": "Automatic Speech Recognition for English",
+      "keyword_overlap": 0.71,
+      "bm25": 0.799,
+      "relevance_without_lexicon": 0.731,
+      "relevance": 0.748,
+      "suitability": 0.806,
+      "top": [
+        "tfds/accentdb:1",
+        "tfds/librispeech:2",
+        "tfds/tedlium:2",
+        "tfds/speech_commands:1",
+        "tfds/spoken_digit:1"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 52
+    },
+    {
+      "id": "p08",
+      "split": "dev",
+      "title": "Handwritten Digit Recognition",
+      "keyword_overlap": 0.591,
+      "bm25": 0.734,
+      "relevance_without_lexicon": 0.709,
+      "relevance": 0.885,
+      "suitability": 0.925,
+      "top": [
+        "sklearn/digits:2",
+        "tfds/svhn_cropped:1",
+        "tfds/binary_alpha_digits:2",
+        "tfds/cmaterdb:2",
+        "tfds/omniglot:1"
+      ],
+      "retrieval_recall": 0.75,
+      "retrieved": 26
+    },
+    {
+      "id": "p09",
+      "split": "dev",
+      "title": "Predicting the Burned Area of Forest Fires",
+      "keyword_overlap": 1.0,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/forest_fires:2",
+        "vega/la-riots:0",
+        "sklearn/covtype:0",
+        "vega/iowa-electricity:0",
+        "tfds/cs_restaurants:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 8
+    },
+    {
+      "id": "p10",
+      "split": "dev",
+      "title": "Credit Risk Assessment for Loan Applicants",
+      "keyword_overlap": 0.797,
+      "bm25": 0.964,
+      "relevance_without_lexicon": 0.964,
+      "relevance": 1.0,
+      "suitability": 0.964,
+      "top": [
+        "tfds/german_credit_numeric:2",
+        "vega/wheat:0",
+        "statsmodels/ccard:1",
+        "tfds/protein_net:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 11
+    },
+    {
+      "id": "p11",
+      "split": "dev",
+      "title": "Forecasting Atmospheric CO2 Levels",
+      "keyword_overlap": 1.0,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "statsmodels/co2:2",
+        "tfds/ble_wind_field:0",
+        "tfds/smart_buildings:0",
+        "statsmodels/elnino:0",
+        "vega/us-employment:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 19
+    },
+    {
+      "id": "p12",
+      "split": "dev",
+      "title": "Abstractive News Summarization",
+      "keyword_overlap": 0.654,
+      "bm25": 0.653,
+      "relevance_without_lexicon": 0.597,
+      "relevance": 0.895,
+      "suitability": 0.745,
+      "top": [
+        "tfds/newsroom:2",
+        "tfds/big_patent:1",
+        "tfds/billsum:1",
+        "tfds/samsum:1",
+        "tfds/booksum:1"
+      ],
+      "retrieval_recall": 0.842,
+      "retrieved": 50
+    },
+    {
+      "id": "p13",
+      "split": "test",
+      "title": "Breast Cancer Diagnosis Using Machine Learning",
+      "keyword_overlap": 0.386,
+      "bm25": 0.554,
+      "relevance_without_lexicon": 0.815,
+      "relevance": 0.754,
+      "suitability": 0.881,
+      "top": [
+        "sklearn/breast_cancer:2",
+        "statsmodels/cancer:1",
+        "tfds/cbis_ddsm:2",
+        "tfds/plant_village:0",
+        "tfds/cassava:0"
+      ],
+      "retrieval_recall": 0.75,
+      "retrieved": 11
+    },
+    {
+      "id": "p14",
+      "split": "test",
+      "title": "Pneumonia Detection from Chest X-ray Images",
+      "keyword_overlap": 0.92,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/pneumonia_mnist:2",
+        "tfds/chexpert:2",
+        "statsmodels/china_smoking:0",
+        "tfds/covid19sum:0",
+        "tfds/radon:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 21
+    },
+    {
+      "id": "p15",
+      "split": "test",
+      "title": "Survival Analysis of Heart Transplant Patients",
+      "keyword_overlap": 1.0,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "statsmodels/heart:2",
+        "tfds/plant_village:0",
+        "sklearn/diabetes:0",
+        "tfds/cassava:0",
+        "tfds/beans:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 11
+    },
+    {
+      "id": "p16",
+      "split": "test",
+      "title": "Malaria Parasite Detection in Blood Smear Images",
+      "keyword_overlap": 0.797,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/malaria:2",
+        "tfds/bccd:1",
+        "tfds/caltech101:0",
+        "tfds/stl10:0",
+        "tfds/kitti:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 10
+    },
+    {
+      "id": "p17",
+      "split": "test",
+      "title": "Predicting Diabetes Progression",
+      "keyword_overlap": 1.0,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "sklearn/diabetes:2",
+        "tfds/genomics_ood:0",
+        "tfds/gem:0",
+        "tfds/lm1b:0",
+        "tfds/abstract_reasoning:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 9
+    },
+    {
+      "id": "p18",
+      "split": "test",
+      "title": "Flower Species Classification",
+      "keyword_overlap": 0.349,
+      "bm25": 0.632,
+      "relevance_without_lexicon": 0.589,
+      "relevance": 0.462,
+      "suitability": 0.499,
+      "top": [
+        "sklearn/covtype:0",
+        "tfds/oxford_flowers102:2",
+        "tfds/oxford_iiit_pet:0",
+        "tfds/plant_village:0",
+        "sklearn/iris:2"
+      ],
+      "retrieval_recall": 0.571,
+      "retrieved": 31
+    },
+    {
+      "id": "p19",
+      "split": "test",
+      "title": "Dog Breed Identification from Photos",
+      "keyword_overlap": 0.556,
+      "bm25": 0.754,
+      "relevance_without_lexicon": 0.907,
+      "relevance": 0.834,
+      "suitability": 0.907,
+      "top": [
+        "tfds/oxford_iiit_pet:2",
+        "tfds/stanford_dogs:2",
+        "tfds/pet_finder:0",
+        "tfds/smallnorb:0",
+        "tfds/youtube_vis:0"
+      ],
+      "retrieval_recall": 0.667,
+      "retrieved": 8
+    },
+    {
+      "id": "p20",
+      "split": "test",
+      "title": "Land Use Classification from Satellite Imagery",
+      "keyword_overlap": 0.531,
+      "bm25": 0.648,
+      "relevance_without_lexicon": 0.961,
+      "relevance": 0.961,
+      "suitability": 0.961,
+      "top": [
+        "tfds/resisc45:2",
+        "tfds/uc_merced:2",
+        "tfds/so2sat:2",
+        "tfds/eurosat:2",
+        "tfds/bigearthnet:2"
+      ],
+      "retrieval_recall": 0.833,
+      "retrieved": 50
+    },
+    {
+      "id": "p21",
+      "split": "test",
+      "title": "Object Detection for Autonomous Driving",
+      "keyword_overlap": 0.631,
+      "bm25": 0.615,
+      "relevance_without_lexicon": 0.479,
+      "relevance": 0.662,
+      "suitability": 0.703,
+      "top": [
+        "tfds/kitti:2",
+        "tfds/open_images_v4:1",
+        "tfds/flic:0",
+        "tfds/lvis:0",
+        "tfds/cityscapes:1"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 37
+    },
+    {
+      "id": "p22",
+      "split": "test",
+      "title": "Face Recognition System",
+      "keyword_overlap": 0.462,
+      "bm25": 0.886,
+      "relevance_without_lexicon": 0.913,
+      "relevance": 0.913,
+      "suitability": 0.913,
+      "top": [
+        "sklearn/lfw:2",
+        "sklearn/olivetti_faces:2",
+        "tfds/celeb_a:1",
+        "sklearn/digits:0",
+        "tfds/wider_face:1"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 49
+    },
+    {
+      "id": "p23",
+      "split": "test",
+      "title": "Question Answering over Wikipedia Articles",
+      "keyword_overlap": 0.666,
+      "bm25": 0.769,
+      "relevance_without_lexicon": 0.826,
+      "relevance": 0.849,
+      "suitability": 0.76,
+      "top": [
+        "tfds/squad:2",
+        "tfds/natural_questions:2",
+        "tfds/quac:2",
+        "tfds/natural_questions_open:2",
+        "tfds/trivia_qa:2"
+      ],
+      "retrieval_recall": 0.8,
+      "retrieved": 55
+    },
+    {
+      "id": "p24",
+      "split": "test",
+      "title": "Toxic Comment Detection on Social Media",
+      "keyword_overlap": 0.0,
+      "bm25": 0.235,
+      "relevance_without_lexicon": 0.235,
+      "relevance": 0.235,
+      "suitability": 0.202,
+      "top": [
+        "tfds/reddit_disentanglement:0",
+        "tfds/goemotions:0",
+        "tfds/reddit_tifu:0",
+        "tfds/real_toxicity_prompts:1",
+        "tfds/sentiment140:0"
+      ],
+      "retrieval_recall": 0.333,
+      "retrieved": 31
+    },
+    {
+      "id": "p25",
+      "split": "test",
+      "title": "Music Genre Classification",
+      "keyword_overlap": 0.0,
+      "bm25": 0.502,
+      "relevance_without_lexicon": 0.634,
+      "relevance": 0.699,
+      "suitability": 0.683,
+      "top": [
+        "tfds/gtzan_music_speech:1",
+        "tfds/userlibri_audio_data:0",
+        "tfds/gtzan:2",
+        "tfds/libritts:0",
+        "tfds/ljspeech:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 41
+    },
+    {
+      "id": "p26",
+      "split": "test",
+      "title": "Emotion Recognition from Speech",
+      "keyword_overlap": 0.493,
+      "bm25": 0.816,
+      "relevance_without_lexicon": 0.424,
+      "relevance": 0.973,
+      "suitability": 0.969,
+      "top": [
+        "tfds/crema_d:2",
+        "tfds/savee:2",
+        "sklearn/lfw:0",
+        "sklearn/olivetti_faces:0",
+        "tfds/celeb_a:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 38
+    },
+    {
+      "id": "p27",
+      "split": "test",
+      "title": "Movie Recommendation System Using Collaborative Filtering",
+      "keyword_overlap": 0.413,
+      "bm25": 0.826,
+      "relevance_without_lexicon": 0.521,
+      "relevance": 0.964,
+      "suitability": 0.964,
+      "top": [
+        "tfds/movielens:2",
+        "tfds/imdb_reviews:0",
+        "tfds/amazon_us_reviews:1",
+        "tfds/natural_instructions:0",
+        "tfds/dices:0"
+      ],
+      "retrieval_recall": 0.5,
+      "retrieved": 18
+    },
+    {
+      "id": "p28",
+      "split": "test",
+      "title": "Stock Price Forecasting with LSTM",
+      "keyword_overlap": 0.387,
+      "bm25": 0.613,
+      "relevance_without_lexicon": 0.613,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "vega/ohlc:2",
+        "vega/stocks:2",
+        "statsmodels/copper:0",
+        "tfds/diamonds:0",
+        "vega/wheat:0"
+      ],
+      "retrieval_recall": 0.5,
+      "retrieved": 6
+    },
+    {
+      "id": "p29",
+      "split": "test",
+      "title": "Daily Temperature and Rainfall Forecasting",
+      "keyword_overlap": 0.813,
+      "bm25": 0.813,
+      "relevance_without_lexicon": 0.71,
+      "relevance": 0.933,
+      "suitability": 0.83,
+      "top": [
+        "statsmodels/elnino:1",
+        "vega/seattle-weather:2",
+        "vega/seattle-temps:2",
+        "vega/sf-temps:2",
+        "tfds/covid19:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 11
+    },
+    {
+      "id": "p30",
+      "split": "test",
+      "title": "Electricity Generation by Energy Source",
+      "keyword_overlap": 0.726,
+      "bm25": 0.879,
+      "relevance_without_lexicon": 0.807,
+      "relevance": 0.847,
+      "suitability": 0.847,
+      "top": [
+        "vega/iowa-electricity:2",
+        "tfds/big_patent:0",
+        "tfds/smart_buildings:1",
+        "tfds/smartwatch_gestures:0",
+        "tfds/databricks_dolly:0"
+      ],
+      "retrieval_recall": 0.667,
+      "retrieved": 12
+    },
+    {
+      "id": "p31",
+      "split": "test",
+      "title": "Wine Quality Prediction",
+      "keyword_overlap": 0.945,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/wine_quality:2",
+        "sklearn/wine_data:1",
+        "tfds/quality:0",
+        "tfds/answer_equivalence:0",
+        "tfds/forest_fires:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 22
+    },
+    {
+      "id": "p32",
+      "split": "test",
+      "title": "Learning Robot Arm Manipulation from Demonstrations",
+      "keyword_overlap": 0.0,
+      "bm25": 0.672,
+      "relevance_without_lexicon": 0.858,
+      "relevance": 0.672,
+      "suitability": 0.763,
+      "top": [
+        "tfds/bair_robot_pushing_small:2",
+        "tfds/robonet:2",
+        "tfds/robosuite_panda_pick_place_can:2",
+        "tfds/smartwatch_gestures:0",
+        "tfds/locomotion:0"
+      ],
+      "retrieval_recall": 0.571,
+      "retrieved": 4
+    },
+    {
+      "id": "p33",
+      "split": "test",
+      "title": "Protein Structure Prediction",
+      "keyword_overlap": 1.0,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/protein_net:2",
+        "tfds/cardiotox:0",
+        "tfds/forest_fires:0",
+        "tfds/symmetric_solids:0",
+        "tfds/dtd:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 22
+    },
+    {
+      "id": "p34",
+      "split": "test",
+      "title": "Molecular Property Prediction for Drug Discovery",
+      "keyword_overlap": 0.651,
+      "bm25": 0.704,
+      "relevance_without_lexicon": 0.86,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/ogbg_molpcba:2",
+        "tfds/cardiotox:2",
+        "tfds/qm9:2",
+        "sklearn/wine_data:0",
+        "tfds/higgs:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 5
+    },
+    {
+      "id": "p35",
+      "split": "test",
+      "title": "Analysis of Inflation and Interest Rates",
+      "keyword_overlap": 0.515,
+      "bm25": 0.515,
+      "relevance_without_lexicon": 0.515,
+      "relevance": 0.926,
+      "suitability": 0.914,
+      "top": [
+        "statsmodels/macrodata:2",
+        "statsmodels/interest_inflation:2",
+        "statsmodels/scotland:0",
+        "statsmodels/longley:1",
+        "vega/us-employment:0"
+      ],
+      "retrieval_recall": 0.75,
+      "retrieved": 19
+    },
+    {
+      "id": "p36",
+      "split": "test",
+      "title": "Titanic Survival Prediction",
+      "keyword_overlap": 1.0,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/titanic:2",
+        "statsmodels/heart:0",
+        "tfds/answer_equivalence:0",
+        "tfds/forest_fires:0",
+        "tfds/ogbg_molpcba:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 6
+    },
+    {
+      "id": "p37",
+      "split": "test",
+      "title": "COVID-19 Case Forecasting",
+      "keyword_overlap": 1.0,
+      "bm25": 0.631,
+      "relevance_without_lexicon": 0.387,
+      "relevance": 0.631,
+      "suitability": 0.631,
+      "top": [
+        "tfds/covid19sum:0",
+        "tfds/covid19:2",
+        "tfds/efron_morris75:0",
+        "tfds/plantae_k:0",
+        "tfds/cbis_ddsm:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 12
+    },
+    {
+      "id": "p38",
+      "split": "test",
+      "title": "Solving Math Word Problems with Language Models",
+      "keyword_overlap": 0.536,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 0.941,
+      "relevance": 0.833,
+      "suitability": 0.833,
+      "top": [
+        "tfds/math_dataset:1",
+        "tfds/math_qa:2",
+        "tfds/dolphin_number_word:2",
+        "tfds/gsm8k:2",
+        "tfds/sci_tail:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 43
+    },
+    {
+      "id": "p39",
+      "split": "test",
+      "title": "Visual Question Answering",
+      "keyword_overlap": 0.556,
+      "bm25": 0.556,
+      "relevance_without_lexicon": 0.556,
+      "relevance": 0.278,
+      "suitability": 0.556,
+      "top": [
+        "tfds/clevr:2",
+        "tfds/wit_kaggle:0",
+        "tfds/gref:0",
+        "tfds/coco:0",
+        "tfds/coco_captions:0"
+      ],
+      "retrieval_recall": 0.667,
+      "retrieved": 70
+    },
+    {
+      "id": "p40",
+      "split": "test",
+      "title": "Monocular Depth Estimation for Indoor Scenes",
+      "keyword_overlap": 0.826,
+      "bm25": 0.826,
+      "relevance_without_lexicon": 0.913,
+      "relevance": 0.826,
+      "suitability": 0.826,
+      "top": [
+        "tfds/nyu_depth_v2:2",
+        "tfds/scene_parse150:0",
+        "tfds/resisc45:0",
+        "tfds/places365_small:0",
+        "tfds/bigearthnet:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 25
+    },
+    {
+      "id": "p41",
+      "split": "test",
+      "title": "State-Level Crime Rate Analysis",
+      "keyword_overlap": 0.7,
+      "bm25": 0.7,
+      "relevance_without_lexicon": 0.879,
+      "relevance": 0.879,
+      "suitability": 0.879,
+      "top": [
+        "statsmodels/statecrime:2",
+        "statsmodels/cpunish:1",
+        "tfds/radon:0",
+        "tfds/open_images_challenge2019_detection:0",
+        "statsmodels/interest_inflation:0"
+      ],
+      "retrieval_recall": 0.667,
+      "retrieved": 20
+    },
+    {
+      "id": "p42",
+      "split": "test",
+      "title": "Effect of Teaching Methods on Student Grades",
+      "keyword_overlap": 0.57,
+      "bm25": 0.275,
+      "relevance_without_lexicon": 0.689,
+      "relevance": 0.275,
+      "suitability": 0.275,
+      "top": [
+        "statsmodels/star98:1",
+        "tfds/gsm8k:0",
+        "tfds/ai2_arc:0",
+        "tfds/ai2_arc_with_ir:0",
+        "tfds/race:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 25
+    },
+    {
+      "id": "p43",
+      "split": "test",
+      "title": "Gesture Recognition Using Smartwatch Accelerometer Data",
+      "keyword_overlap": 1.0,
+      "bm25": 1.0,
+      "relevance_without_lexicon": 1.0,
+      "relevance": 1.0,
+      "suitability": 1.0,
+      "top": [
+        "tfds/smartwatch_gestures:2",
+        "tfds/waymo_open_dataset:0",
+        "tfds/bair_robot_pushing_small:0",
+        "sklearn/wine_data:0",
+        "tfds/ag_news_subset:0"
+      ],
+      "retrieval_recall": 1.0,
+      "retrieved": 42
+    },
+    {
+      "id": "p44",
+      "split": "test",
+      "title": "Image Captioning with Transformers",
+      "keyword_overlap": 0.168,
+      "bm25": 0.819,
+      "relevance_without_lexicon": 0.819,
+      "relevance": 0.629,
+      "suitability": 0.578,
+      "top": [
+        "tfds/coco:0",
+        "tfds/coco_captions:2",
+        "tfds/wit_kaggle:1",
+        "tfds/gref:1",
+        "tfds/clevr:0"
+      ],
+      "retrieval_recall": 0.625,
+      "retrieved": 70
+    }
+  ],
+  "duplicates": {
+    "pairs": 18,
+    "precision": 1.0,
+    "recall": 0.8571,
+    "errors": [
+      "Iris in two libraries"
+    ]
+  },
+  "metadata_completeness": {
+    "description": 1.0,
+    "data type": 0.939,
+    "task": 0.241,
+    "records": 0.109,
+    "columns": 0.082,
+    "licence": 0.053,
+    "citation": 0.918
+  }
+}

@@ -1,0 +1,73 @@
+"""Open Library Catalogs: real dataset documentation bundled with the app.
+
+Built by scripts/build_library_index.py from the metadata that ships with TensorFlow Datasets,
+scikit-learn, statsmodels and vega_datasets. It needs no network, so results stay available when
+every remote provider is down.
+"""
+
+import json
+from functools import lru_cache
+
+from ..config import PACKAGE_DIR
+from ..intelligence.relevance import document, lexical
+from ..normalize import format_from_name, parse_license
+from ..schemas import DatasetFile, DatasetRecord, Feature
+from ..text import content_tokens
+from .base import Provider
+
+
+@lru_cache
+def load_library() -> tuple[DatasetRecord, ...]:
+    data = json.loads((PACKAGE_DIR / "data" / "library.json").read_text(encoding="utf-8"))
+    return tuple(parse(entry) for entry in data["datasets"])
+
+
+def parse(entry: dict) -> DatasetRecord:
+    file = entry.get("file")
+    kind = format_from_name(file) if file else None
+    return DatasetRecord(
+        provider="library",
+        external_id=entry["id"],
+        name=entry["name"],
+        url=entry["url"],
+        description=entry.get("description"),
+        publisher=entry["origin"],
+        tags=entry.get("tags", []),
+        tasks=entry.get("tasks", []),
+        modalities=entry.get("modalities", []),
+        rows=entry.get("rows"),
+        feature_count=entry.get("feature_count"),
+        features=[Feature(name=name) for name in entry.get("features", [])],
+        license=parse_license(entry.get("license")),
+        citation=entry.get("citation"),
+        has_missing_values=entry.get("has_missing_values"),
+        documentation_url=entry["url"],
+        formats=[kind] if kind else [],
+        files=[DatasetFile(name=file.rsplit("/", 1)[-1], url=file, format=kind)] if file else [],
+        access="direct" if file else "metadata_only",
+        access_note=None if file else f"Load it with the {entry['origin']} package.",
+        raw={"id": entry["id"], "origin": entry["origin"]},
+    )
+
+
+@lru_cache
+def _documents():
+    return tuple(document(record) for record in load_library())
+
+
+class Library(Provider):
+    id = "library"
+    label = "Open Library Catalogs"
+    homepage = "https://www.tensorflow.org/datasets/catalog/overview"
+    docs = "https://github.com/tensorflow/datasets"
+    description = (
+        "Bundled index of datasets documented by TensorFlow Datasets, scikit-learn, statsmodels and Vega."
+    )
+    bundled = True
+    max_queries = 6
+
+    async def search_one(self, query, limit):
+        words = content_tokens(query)
+        scored = [(lexical(words, doc), i) for i, doc in enumerate(_documents())]
+        hits = sorted((pair for pair in scored if pair[0] > 0.12), key=lambda pair: (-pair[0], pair[1]))
+        return [load_library()[i] for _, i in hits[:limit]], len(hits)

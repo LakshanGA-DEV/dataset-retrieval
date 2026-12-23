@@ -1,0 +1,246 @@
+"""Plain-language explanations, preparation steps and model candidates.
+
+Every sentence is derived from a score, a metadata field or an inspection result. When there is no
+evidence the text says so instead of filling the space.
+"""
+
+from typing import Any
+
+from ..schemas import DatasetRecord, Evaluation, Understanding
+
+
+def _join(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def explain(
+    project: Understanding,
+    record: DatasetRecord,
+    evaluation: Evaluation,
+    profile: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    by_key = {d.key: d for d in evaluation.dimensions}
+    strengths, weaknesses, limits = [], [], []
+    for item in evaluation.dimensions:
+        if item.score is None:
+            continue
+        lead = next((r for r in item.reasons if "not mentioned" not in r), None) or (
+            item.reasons[0] if item.reasons else ""
+        )
+        if item.score >= 0.75:
+            strengths.append(f"{item.label}: {lead}")
+        elif item.score < 0.45:
+            detail = (
+                item.missing[0]
+                if item.key == "documentation" and item.missing
+                else (next((r for r in item.reasons if "not" in r), lead))
+            )
+            weaknesses.append(f"{item.label}: {detail}")
+    for key in ("quality", "sufficiency", "schema", "access", "task", "freshness"):
+        limits += by_key[key].missing
+    if record.license.category == "non_commercial":
+        limits.append("The licence does not allow commercial use.")
+    if project.sensitivity.value:
+        limits.append(str(project.sensitivity.value))
+
+    subject = next((m for m in by_key["relevance"].reasons if "appears" in m), None)
+    good = []
+    if subject:
+        good.append(
+            f"its documentation covers {project.concepts[0].name}"
+            if project.concepts and project.concepts[0].name.lower() in subject.lower()
+            else "its documentation mentions " + subject.split("”")[0].strip("“")
+        )
+    if (by_key["task"].score or 0) >= 0.75:
+        good.append(f"it supports {str(project.task.value).replace('_', ' ')}")
+    if (by_key["quality"].score or 0) >= 0.85:
+        good.append("the inspected data is largely complete")
+    if record.access == "direct" and record.license.category in {"open", "attribution"}:
+        good.append("it is openly licensed and directly downloadable")
+    elif record.access == "direct":
+        good.append("it can be downloaded directly")
+    if evaluation.relevance >= 0.35 and good:
+        summary = f"Recommended because {_join(good)}."
+    elif good:
+        summary = f"A loose match: {_join(good)}, but it covers only part of the project."
+    else:
+        summary = "A weak match. It shares few terms with the project."
+    if limits:
+        summary += f" Check first: {limits[0][0].lower()}{limits[0][1:]}"
+
+    return {
+        "summary": summary,
+        "strengths": strengths[:5],
+        "weaknesses": weaknesses[:5],
+        "limitations": list(dict.fromkeys(limits))[:6],
+        "use_cases": use_cases(record),
+        "preprocessing": preprocessing(project, profile),
+        "models": model_candidates(project, record, profile),
+        "assumptions": list(dict.fromkeys(a for d in evaluation.dimensions for a in d.assumptions)),
+    }
+
+
+def use_cases(record: DatasetRecord) -> list[str]:
+    cases = [f"{task.replace('_', ' ').capitalize()} (listed by the provider)" for task in record.tasks]
+    if not cases and record.target:
+        cases.append(f"Supervised learning on the declared target “{record.target}”")
+    if "time_series" in record.modalities and "forecasting" not in record.tasks:
+        cases.append("Trend analysis over time")
+    return cases[:5]
+
+
+def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> list[dict[str, str]]:
+    """Suggestions only; the app never changes data. Empty until a file has been inspected."""
+    if not profile:
+        return []
+    steps: list[dict[str, str]] = []
+
+    def add(step: str, why: str) -> None:
+        steps.append({"step": step, "why": why})
+
+    columns = profile["columns"]
+
+    def names(items: list[dict]) -> str:
+        return ", ".join(c["name"] for c in items[:4]) + (" and others" if len(items) > 4 else "")
+
+    if profile["duplicate_rows"]:
+        add(
+            "Review duplicate rows",
+            f"{profile['duplicate_rows']:,} rows are exact copies. Remove them "
+            "only if they are errors, not repeated observations.",
+        )
+    useless = [c for c in columns if {"constant", "empty"} & set(c["issues"])]
+    if useless:
+        add("Drop columns without information", f"{names(useless)} never change.")
+    mostly = [c for c in columns if "mostly_missing" in c["issues"]]
+    if mostly:
+        add("Decide whether to keep nearly empty columns", f"{names(mostly)} are more than 70% missing.")
+    gaps = [c for c in columns if 0 < c["missing_share"] <= 0.7]
+    if gaps:
+        add(
+            "Treat missing values",
+            f"{len(gaps)} columns have gaps ({names(gaps)}). Fit any imputation on the training split only.",
+        )
+    texty = [c for c in columns if {"numbers_as_text", "mixed_types"} & set(c["issues"])]
+    if texty:
+        add("Fix data types", f"{names(texty)} store numbers as text or mix types.")
+    cased = [c for c in columns if "inconsistent_case" in c["issues"]]
+    if cased:
+        add("Unify category spelling", f"{names(cased)} use different capitalisation for equal values.")
+    labels = [c for c in columns if c["type"] in {"categorical", "boolean"}]
+    if labels:
+        add("Encode categories", f"{names(labels)} are categorical.")
+    ids = [c for c in columns if c["type"] == "identifier"]
+    if ids:
+        add("Exclude identifiers from the features", f"{names(ids)} are unique per row.")
+    scales = [c for c in columns if c["type"] in {"integer", "float"} and c["stats"]]
+    spans = [abs(c["stats"]["max"] or 0) for c in scales if c["stats"]["max"]]
+    if len(spans) > 1 and max(spans) / max(min(spans), 1e-9) > 100:
+        add(
+            "Scale numeric columns",
+            "Ranges differ by more than 100 times, which matters for linear "
+            "models, SVMs, k-NN and neural networks.",
+        )
+    balance = target_balance(project, profile)
+    if balance and balance["ratio"] > 3:
+        add(
+            "Handle class imbalance",
+            f"The largest class of “{balance['column']}” is "
+            f"{balance['ratio']:.1f} times the smallest. Use stratified splits and suitable metrics.",
+        )
+    ordered = project.task.value == "forecasting" or any(c["type"] == "datetime" for c in columns)
+    add(
+        "Split before fitting",
+        "Use a time-ordered split so the future never leaks into training."
+        if ordered
+        else "Hold out validation and test sets, stratified by class where that applies.",
+    )
+    return steps
+
+
+def target_balance(
+    project: Understanding | None, profile: dict[str, Any], declared: str | None = None
+) -> dict[str, Any] | None:
+    """Class distribution of the declared target, or of a column matching the project's target."""
+    from ..text import tokens
+
+    wanted = set(tokens(str(project.target.value))) if project and project.target.value else set()
+    listed = {name.strip().lower() for name in (declared or "").split(",") if name.strip()}
+    for column in profile["columns"]:
+        name = column["name"].lower()
+        if not column["top_values"] or not 2 <= column["unique"] <= 10:
+            continue
+        if name in listed or (wanted and wanted <= set(tokens(name.replace("_", " ")))):
+            counts = [value["count"] for value in column["top_values"]]
+            return {
+                "column": column["name"],
+                "classes": column["top_values"],
+                "ratio": round(max(counts) / max(min(counts), 1), 2),
+            }
+    return None
+
+
+def model_candidates(
+    project: Understanding, record: DatasetRecord, profile: dict[str, Any] | None
+) -> list[dict[str, str]]:
+    """Model families worth testing. Candidates, not promises about results."""
+    task = project.task.value
+    modality = project.modality.value or next(iter(record.modalities), None)
+    rows = profile["verified_rows"] if profile and profile.get("verified_rows") else record.rows
+    if (
+        not task
+        or not modality
+        or (record.modalities and modality not in record.modalities and modality != "time_series")
+    ):
+        return []
+    out: list[tuple[str, str]] = []
+    if modality in {"tabular", "time_series"} and task in {
+        "classification",
+        "regression",
+        "anomaly_detection",
+    }:
+        linear = "Logistic regression" if task != "regression" else "Regularised linear regression"
+        out += [
+            (linear, "A fast, interpretable baseline."),
+            ("Random forest", "Handles mixed columns with little preparation."),
+        ]
+        if rows is None or rows >= 500:
+            out.append(("Gradient boosting", "Usually strong on structured data; needs careful validation."))
+        if task == "anomaly_detection":
+            out.append(("Isolation forest", "Works when few or no anomalies are labelled."))
+    elif task == "forecasting":
+        out += [
+            ("Seasonal naive and exponential smoothing", "Baselines every forecast should beat."),
+            ("ARIMA family", "Suited to single, regularly spaced series."),
+            ("Gradient boosting on lag features", "Uses extra variables next to the history."),
+        ]
+        if rows and rows >= 10_000:
+            out.append(
+                ("Recurrent or temporal convolution networks", "The history is long enough to try them.")
+            )
+    elif task == "clustering":
+        out += [
+            ("k-means", "Simple baseline for scaled numeric columns."),
+            ("HDBSCAN", "Finds uneven groups and marks noise."),
+        ]
+    elif task == "recommendation":
+        out += [
+            ("Matrix factorisation", "Standard baseline for user-item ratings."),
+            ("Item-based neighbours", "Easy to explain."),
+        ]
+    elif modality == "image":
+        out += [
+            ("Fine-tuned convolutional network", "Transfer learning suits limited labelled images."),
+            ("Vision transformer", "Worth testing with larger datasets or strong pretraining."),
+        ]
+    elif modality == "text":
+        out += (
+            [("TF-IDF with a linear model", "Strong, cheap baseline for text classification.")]
+            if task == "classification"
+            else []
+        )
+        out.append(("Fine-tuned transformer", "Pretrained language models fit this task."))
+    elif modality == "audio":
+        out.append(("Pretrained speech or audio encoder", "Fine-tuning needs less labelled audio."))
+    note = "" if rows else " The record count is unknown, so check it first."
+    return [{"model": name, "why": why + note} for name, why in out]

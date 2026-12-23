@@ -1,0 +1,1427 @@
+{
+ "about": "Hand-written demonstration entries for well-known public datasets. Not live provider results. OpenML entries 40945, 42585 and 61 are answers recorded by scikit-learn.",
+ "kaggle": [
+  {
+   "ref": "camnugent/california-housing-prices",
+   "title": "California Housing Prices",
+   "subtitle": "Median house prices for California districts derived from the 1990 census. Columns include location, housing median age, total rooms, total bedrooms, population, households, median income and ocean proximity.",
+   "licenseName": "CC0: Public Domain",
+   "tags": [
+    {
+     "name": "housing"
+    },
+    {
+     "name": "real estate"
+    },
+    {
+     "name": "tabular"
+    },
+    {
+     "name": "regression"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "harlfoxem/housesalesprediction",
+   "title": "House Sales in King County, USA",
+   "subtitle": "Predict house price using regression. House sale prices for King County, which includes Seattle, for homes sold between May 2014 and May 2015.",
+   "licenseName": "CC0: Public Domain",
+   "tags": [
+    {
+     "name": "housing"
+    },
+    {
+     "name": "real estate"
+    },
+    {
+     "name": "regression"
+    },
+    {
+     "name": "tabular"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "prevek18/ames-housing-dataset",
+   "title": "Ames Housing Dataset",
+   "subtitle": "Detailed house attributes and sale prices of residential property from Ames, Iowa.",
+   "licenseName": "Unknown",
+   "tags": [
+    {
+     "name": "housing"
+    },
+    {
+     "name": "real estate"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "patelris/crop-yield-prediction-dataset",
+   "title": "Crop Yield Prediction Dataset",
+   "subtitle": "Crop yield by country and year with rainfall, pesticides and average temperature.",
+   "licenseName": "World Bank Dataset Terms of Use",
+   "tags": [
+    {
+     "name": "agriculture"
+    },
+    {
+     "name": "tabular"
+    },
+    {
+     "name": "regression"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "paultimothymooney/chest-xray-pneumonia",
+   "title": "Chest X-Ray Images (Pneumonia)",
+   "subtitle": "5,863 chest X-ray images in two categories, pneumonia and normal, for disease detection.",
+   "licenseName": "Attribution 4.0 International (CC BY 4.0)",
+   "tags": [
+    {
+     "name": "healthcare"
+    },
+    {
+     "name": "image"
+    },
+    {
+     "name": "binary classification"
+    },
+    {
+     "name": "disease"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "uciml/pima-indians-diabetes-database",
+   "title": "Pima Indians Diabetes Database",
+   "subtitle": "Predict the onset of diabetes, a chronic disease, based on diagnostic measures.",
+   "licenseName": "CC0: Public Domain",
+   "tags": [
+    {
+     "name": "diabetes"
+    },
+    {
+     "name": "healthcare"
+    },
+    {
+     "name": "disease"
+    },
+    {
+     "name": "classification"
+    },
+    {
+     "name": "tabular"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "johnsmith88/heart-disease-dataset",
+   "title": "Heart Disease Dataset",
+   "subtitle": "Public health dataset on heart disease with patient measurements.",
+   "licenseName": "Unknown",
+   "tags": [
+    {
+     "name": "heart conditions"
+    },
+    {
+     "name": "healthcare"
+    },
+    {
+     "name": "disease"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "lakshmi25npathi/imdb-dataset-of-50k-movie-reviews",
+   "title": "IMDB Dataset of 50K Movie Reviews",
+   "subtitle": "Large movie review dataset for binary sentiment classification.",
+   "licenseName": "Other (specified in description)",
+   "tags": [
+    {
+     "name": "text"
+    },
+    {
+     "name": "nlp"
+    },
+    {
+     "name": "sentiment"
+    },
+    {
+     "name": "classification"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "kazanova/sentiment140",
+   "title": "Sentiment140 dataset with 1.6 million tweets",
+   "subtitle": "Sentiment analysis with tweets.",
+   "licenseName": "Other (specified in description)",
+   "tags": [
+    {
+     "name": "text"
+    },
+    {
+     "name": "nlp"
+    },
+    {
+     "name": "sentiment"
+    },
+    {
+     "name": "twitter"
+    }
+   ],
+   "isPrivate": false
+  },
+  {
+   "ref": "spscientist/students-performance-in-exams",
+   "title": "Students Performance in Exams",
+   "subtitle": "Marks secured by the students in various subjects, with parental education, lunch and test preparation.",
+   "licenseName": "Unknown",
+   "tags": [
+    {
+     "name": "education"
+    },
+    {
+     "name": "tabular"
+    },
+    {
+     "name": "student performance"
+    }
+   ],
+   "isPrivate": false
+  }
+ ],
+ "uci": [
+  {
+   "uci_id": 477,
+   "name": "Real Estate Valuation",
+   "repository_url": "https://archive.ics.uci.edu/dataset/477/x",
+   "data_url": "https://archive.ics.uci.edu/static/public/477/data.csv",
+   "abstract": "The real estate valuation is a regression problem. The market historical data set of real estate valuation is collected from Sindian District, New Taipei City, Taiwan.",
+   "area": "Business",
+   "tasks": [
+    "Regression"
+   ],
+   "characteristics": [
+    "Multivariate"
+   ],
+   "num_instances": 414,
+   "num_features": 6,
+   "feature_types": [],
+   "has_missing_values": "no",
+   "year_of_dataset_creation": 2018,
+   "last_updated": null,
+   "dataset_doi": null,
+   "creators": [],
+   "intro_paper": null,
+   "additional_info": null,
+   "variables": [
+    {
+     "name": "X1 transaction date",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "X2 house age",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": "house age in years",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "X3 distance to the nearest MRT station",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": "distance in metres",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "X4 number of convenience stores",
+     "role": "Feature",
+     "type": "Integer",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "X5 latitude",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "X6 longitude",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Y house price of unit area",
+     "role": "Target",
+     "type": "Continuous",
+     "description": "house price of unit area",
+     "units": null,
+     "missing_values": "no"
+    }
+   ]
+  },
+  {
+   "uci_id": 320,
+   "name": "Student Performance",
+   "repository_url": "https://archive.ics.uci.edu/dataset/320/x",
+   "data_url": "https://archive.ics.uci.edu/static/public/320/data.csv",
+   "abstract": "Predict student performance in secondary education (high school).",
+   "area": "Social Science",
+   "tasks": [
+    "Classification",
+    "Regression"
+   ],
+   "characteristics": [
+    "Multivariate"
+   ],
+   "num_instances": 649,
+   "num_features": 30,
+   "feature_types": [],
+   "has_missing_values": "no",
+   "year_of_dataset_creation": 2008,
+   "last_updated": null,
+   "dataset_doi": null,
+   "creators": [],
+   "intro_paper": null,
+   "additional_info": null,
+   "variables": [
+    {
+     "name": "school",
+     "role": "Feature",
+     "type": "Categorical",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "sex",
+     "role": "Feature",
+     "type": "Binary",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "age",
+     "role": "Feature",
+     "type": "Integer",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Medu",
+     "role": "Feature",
+     "type": "Integer",
+     "description": "mother's education",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "studytime",
+     "role": "Feature",
+     "type": "Integer",
+     "description": "weekly study time",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "failures",
+     "role": "Feature",
+     "type": "Integer",
+     "description": "number of past class failures",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "absences",
+     "role": "Feature",
+     "type": "Integer",
+     "description": "number of school absences",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "G1",
+     "role": "Target",
+     "type": "Integer",
+     "description": "first period grade",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "G2",
+     "role": "Target",
+     "type": "Integer",
+     "description": "second period grade",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "G3",
+     "role": "Target",
+     "type": "Integer",
+     "description": "final grade",
+     "units": null,
+     "missing_values": "no"
+    }
+   ]
+  },
+  {
+   "uci_id": 697,
+   "name": "Predict Students' Dropout and Academic Success",
+   "repository_url": "https://archive.ics.uci.edu/dataset/697/x",
+   "data_url": "https://archive.ics.uci.edu/static/public/697/data.csv",
+   "abstract": "A dataset created from a higher education institution, related to students enrolled in different undergraduate degrees, used to predict student dropout and academic success.",
+   "area": "Social Science",
+   "tasks": [
+    "Classification"
+   ],
+   "characteristics": [
+    "Tabular"
+   ],
+   "num_instances": 4424,
+   "num_features": 36,
+   "feature_types": [],
+   "has_missing_values": "no",
+   "year_of_dataset_creation": 2021,
+   "last_updated": null,
+   "dataset_doi": null,
+   "creators": [],
+   "intro_paper": null,
+   "additional_info": null,
+   "variables": [
+    {
+     "name": "Age at enrollment",
+     "role": "Feature",
+     "type": "Integer",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Previous qualification (grade)",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Admission grade",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Unemployment rate",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Inflation rate",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "GDP",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Target",
+     "role": "Target",
+     "type": "Categorical",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    }
+   ]
+  },
+  {
+   "uci_id": 45,
+   "name": "Heart Disease",
+   "repository_url": "https://archive.ics.uci.edu/dataset/45/x",
+   "data_url": "https://archive.ics.uci.edu/static/public/45/data.csv",
+   "abstract": "4 databases: Cleveland, Hungary, Switzerland, and the VA Long Beach. Presence of heart disease in the patient.",
+   "area": "Health and Medicine",
+   "tasks": [
+    "Classification"
+   ],
+   "characteristics": [
+    "Multivariate"
+   ],
+   "num_instances": 303,
+   "num_features": 13,
+   "feature_types": [],
+   "has_missing_values": "yes",
+   "year_of_dataset_creation": 1989,
+   "last_updated": null,
+   "dataset_doi": null,
+   "creators": [],
+   "intro_paper": null,
+   "additional_info": null,
+   "variables": [
+    {
+     "name": "age",
+     "role": "Feature",
+     "type": "Integer",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "sex",
+     "role": "Feature",
+     "type": "Categorical",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "cp",
+     "role": "Feature",
+     "type": "Categorical",
+     "description": "chest pain type",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "trestbps",
+     "role": "Feature",
+     "type": "Integer",
+     "description": "resting blood pressure",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "chol",
+     "role": "Feature",
+     "type": "Integer",
+     "description": "serum cholesterol",
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "num",
+     "role": "Target",
+     "type": "Integer",
+     "description": "diagnosis of heart disease",
+     "units": null,
+     "missing_values": "no"
+    }
+   ]
+  },
+  {
+   "uci_id": 17,
+   "name": "Breast Cancer Wisconsin (Diagnostic)",
+   "repository_url": "https://archive.ics.uci.edu/dataset/17/x",
+   "data_url": "https://archive.ics.uci.edu/static/public/17/data.csv",
+   "abstract": "Diagnostic Wisconsin Breast Cancer Database. Disease diagnosis from cell nuclei measurements.",
+   "area": "Health and Medicine",
+   "tasks": [
+    "Classification"
+   ],
+   "characteristics": [
+    "Multivariate"
+   ],
+   "num_instances": 569,
+   "num_features": 30,
+   "feature_types": [],
+   "has_missing_values": "no",
+   "year_of_dataset_creation": 1993,
+   "last_updated": null,
+   "dataset_doi": null,
+   "creators": [],
+   "intro_paper": null,
+   "additional_info": null,
+   "variables": [
+    {
+     "name": "radius1",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "texture1",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "perimeter1",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "area1",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "Diagnosis",
+     "role": "Target",
+     "type": "Categorical",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    }
+   ]
+  },
+  {
+   "uci_id": 331,
+   "name": "Sentiment Labelled Sentences",
+   "repository_url": "https://archive.ics.uci.edu/dataset/331/x",
+   "data_url": "https://archive.ics.uci.edu/static/public/331/data.csv",
+   "abstract": "The dataset contains sentences labelled with positive or negative sentiment, from product, movie and restaurant reviews.",
+   "area": "Computer Science",
+   "tasks": [
+    "Classification"
+   ],
+   "characteristics": [
+    "Text"
+   ],
+   "num_instances": 3000,
+   "num_features": null,
+   "feature_types": [],
+   "has_missing_values": "no",
+   "year_of_dataset_creation": 2015,
+   "last_updated": null,
+   "dataset_doi": null,
+   "creators": [],
+   "intro_paper": null,
+   "additional_info": null,
+   "variables": []
+  },
+  {
+   "uci_id": 162,
+   "name": "Forest Fires",
+   "repository_url": "https://archive.ics.uci.edu/dataset/162/x",
+   "data_url": "https://archive.ics.uci.edu/static/public/162/data.csv",
+   "abstract": "This is a difficult regression task, where the aim is to predict the burned area of forest fires, in the northeast region of Portugal, by using meteorological and other data.",
+   "area": "Climate and Environment",
+   "tasks": [
+    "Regression"
+   ],
+   "characteristics": [
+    "Multivariate"
+   ],
+   "num_instances": 517,
+   "num_features": 12,
+   "feature_types": [],
+   "has_missing_values": "no",
+   "year_of_dataset_creation": 2007,
+   "last_updated": null,
+   "dataset_doi": null,
+   "creators": [],
+   "intro_paper": null,
+   "additional_info": null,
+   "variables": [
+    {
+     "name": "temp",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "RH",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "wind",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "rain",
+     "role": "Feature",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    },
+    {
+     "name": "area",
+     "role": "Target",
+     "type": "Continuous",
+     "description": null,
+     "units": null,
+     "missing_values": "no"
+    }
+   ]
+  }
+ ],
+ "huggingface": [
+  {
+   "id": "stanfordnlp/imdb",
+   "author": "stanfordnlp",
+   "description": "Large Movie Review Dataset. This is a dataset for binary sentiment classification with 25,000 highly polar movie reviews for training and 25,000 for testing, plus unlabeled reviews.",
+   "tags": [
+    "task_categories:text-classification",
+    "language:en",
+    "modality:text",
+    "format:parquet"
+   ],
+   "cardData": {
+    "license": "other",
+    "pretty_name": "IMDB"
+   },
+   "siblings": [
+    {
+     "rfilename": "README.md"
+    }
+   ],
+   "gated": false,
+   "private": false
+  },
+  {
+   "id": "cardiffnlp/tweet_eval",
+   "author": "cardiffnlp",
+   "description": "TweetEval consists of seven heterogenous tasks in Twitter, all framed as multi-class tweet classification: irony, hate, offensive, stance, emoji, emotion, and sentiment.",
+   "tags": [
+    "task_categories:text-classification",
+    "language:en",
+    "modality:text"
+   ],
+   "cardData": {
+    "license": "unknown",
+    "pretty_name": "TweetEval"
+   },
+   "siblings": [
+    {
+     "rfilename": "README.md"
+    }
+   ],
+   "gated": false,
+   "private": false
+  },
+  {
+   "id": "fancyzhx/amazon_polarity",
+   "author": "fancyzhx",
+   "description": "The Amazon reviews dataset consists of product reviews from Amazon for sentiment polarity classification.",
+   "tags": [
+    "task_categories:text-classification",
+    "language:en",
+    "modality:text"
+   ],
+   "cardData": {
+    "license": "apache-2.0",
+    "pretty_name": "Amazon Review Polarity"
+   },
+   "siblings": [
+    {
+     "rfilename": "README.md"
+    }
+   ],
+   "gated": false,
+   "private": false
+  }
+ ],
+ "huggingface_size": {
+  "stanfordnlp/imdb": 100000
+ },
+ "openml": [
+  {
+   "list": {
+    "did": 42165,
+    "name": "house_prices",
+    "version": 1,
+    "status": "active",
+    "quality": [
+     {
+      "name": "NumberOfInstances",
+      "value": "1460.0"
+     },
+     {
+      "name": "NumberOfFeatures",
+      "value": "81.0"
+     }
+    ]
+   },
+   "page": {
+    "id": "42165",
+    "name": "house_prices",
+    "version": "1",
+    "description": "Ask a home buyer to describe their dream house, and they probably won't begin with the height of the basement ceiling. 79 explanatory variables describe almost every aspect of residential homes in Ames, Iowa, to predict the final sale price of each home.",
+    "default_target_attribute": "SalePrice",
+    "status": "active",
+    "licence": "Public"
+   },
+   "features": [
+    {
+     "index": "0",
+     "name": "LotArea",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "OverallQual",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "YearBuilt",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "GrLivArea",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "BedroomAbvGr",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "FullBath",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "Neighborhood",
+     "data_type": "nominal",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "TotRmsAbvGrd",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    },
+    {
+     "index": "0",
+     "name": "SalePrice",
+     "data_type": "numeric",
+     "is_target": "true",
+     "is_ignore": "false",
+     "is_row_identifier": "false"
+    }
+   ]
+  },
+  {
+   "list": {
+    "did": 40945,
+    "name": "Titanic",
+    "version": 1,
+    "status": "active",
+    "quality": [
+     {
+      "name": "NumberOfClasses",
+      "value": "2.0"
+     },
+     {
+      "name": "NumberOfFeatures",
+      "value": "14.0"
+     },
+     {
+      "name": "NumberOfInstances",
+      "value": "1309.0"
+     },
+     {
+      "name": "NumberOfMissingValues",
+      "value": "3855.0"
+     }
+    ]
+   },
+   "page": {
+    "id": "40945",
+    "name": "Titanic",
+    "version": "1",
+    "description": "**Author**: Frank E. Harrell Jr., Thomas Cason  \n**Source**: [Vanderbilt Biostatistics](http://biostat.mc.vanderbilt.edu/wiki/pub/Main/DataSets/titanic.html)",
+    "format": "ARFF",
+    "upload_date": "2017-10-16T01:17:36",
+    "licence": "Public",
+    "url": "https://www.openml.org/data/v1/download/16826755/Titanic.arff",
+    "file_id": "16826755",
+    "default_target_attribute": "survived",
+    "tag": "text_data",
+    "visibility": "public",
+    "status": "active",
+    "md5_checksum": "60ac7205eee0ba5045c90b3bba95b1c4"
+   },
+   "features": [
+    {
+     "index": "0",
+     "name": "pclass",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "1",
+     "name": "survived",
+     "data_type": "nominal",
+     "is_target": "true",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "2",
+     "name": "name",
+     "data_type": "string",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "3",
+     "name": "sex",
+     "data_type": "nominal",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "4",
+     "name": "age",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "263"
+    },
+    {
+     "index": "5",
+     "name": "sibsp",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "6",
+     "name": "parch",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "7",
+     "name": "ticket",
+     "data_type": "string",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "8",
+     "name": "fare",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "1"
+    },
+    {
+     "index": "9",
+     "name": "cabin",
+     "data_type": "string",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "1014"
+    },
+    {
+     "index": "10",
+     "name": "embarked",
+     "data_type": "nominal",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "2"
+    },
+    {
+     "index": "11",
+     "name": "boat",
+     "data_type": "string",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "823"
+    },
+    {
+     "index": "12",
+     "name": "body",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "1188"
+    },
+    {
+     "index": "13",
+     "name": "home.dest",
+     "data_type": "string",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "564"
+    }
+   ]
+  },
+  {
+   "list": {
+    "did": 42585,
+    "name": "penguins",
+    "version": 1,
+    "status": "active",
+    "quality": [
+     {
+      "name": "NumberOfClasses",
+      "value": "3.0"
+     },
+     {
+      "name": "NumberOfFeatures",
+      "value": "7.0"
+     },
+     {
+      "name": "NumberOfInstances",
+      "value": "344.0"
+     },
+     {
+      "name": "NumberOfMissingValues",
+      "value": "18.0"
+     }
+    ]
+   },
+   "page": {
+    "id": "42585",
+    "name": "penguins",
+    "version": "1",
+    "description": "![palmerpenguins](https://github.com/allisonhorst/palmerpenguins/raw/master/man/figures/logo.png)\n\n## Description\n\nThe goal of palmerpenguins is to provide a great dataset for data exploration & visualization, as an alternative to iris.\n\nData were collected and made available by Dr. Kristen Gorman and the Palmer Station, Antarctica LTER, a member of the Long Term Ecological Research Network.\n\nPlease see [https://github.com/allisonhorst/palmerpenguins](https://github.com/allisonhorst/palmerpenguins) for more information.\n\n## Citation\nAnyone interested in publishing the data should contact [Dr. Kristen Gorman](https://www.uaf.edu/cfos/people/faculty/detail/kristen-gorman.php) about analysis and working together on any final products. From Gorman et al. (2014): _\"Individuals interested in using these data are expected to follow the US LTER Network’s Data Access Policy, Requirements and Use Agreement: https://lternet.edu/data-access-policy/.\"_\n\nThis dataset has been derived from the R package palmerpenguins available from [https://allisonhorst.github.io/palmerpenguins/](https://allisonhorst.github.io/palmerpenguins/).\n\nPlease cite as follows in publications:\n\n    Horst AM, Hill AP, Gorman KB (2020). palmerpenguins: Palmer\n    Archipelago (Antarctica) penguin data. R package version 0.1.0.\n    https://allisonhorst.github.io/palmerpenguins/\n\nA BibTeX entry for LaTeX users is:\n\n    @Manual{,\n        title = {palmerpenguins: Palmer Archipelago (Antarctica) penguin data},\n        author = {Allison Marie Horst and Alison Presmanes Hill and Kristen B Gorman},\n        year = {2020},\n        note = {R package version 0.1.0},\n        url = {https://allisonhorst.github.io/palmerpenguins/},\n    }\n\n\n## Artwork\n\nYou can download palmerpenguins art (useful for teaching with the data) from the Github repo or the R package. If you use this artwork, please cite with: \"Artwork by @allison_horst\".\n\n#### Meet the Palmer penguins\n\n<img src=\"https://github.com/allisonhorst/palmerpenguins/raw/master/man/figures/lter_penguins.png\" data-canonical-src=\"https://github.com/allisonhorst/palmerpenguins/raw/master/man/figures/lter_penguins.png\" width=\"500\">\n\n#### Bill dimensions\n\nThe culmen is the upper ridge of a bird’s bill. In this simplified dataset, culmen length and depth are renamed as variables bill_length_mm and bill_depth_mm to be more intuitive.\n\nFor this penguin data, the culmen (bill) length and depth are measured as shown below (thanks Kristen Gorman for clarifying!):\n\n<img src=\"https://github.com/allisonhorst/palmerpenguins/raw/master/man/figures/culmen_depth.png\" data-canonical-src=\"https://github.com/allisonhorst/palmerpenguins/raw/master/man/figures/culmen_depth.png\" width=\"500\">",
+    "format": "ARFF",
+    "creator": [
+     "Allison Marie Horst",
+     "Alison Presmanes Hill",
+     "Kristen B Gorman",
+     "Palmer Station Antarctica LTER"
+    ],
+    "contributor": [
+     "Allison Marie Horst",
+     "Alison Presmanes Hill",
+     "Kristen B Gorman",
+     "Palmer Station Antarctica LTER"
+    ],
+    "collection_date": "2020-07-22",
+    "upload_date": "2020-07-22T18:34:52",
+    "licence": "CC0",
+    "url": "https://www.openml.org/data/v1/download/21854866/penguins.arff",
+    "file_id": "21854866",
+    "default_target_attribute": "species",
+    "visibility": "public",
+    "original_data_url": "https://github.com/allisonhorst/palmerpenguins",
+    "paper_url": "https://doi.org/10.1371/journal.pone.0090081",
+    "status": "active",
+    "processing_date": "2020-07-22 18:35:02",
+    "md5_checksum": "0d4936a104bb85ef5127a5a63dce81f9"
+   },
+   "features": [
+    {
+     "index": "0",
+     "name": "species",
+     "data_type": "nominal",
+     "nominal_value": [
+      "Adelie",
+      "Chinstrap",
+      "Gentoo"
+     ],
+     "is_target": "true",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "1",
+     "name": "island",
+     "data_type": "nominal",
+     "nominal_value": [
+      "Biscoe",
+      "Dream",
+      "Torgersen"
+     ],
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "2",
+     "name": "culmen_length_mm",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "2"
+    },
+    {
+     "index": "3",
+     "name": "culmen_depth_mm",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "2"
+    },
+    {
+     "index": "4",
+     "name": "flipper_length_mm",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "2"
+    },
+    {
+     "index": "5",
+     "name": "body_mass_g",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "2"
+    },
+    {
+     "index": "6",
+     "name": "sex",
+     "data_type": "nominal",
+     "nominal_value": [
+      "?",
+      "FEMALE",
+      "MALE",
+      "_"
+     ],
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "10"
+    }
+   ]
+  },
+  {
+   "list": {
+    "did": 61,
+    "name": "iris",
+    "version": 1,
+    "status": "active",
+    "quality": [
+     {
+      "name": "NumberOfClasses",
+      "value": "3.0"
+     },
+     {
+      "name": "NumberOfFeatures",
+      "value": "5.0"
+     },
+     {
+      "name": "NumberOfInstances",
+      "value": "150.0"
+     },
+     {
+      "name": "NumberOfMissingValues",
+      "value": "0.0"
+     }
+    ]
+   },
+   "page": {
+    "id": "61",
+    "name": "iris",
+    "version": "1",
+    "description": "**Author**: R.A. Fisher  \n**Source**: [UCI](https://archive.ics.uci.edu/ml/datasets/Iris) - 1936 - Donated by Michael Marshall  \n**Please cite**:   \n\n**Iris Plants Database**  \nThis is perhaps the best known database to be found in the pattern recognition literature.  Fisher's paper is a classic in the field and is referenced frequently to this day.  (See Duda & Hart, for example.)  The data set contains 3 classes of 50 instances each, where each class refers to a type of iris plant.  One class is     linearly separable from the other 2; the latter are NOT linearly separable from each other.\n\nPredicted attribute: class of iris plant.  \nThis is an exceedingly simple domain.  \n \n### Attribute Information:\n    1. sepal length in cm\n    2. sepal width in cm\n    3. petal length in cm\n    4. petal width in cm\n    5. class: \n       -- Iris Setosa\n       -- Iris Versicolour\n       -- Iris Virginica",
+    "format": "ARFF",
+    "creator": "R.A. Fisher",
+    "collection_date": "1936",
+    "upload_date": "2014-04-06T23:23:39",
+    "licence": "Public",
+    "url": "https://www.openml.org/data/v1/download/61/iris.arff",
+    "file_id": "61",
+    "default_target_attribute": "class",
+    "version_label": "1",
+    "tag": [
+     "study_1",
+     "study_25",
+     "study_4",
+     "study_41",
+     "study_50",
+     "study_52",
+     "study_7",
+     "study_86",
+     "study_88",
+     "study_89",
+     "uci"
+    ],
+    "visibility": "public",
+    "original_data_url": "https://archive.ics.uci.edu/ml/datasets/Iris",
+    "paper_url": "http://digital.library.adelaide.edu.au/dspace/handle/2440/15227",
+    "status": "active",
+    "md5_checksum": "ad484452702105cbf3d30f8deaba39a9"
+   },
+   "features": [
+    {
+     "index": "0",
+     "name": "sepallength",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "1",
+     "name": "sepalwidth",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "2",
+     "name": "petallength",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "3",
+     "name": "petalwidth",
+     "data_type": "numeric",
+     "is_target": "false",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    },
+    {
+     "index": "4",
+     "name": "class",
+     "data_type": "nominal",
+     "nominal_values": "[\"Iris-setosa\",\"Iris-versicolor\",\"Iris-virginica\"]",
+     "is_target": "true",
+     "is_ignore": "false",
+     "is_row_identifier": "false",
+     "number_of_missing_values": "0"
+    }
+   ]
+  }
+ ],
+ "zenodo": [
+  {
+   "id": 4995454,
+   "created": "2021-06-19T22:35:15.445017+00:00",
+   "modified": "2024-07-19T00:20:24.709434+00:00",
+   "conceptrecid": "4995453",
+   "doi": "10.5061/dryad.484tt",
+   "doi_url": "https://doi.org/10.5061/dryad.484tt",
+   "metadata": {
+    "title": "Contrasting effects of landscape composition on crop yield mediated by specialist herbivores",
+    "publication_date": "2023-08-24",
+    "description": "<p>Abundance and incidence of insect pest, parasitoid-host ratios, plant damage, and crop yield in cabbage fields located across a gradient of landscape complexity in the Finger Lakes region, NY, USA.</p>",
+    "access_right": "open",
+    "creators": [
+     {
+      "name": "Perez-Alvarez, Ricardo"
+     },
+     {
+      "name": "Nault, Brian A."
+     },
+     {
+      "name": "Poveda, Katja"
+     }
+    ],
+    "keywords": [
+     "crop production",
+     "path analysis",
+     "Pest control",
+     "Ecology",
+     "yield"
+    ],
+    "locations": [
+     {
+      "place": "Northeast US"
+     }
+    ],
+    "related_identifiers": [
+     {
+      "identifier": "10.5281/zenodo.8255916",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+     }
+    ],
+    "license": {
+     "id": "cc-zero"
+    },
+    "communities": [
+     {
+      "id": "dryad"
+     }
+    ]
+   },
+   "links": {
+    "self_html": "https://zenodo.org/records/4995454"
+   },
+   "files": [
+    {
+     "key": "Landscape_affects_pest_and_crop_yield.csv",
+     "size": 7941,
+     "checksum": "md5:819415542d3b2722ccba6491e1ffc6f7",
+     "links": {
+      "self": "https://zenodo.org/api/records/4995454/files/Landscape_affects_pest_and_crop_yield.csv/content"
+     }
+    }
+   ],
+   "stats": {
+    "downloads": 383
+   }
+  }
+ ],
+ "datagov": [
+  {
+   "title": "National Household Education Surveys Program, 2012 Parent and Family Involvement in Education Survey",
+   "description": "A cross-sectional survey collecting data from households on educational issues.",
+   "identifier": "bdf82c61-0027-4d50-9505-44fc57f2fd12",
+   "slug": "national-household-education-surveys-program-2012-parent-and-family-involvement-in-educati",
+   "publisher": "National Center for Education Statistics (NCES)",
+   "keyword": [
+    "education",
+    "homeschooling",
+    "households",
+    "student",
+    "parental-involvement-in-education"
+   ],
+   "dcat": {
+    "accessLevel": "restricted public",
+    "issued": "2014-05-21",
+    "modified": "2023-06-22T20:25:39.652070",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "rights": "This dataset has restricted access.",
+    "spatial": "United States",
+    "temporal": "2012/2012"
+   }
+  }
+ ],
+ "worldbank": [
+  {
+   "id": "AG.YLD.CREL.KG",
+   "name": "Cereal yield (kg per hectare)",
+   "sourceNote": "Cereal yield, measured as kilograms per hectare of harvested land, includes wheat, rice, maize, barley, oats, rye, millet, sorghum, buckwheat, and mixed grains. Production data on cereals relate to crops harvested for dry grain only.",
+   "sourceOrganization": "Food and Agriculture Organization",
+   "topics": [
+    {
+     "id": "1",
+     "value": "Agriculture & Rural Development"
+    }
+   ]
+  },
+  {
+   "id": "AG.PRD.CROP.XD",
+   "name": "Crop production index",
+   "sourceNote": "Crop production index shows agricultural production for each year relative to the base period. It includes all crops except fodder crops.",
+   "sourceOrganization": "Food and Agriculture Organization",
+   "topics": [
+    {
+     "id": "1",
+     "value": "Agriculture & Rural Development"
+    }
+   ]
+  },
+  {
+   "id": "SE.PRM.ENRR",
+   "name": "School enrollment, primary (% gross)",
+   "sourceNote": "Gross enrollment ratio is the ratio of total enrollment, regardless of age, to the population of the age group that officially corresponds to the level of education shown.",
+   "sourceOrganization": "UNESCO Institute for Statistics",
+   "topics": [
+    {
+     "id": "4",
+     "value": "Education"
+    }
+   ]
+  }
+ ]
+}

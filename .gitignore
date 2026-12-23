@@ -1,0 +1,47 @@
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kaggle.json
+
+# data and databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+/downloads/
+/backups/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# JavaScript
+node_modules/
+dist/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# binaries and archives
+*.exe
+*.dll
+*.msi
+*.dmg
+*.zip
+*.tar.gz
+
+# editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,197 @@
+"""Shared data contracts used between every module and exposed by the API."""
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+Confidence = Literal["stated", "inferred", "unknown"]
+Modality = Literal[
+    "tabular", "text", "image", "audio", "video", "time_series", "geospatial", "graph", "multimodal"
+]
+Task = Literal[
+    "classification",
+    "regression",
+    "forecasting",
+    "clustering",
+    "anomaly_detection",
+    "recommendation",
+    "object_detection",
+    "image_segmentation",
+    "text_generation",
+    "summarization",
+    "translation",
+    "question_answering",
+    "named_entity_recognition",
+    "speech_recognition",
+    "reinforcement_learning",
+]
+Access = Literal["direct", "metadata_only", "auth_required", "restricted", "unverified"]
+LicenseCategory = Literal["open", "attribution", "share_alike", "non_commercial", "restricted", "unknown"]
+
+
+# ---------------------------------------------------------------- project understanding
+class Attribute(BaseModel):
+    """One interpreted requirement. `unknown` means the project text gave no evidence."""
+
+    value: Any = None
+    confidence: Confidence = "unknown"
+    evidence: str | None = None
+
+
+class Concept(BaseModel):
+    name: str
+    terms: list[str] = Field(default_factory=list, max_length=24)
+    weight: float = Field(1.0, ge=0, le=1)
+
+
+class Understanding(BaseModel):
+    title: str
+    engine: str = "rules-v1"
+    problem_statement: Attribute = Attribute()
+    objective: Attribute = Attribute()
+    domain: Attribute = Attribute()
+    task: Attribute = Attribute()
+    alternative_tasks: list[Task] = []
+    modality: Attribute = Attribute()
+    concepts: list[Concept] = []
+    input_features: Attribute = Attribute()
+    target: Attribute = Attribute()
+    geography: Attribute = Attribute()
+    time_period: Attribute = Attribute()
+    granularity: Attribute = Attribute()
+    min_rows: Attribute = Attribute()
+    labels_required: Attribute = Attribute()
+    sensitivity: Attribute = Attribute()
+    assumptions: list[str] = []
+
+
+class Refinement(BaseModel):
+    """Optional user corrections. Only the fields that are set replace the interpretation."""
+
+    model_config = ConfigDict(extra="forbid")
+    domain: str | None = Field(None, max_length=80)
+    task: Task | None = None
+    target: str | None = Field(None, max_length=120)
+    modality: Modality | None = None
+    geography: str | None = Field(None, max_length=120)
+    time_period: str | None = Field(None, max_length=60)
+    min_rows: int | None = Field(None, ge=1, le=10_000_000_000)
+    objective: str | None = Field(None, max_length=500)
+
+
+class SearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    title: str = Field(min_length=3, max_length=300)
+    description: str | None = Field(None, max_length=8000)
+    refinement: Refinement | None = None
+    providers: list[str] | None = Field(None, max_length=12)
+
+    @field_validator("title")
+    @classmethod
+    def _has_words(cls, value: str) -> str:
+        if not any(ch.isalpha() for ch in value):
+            raise ValueError("The title needs at least one word.")
+        return " ".join(value.split())
+
+
+class SearchQuery(BaseModel):
+    text: str
+    kind: Literal["title", "keywords", "synonym", "related", "entity"]
+
+
+# ---------------------------------------------------------------- normalised dataset
+class DatasetFile(BaseModel):
+    name: str
+    url: str
+    size_bytes: int | None = None
+    format: str | None = None
+
+
+class Feature(BaseModel):
+    name: str
+    type: str | None = None
+    description: str | None = None
+    role: Literal["feature", "target", "id", "other"] = "feature"
+
+
+class License(BaseModel):
+    name: str | None = None
+    category: LicenseCategory = "unknown"
+    url: str | None = None
+
+
+class DatasetRecord(BaseModel):
+    """Provider metadata in one shape. A field is None when the provider did not supply it."""
+
+    provider: str
+    external_id: str
+    name: str
+    url: str
+    description: str | None = None
+    publisher: str | None = None
+    domain: str | None = None
+    tags: list[str] = []
+    tasks: list[Task] = []
+    modalities: list[Modality] = []
+    formats: list[str] = []
+    rows: int | None = None
+    feature_count: int | None = None
+    features: list[Feature] = []
+    target: str | None = None
+    license: License = License()
+    published_at: datetime | None = None
+    updated_at: datetime | None = None
+    documentation_url: str | None = None
+    citation: str | None = None
+    doi: str | None = None
+    files: list[DatasetFile] = []
+    size_bytes: int | None = None
+    access: Access = "unverified"
+    access_note: str | None = None
+    missing_values: int | None = None
+    has_missing_values: bool | None = None
+    geography: str | None = None
+    time_coverage: str | None = None
+    popularity: int | None = None
+    source_urls: list[str] = []
+    raw: dict[str, Any] = {}
+
+
+# ---------------------------------------------------------------- scoring
+class DimensionScore(BaseModel):
+    key: str
+    label: str
+    weight: float
+    score: float | None = Field(None, ge=0, le=1)
+    evidence_level: float = Field(0, ge=0, le=1)
+    reasons: list[str] = []
+    missing: list[str] = []
+    assumptions: list[str] = []
+
+
+class Evaluation(BaseModel):
+    version: str
+    overall: float
+    rank_score: float
+    evidence: float
+    relevance: float
+    task_compatibility: float | None
+    quality: float | None
+    dimensions: list[DimensionScore]
+
+
+class ProviderRunOut(BaseModel):
+    provider: str
+    label: str
+    status: Literal[
+        "pending", "running", "success", "partial", "failed", "unavailable", "not_configured", "cancelled"
+    ]
+    queries_ok: int = 0
+    queries_total: int = 0
+    result_count: int = 0
+    reported_total: int | None = None
+    latency_ms: int | None = None
+    from_cache: bool = False
+    fetched_at: datetime | None = None
+    message: str | None = None

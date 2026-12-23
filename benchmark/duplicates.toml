@@ -1,0 +1,111 @@
+# Labelled pairs for duplicate detection. "same" pairs describe one dataset published in two
+# places; "different" pairs look alike but must stay apart. The two `library` references are real
+# catalogue entries, the inline records are written to test one rule each.
+
+[[pair]]
+label = "same"
+why = "KDD Cup 99 in two libraries"
+left = "tfds/kddcup99"
+right = "sklearn/kddcup99"
+
+[[pair]]
+label = "same"
+why = "Iris in two libraries"
+left = "tfds/iris"
+right = "sklearn/iris"
+
+[[pair]]
+label = "same"
+why = "Labeled Faces in the Wild in two libraries"
+left = "tfds/lfw"
+right = "sklearn/lfw"
+
+[[pair]]
+label = "same"
+why = "same DOI, different titles"
+left = { name = "Landscape and crop yield", doi = "10.5061/dryad.484tt" }
+right = { name = "Data from: contrasting effects of landscape composition", doi = "10.5061/DRYAD.484TT" }
+
+[[pair]]
+label = "same"
+why = "one copy links to the other as its source"
+left = { name = "Student Performance", url = "https://archive.ics.uci.edu/dataset/320/student-performance" }
+right = { name = "Student grades (UCI mirror)", source_urls = ["https://archive.ics.uci.edu/dataset/320/student-performance/"] }
+
+[[pair]]
+label = "same"
+why = "same name and shape"
+left = { name = "Breast Cancer Wisconsin (Diagnostic)", rows = 569, feature_count = 30 }
+right = { name = "breast-cancer-wisconsin-diagnostic", rows = 569, feature_count = 31 }
+
+[[pair]]
+label = "same"
+why = "renamed copy with identical columns and size"
+left = { name = "Titanic passengers", rows = 1309, features = ["pclass", "survived", "name", "sex", "age"] }
+right = { name = "Titanic passenger list", rows = 1309, features = ["pclass", "survived", "name", "sex", "age"] }
+
+[[pair]]
+label = "different"
+why = "two versions of one benchmark"
+left = { name = "Wine Quality v1", rows = 1599, description = "Red wine samples from the north of Portugal with physicochemical tests and a sensory quality score." }
+right = { name = "Wine Quality v2", rows = 1599, description = "Red wine samples from the north of Portugal with physicochemical tests and a sensory quality score." }
+
+[[pair]]
+label = "different"
+why = "same series, different years"
+left = { name = "Air Quality India 2015", description = "Hourly PM2.5 and PM10 readings from monitoring stations in India." }
+right = { name = "Air Quality India 2020", description = "Hourly PM2.5 and PM10 readings from monitoring stations in India." }
+
+[[pair]]
+label = "different"
+why = "same name, different populations"
+left = { name = "Student Performance", geography = "Portugal", description = "Grades of secondary school students with study time and absences." }
+right = { name = "Student Performance", geography = "Jordan", description = "Grades of secondary school students with study time and absences." }
+
+[[pair]]
+label = "different"
+why = "same name, very different size"
+left = { name = "Heart Disease", rows = 303, description = "Presence of heart disease in the patient." }
+right = { name = "Heart Disease", rows = 319795, description = "Survey answers about heart disease and health habits." }
+
+[[pair]]
+label = "different"
+why = "same name, different data type"
+left = { name = "Iris", modalities = ["tabular"], description = "Flower measurements for three species." }
+right = { name = "Iris", modalities = ["image"], description = "Photographs of human irises for biometric identification." }
+
+[[pair]]
+label = "different"
+why = "related ImageNet variants"
+left = "tfds/imagenet_a"
+right = "tfds/imagenet_r"
+
+[[pair]]
+label = "different"
+why = "text and audio parts of one project"
+left = "tfds/userlibri_audio_data"
+right = "tfds/userlibri_lm_data"
+
+[[pair]]
+label = "different"
+why = "2018 and 2021 editions"
+left = "tfds/i_naturalist2018"
+right = "tfds/i_naturalist2021"
+
+[[pair]]
+label = "different"
+why = "temperatures of two cities"
+left = "vega/seattle-temps"
+right = "vega/sf-temps"
+
+[[pair]]
+label = "different"
+why = "machine-generated and human demonstrations of one robot benchmark"
+left = "tfds/robomimic_mg"
+right = "tfds/robomimic_mh"
+
+[[pair]]
+label = "different"
+why = "matched and mismatched evaluation sets"
+left = "tfds/multi_nli"
+right = "tfds/multi_nli_mismatch"

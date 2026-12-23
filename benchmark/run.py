@@ -1,0 +1,293 @@
+"""Reproducible evaluation of interpretation, retrieval, ranking, duplicates and metadata.
+
+    cd backend && uv run python ../benchmark/run.py            # print a report
+    cd backend && uv run python ../benchmark/run.py --write    # also update benchmark/results.json
+    cd backend && uv run python ../benchmark/run.py --check    # fail if results.json is out of date
+
+Retrieval (which datasets the generated queries bring back) and ranking (the order of all datasets)
+are measured separately. No network, no randomness apart from a seeded bootstrap.
+"""
+
+import argparse
+import asyncio
+import json
+import math
+import random
+import sys
+import tomllib
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+from unittest import mock
+
+from datafindr.config import Settings
+from datafindr.intelligence.dedupe import duplicate_reason
+from datafindr.intelligence.relevance import RANKER_VERSION, document, idf, score_relevance
+from datafindr.intelligence.scoring import SCORING_VERSION, evaluate
+from datafindr.intelligence.semantic import similarities
+from datafindr.providers.http import ProviderHttp
+from datafindr.providers.library import Library, load_library
+from datafindr.queries import build_queries
+from datafindr.schemas import DatasetRecord, Feature, Understanding
+from datafindr.text import tokens
+from datafindr.understanding import engine
+from datafindr.understanding.engine import rule_based
+
+HERE = Path(__file__).parent
+TODAY = datetime(2026, 12, 1, tzinfo=UTC)  # fixed, so freshness cannot change the results
+K = 10
+
+
+# ---------------------------------------------------------------- metrics
+def dcg(gains: list[int]) -> float:
+    return sum((2**gain - 1) / math.log2(rank + 2) for rank, gain in enumerate(gains))
+
+
+def metrics(order: list[str], grades: dict[str, int]) -> dict[str, float]:
+    gains = [grades.get(item, 0) for item in order]
+    ideal = dcg(sorted(grades.values(), reverse=True)[:K])
+    first = next((rank for rank, gain in enumerate(gains, 1) if gain), None)
+    found = sum(gain > 0 for gain in gains[:K])
+    return {
+        "precision@5": sum(gain > 0 for gain in gains[:5]) / 5,
+        # A project with 3 relevant datasets can reach at most 0.6, so the ceiling is reported too.
+        "precision@5_ceiling": min(5, len(grades)) / 5,
+        "recall@10": found / min(K, len(grades)),
+        "mrr": 1 / first if first else 0.0,
+        "ndcg@10": dcg(gains[:K]) / ideal if ideal else 0.0,
+    }
+
+
+def average(rows: list[dict[str, float]]) -> dict[str, float]:
+    return {key: round(sum(row[key] for row in rows) / len(rows), 4) for key in rows[0]}
+
+
+def interval(values: list[float], rounds: int = 2000) -> list[float]:
+    """95% bootstrap interval over projects."""
+    rng = random.Random(7)  # noqa: S311
+    means = sorted(sum(rng.choices(values, k=len(values))) / len(values) for _ in range(rounds))
+    return [round(means[int(0.025 * rounds)], 4), round(means[int(0.975 * rounds)], 4)]
+
+
+# ---------------------------------------------------------------- systems compared
+def keyword_overlap(title: str, records: list[DatasetRecord]) -> list[float]:
+    """Baseline: number of title words that occur anywhere in the documentation."""
+    words = set(tokens(title))
+    return [len(words & set(document(r).bag)) for r in records]
+
+
+def bm25(title: str, records: list[DatasetRecord]) -> list[float]:
+    """Baseline: standard BM25 with the raw title as the query (k1=1.2, b=0.75)."""
+    docs = [tokens(f"{r.name.replace('_', ' ')} {r.description or ''} {' '.join(r.tags)}") for r in records]
+    mean = sum(map(len, docs)) / len(docs)
+    words = set(tokens(title))
+    out = []
+    for doc in docs:
+        counts = Counter(doc)
+        out.append(
+            sum(
+                idf(w) * counts[w] * 2.2 / (counts[w] + 1.2 * (0.25 + 0.75 * len(doc) / mean))
+                for w in words
+                if counts[w]
+            )
+        )
+    return out
+
+
+def ranked(scores: list[float], records: list[DatasetRecord]) -> list[str]:
+    order = sorted(range(len(records)), key=lambda i: (-scores[i], records[i].external_id))
+    return [records[i].external_id for i in order if scores[i] > 0]
+
+
+def without_lexicon(title: str) -> Understanding:
+    """Ablation: the same ranker when no topic matches, as for a subject the lexicon lacks."""
+    with mock.patch.object(engine, "_match_topics", return_value=[]):
+        return rule_based(title)
+
+
+# ---------------------------------------------------------------- evaluation
+async def retrieval(title: str, limit: int) -> list[str]:
+    provider = Library(Settings(_env_file=None), ProviderHttp("library", None))  # type: ignore[arg-type]
+    result = await provider.search(build_queries(rule_based(title)), limit)
+    return [record.external_id for record in result.records]
+
+
+def duplicate_record(value: str | dict) -> DatasetRecord:
+    if isinstance(value, str):
+        return next(r for r in load_library() if r.external_id == value)
+    value = dict(value)
+    features = [Feature(name=name) for name in value.pop("features", [])]
+    name = value["name"]
+    url = value.pop("url", f"https://example.org/{abs(hash(name)) % 9999}/{id(value)}")
+    return DatasetRecord(provider="test", external_id=name, url=url, features=features, **value)
+
+
+def run(embedding_model: str | None = None) -> dict:
+    data = tomllib.loads((HERE / "judgments.toml").read_text(encoding="utf-8"))
+    records = list(load_library())
+    report: dict = {
+        "corpus_size": len(records),
+        "projects": len(data["project"]),
+        "label_status": data["status"],
+        "ranker": RANKER_VERSION,
+        "scoring": SCORING_VERSION,
+        "ranking": {},
+        "retrieval": {},
+        "interpretation": {},
+        "per_project": [],
+    }
+    systems = ["keyword_overlap", "bm25", "relevance_without_lexicon", "relevance", "suitability"]
+    if embedding_model:
+        systems.append("relevance+semantic")
+        report["embedding_model"] = embedding_model
+    collected: dict = {split: {name: [] for name in systems} for split in ("dev", "test")}
+    recalls: dict = {"dev": [], "test": []}
+    hits: dict = {field: [0, 0, 0] for field in ("domain", "task", "modality")}  # right, wrong, abstained
+
+    for project in data["project"]:
+        title, split = project["title"], project["split"]
+        grades = {item: 2 for item in project["direct"]} | {item: 1 for item in project["related"]}
+        understood = rule_based(title)
+        for field, count in hits.items():
+            expected, value = project[field], getattr(understood, field).value
+            if expected:
+                right = value == expected or (field == "task" and expected in understood.alternative_tasks)
+                count[2 if value is None else 0 if right else 1] += 1
+        relevance = [score_relevance(understood, r) for r in records]
+        plain = without_lexicon(title)
+        scores = {
+            "relevance_without_lexicon": [score_relevance(plain, r).score for r in records],
+            "keyword_overlap": keyword_overlap(title, records),
+            "bm25": bm25(title, records),
+            "relevance": [r.score for r in relevance],
+            "suitability": [
+                evaluate(understood, r, rel, today=TODAY).rank_score
+                for r, rel in zip(records, relevance, strict=True)
+            ],
+        }
+        if embedding_model:
+            semantic = similarities(understood, records, embedding_model)
+            if semantic is None:
+                sys.exit("The embedding model could not be loaded.")
+            scores["relevance+semantic"] = [
+                score_relevance(understood, r, s).score for r, s in zip(records, semantic, strict=True)
+            ]
+        row = {"id": project["id"], "split": split, "title": title}
+        for name in systems:
+            order = ranked(scores[name], records)
+            result = metrics(order, grades)
+            collected[split][name].append(result)
+            row[name] = round(result["ndcg@10"], 3)
+            if name == "suitability":
+                row["top"] = [f"{item}:{grades.get(item, 0)}" for item in order[:5]]
+        found = asyncio.run(retrieval(title, 25))
+        recall = len(set(found) & set(grades)) / len(grades)
+        recalls[split].append(recall)
+        row["retrieval_recall"] = round(recall, 3)
+        row["retrieved"] = len(found)
+        report["per_project"].append(row)
+
+    for split in ("dev", "test"):
+        report["ranking"][split] = {
+            name: average(rows) | {"ndcg@10_ci95": interval([r["ndcg@10"] for r in rows])}
+            for name, rows in collected[split].items()
+        }
+        report["retrieval"][split] = {
+            "recall_of_candidates": round(sum(recalls[split]) / len(recalls[split]), 4),
+            "ci95": interval(recalls[split]),
+        }
+    for field, (right, wrong, abstained) in hits.items():
+        report["interpretation"][field] = {
+            "correct": right,
+            "wrong": wrong,
+            "left_unknown": abstained,
+            "accuracy": round(right / (right + wrong + abstained), 4),
+        }
+    report["duplicates"] = duplicates()
+    report["metadata_completeness"] = completeness(records)
+    return report
+
+
+def duplicates() -> dict:
+    pairs = tomllib.loads((HERE / "duplicates.toml").read_text(encoding="utf-8"))["pair"]
+    counts = Counter()
+    errors = []
+    for pair in pairs:
+        reason = duplicate_reason(duplicate_record(pair["left"]), duplicate_record(pair["right"]))
+        same = pair["label"] == "same"
+        counts[(same, bool(reason))] += 1
+        if same != bool(reason):
+            errors.append(pair["why"])
+    tp, fp, fn = counts[(True, True)], counts[(False, True)], counts[(True, False)]
+    return {
+        "pairs": len(pairs),
+        "precision": round(tp / (tp + fp), 4) if tp + fp else None,
+        "recall": round(tp / (tp + fn), 4) if tp + fn else None,
+        "errors": errors,
+    }
+
+
+def completeness(records: list[DatasetRecord]) -> dict[str, float]:
+    fields = {
+        "description": lambda r: r.description,
+        "data type": lambda r: r.modalities,
+        "task": lambda r: r.tasks,
+        "records": lambda r: r.rows,
+        "columns": lambda r: r.features,
+        "licence": lambda r: r.license.name,
+        "citation": lambda r: r.citation,
+    }
+    return {name: round(sum(bool(get(r)) for r in records) / len(records), 3) for name, get in fields.items()}
+
+
+def show(report: dict) -> None:
+    print(
+        f"{report['projects']} projects, {report['corpus_size']} datasets, labels {report['label_status']}\n"
+    )
+    for split in ("dev", "test"):
+        print(f"RANKING ({split})".ljust(29) + "P@5   (max)  R@10  MRR   nDCG@10  95% interval")
+        for name, row in report["ranking"][split].items():
+            low, high = row["ndcg@10_ci95"]
+            print(
+                f"  {name:26} {row['precision@5']:.3f} {row['precision@5_ceiling']:.3f}  "
+                f"{row['recall@10']:.3f} {row['mrr']:.3f}  {row['ndcg@10']:.3f}    {low:.3f} to {high:.3f}"
+            )
+        got = report["retrieval"][split]
+        print(f"  retrieval: {got['recall_of_candidates']:.3f} of relevant datasets reached the ranker\n")
+    print("INTERPRETATION")
+    for field, row in report["interpretation"].items():
+        print(
+            f"  {field:9} {row['accuracy']:.1%} correct, {row['wrong']} wrong, {row['left_unknown']} unknown"
+        )
+    d = report["duplicates"]
+    print(
+        f"\nDUPLICATES  precision {d['precision']}, recall {d['recall']} on {d['pairs']} pairs"
+        f" {d['errors'] or ''}"
+    )
+    print("METADATA    " + ", ".join(f"{k} {v:.0%}" for k, v in report["metadata_completeness"].items()))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--details", action="store_true")
+    parser.add_argument(
+        "--embedding-model", help="also test a Model2Vec model, e.g. minishlab/potion-base-8M"
+    )
+    args = parser.parse_args()
+    report = run(args.embedding_model)
+    show(report)
+    if args.details:
+        for row in report["per_project"]:
+            print(row)
+    target = HERE / "results.json"
+    text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    if args.write:
+        target.write_text(text, encoding="utf-8")
+    if args.check and target.read_text(encoding="utf-8") != text:
+        sys.exit("benchmark/results.json is out of date. Run with --write and review the change.")
+
+
+if __name__ == "__main__":
+    main()
