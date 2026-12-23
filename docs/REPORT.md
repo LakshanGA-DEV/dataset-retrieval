@@ -32,8 +32,8 @@ second reviewer, and no external security review has been done.
 | Download progress | Not implemented | Files go directly from the publisher to the browser |
 | Accounts and shared collections | Not implemented | A decision to avoid personal data |
 | Several server processes | Not supported | See [Architecture](ARCHITECTURE.md#limits-of-the-design) |
-| PostgreSQL | Verified | The full server suite passes on version 16 |
-| Container image | Checked by CI | The `container` job builds it, starts it and runs a search |
+| PostgreSQL | Verified | The full server suite passes on versions 16 and 17 |
+| Container image | Verified in CI | The `container` job builds it, starts it and completes a search |
 | Public deployment | Not done | Needs a host and a decision by the owner |
 
 ## Interface
@@ -53,7 +53,7 @@ The remaining pages use the same colours, type, artwork and components. They wer
 
 | Check | Result |
 | --- | --- |
-| Server tests on SQLite | 200 passed, 85% line coverage |
+| Server tests on SQLite, Python 3.11 and 3.13 | 200 passed, 85% line coverage |
 | Interface unit tests | 11 passed |
 | Browser tests, desktop and phone, with WCAG A and AA scans | 9 passed |
 | Lint and types, server and interface | No findings |
