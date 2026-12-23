@@ -6,7 +6,7 @@ export interface Understanding {
   title: string; engine: string; objective: Attribute; domain: Attribute; task: Attribute; alternative_tasks: string[];
   modality: Attribute; target: Attribute; geography: Attribute; time_period: Attribute; granularity: Attribute;
   min_rows: Attribute<number>; labels_required: Attribute<boolean>; sensitivity: Attribute;
-  input_features: Attribute<string[]>; concepts: { name: string; terms: string[]; weight: number }[]; assumptions: string[];
+  input_features: Attribute<string[]>; concepts: { name: string; terms: string[]; weight: number }[]; assumptions: string[]; hint: string | null;
 }
 export interface License { name: string | null; category: string; url: string | null }
 export type Access = "direct" | "metadata_only" | "auth_required" | "restricted" | "unverified";
@@ -62,6 +62,7 @@ export interface Search {
   id: string; parent_id: string | null; title: string; status: string; understanding: Understanding | null;
   queries: { text: string; kind: string }[]; insights: Insights | null; gaps: Gaps | null; scoring_version: string | null;
   demo: boolean; created_at: string; completed_at: string | null; providers: ProviderRun[]; job: Job | null;
+  request: { weights?: Record<string, number> | null } | null;
 }
 export interface HistoryItem {
   id: string; title: string; status: string; demo: boolean; created_at: string; parent_id: string | null; relevant: number | null;
@@ -83,7 +84,9 @@ export interface Profile {
 export interface DatasetView {
   dataset: DatasetDetail; profile: Profile | null; evaluation: Evaluation | null; explanation: Explanation | null;
   duplicates: Duplicate[]; rank: number | null; search: { id: string; title: string } | null; job: Job | null;
+  loading_code: LoadingCode[]; inspectable: { name: string; url: string; size_bytes: number | null }[];
 }
+export interface LoadingCode { title: string; install: string; code: string }
 export interface Provider {
   id: string; label: string; homepage: string; docs: string | null; description: string; state: string; auth: string;
   hint: string | null;
@@ -108,6 +111,7 @@ export interface AppConfig { version: string; demo: boolean; scoring_version: st
 export interface Extracted { title: string | null; description: string | null; confidence: string; warnings: string[] }
 export interface Refinement {
   domain?: string; task?: string; target?: string; modality?: string; geography?: string; time_period?: string; min_rows?: number;
+  keywords?: string[];
 }
 
 export class ApiError extends Error {
@@ -139,6 +143,7 @@ export const api = {
   search: (id: string, signal?: AbortSignal) => call<Search>(`/searches/${id}`, { signal }),
   results: (id: string) => call<Result[]>(`/searches/${id}/results`),
   refine: (id: string, body: Refinement) => call<Search>(`/searches/${id}/refine`, send("POST", body)),
+  setWeights: (id: string, weights: Record<string, number> | null) => call<Result[]>(`/searches/${id}/weights`, send("PUT", { weights })),
   retry: (id: string) => call<Search>(`/searches/${id}/retry`, send("POST")),
   cancel: (id: string) => call<{ cancelled: boolean }>(`/searches/${id}/cancel`, send("POST")),
   removeSearch: (id: string) => call<void>(`/searches/${id}`, { method: "DELETE" }),
@@ -147,7 +152,7 @@ export const api = {
   explore: (params: Record<string, string>) => call<Explorer>(`/datasets?${new URLSearchParams(params)}`),
   dataset: (id: string, searchId?: string | null) =>
     call<DatasetView>(`/datasets/${id}${searchId ? `?search_id=${searchId}` : ""}`),
-  inspect: (id: string) => call<Job>(`/datasets/${id}/inspect`, send("POST")),
+  inspect: (id: string, url?: string) => call<Job>(`/datasets/${id}/inspect`, send("POST", url ? { url } : undefined)),
   job: (id: string) => call<Job>(`/jobs/${id}`),
   compare: (ids: string[], searchId?: string | null) =>
     call<Comparison>("/compare", send("POST", { dataset_ids: ids, search_id: searchId || null })),

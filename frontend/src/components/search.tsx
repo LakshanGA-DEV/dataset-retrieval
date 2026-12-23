@@ -27,7 +27,7 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
   const file = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  const start = async (wanted: string) => {
+  const start = async (wanted: string, about = description) => {
     const clean = wanted.trim();
     if (clean.length < 3 || !/\p{L}/u.test(clean)) {
       setProblem("Enter a project title with at least one word.");
@@ -37,7 +37,7 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
     setProblem(null);
     setSending(true);
     try {
-      onStarted(await api.createSearch({ title: clean, description: description.trim() || undefined }));
+      onStarted(await api.createSearch({ title: clean, description: about.trim() || undefined }));
       setWarnings([]);
     } catch (error) { setProblem((error as Error).message); } finally { setSending(false); }
   };
@@ -93,7 +93,7 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
         <span>Try a sample</span>
         {SAMPLES.map(({ text: sample, Icon, tone }) => (
           <button type="button" key={sample} className={`sample sample--${tone}`} disabled={sending || busy}
-            onClick={() => { setText(sample); void start(sample); }}><Icon size={20} aria-hidden="true" />{sample}</button>
+            onClick={() => { setText(sample); setDescription(""); setShowDetails(false); setWarnings([]); void start(sample, ""); }}><Icon size={20} aria-hidden="true" />{sample}</button>
         ))}
       </div>
     </form>
@@ -175,8 +175,11 @@ export function RefineDialog({ search, onClose, onStarted }: { search: Search; o
   const set = (key: string) => (value: string) => setForm((old) => ({ ...old, [key]: value }));
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const body: Record<string, string | number> = {};
-    for (const [key, value] of Object.entries(form)) if (value.trim()) body[key] = key === "min_rows" ? Number(value) : value.trim();
+    const body: Record<string, string | number | string[]> = {};
+    for (const [key, value] of Object.entries(form)) if (value.trim() && key !== "keywords") body[key] = key === "min_rows" ? Number(value) : value.trim();
+    const keywords = (form.keywords ?? "").split(",").map((word) => word.trim()).filter(Boolean);
+    if (keywords.some((word) => word.length < 2 || word.length > 60) || keywords.length > 6) { setProblem("Use up to six keywords of 2 to 60 characters, separated by commas."); return; }
+    if (keywords.length) body.keywords = keywords;
     if (!Object.keys(body).length) { setProblem("Change at least one field first."); return; }
     setBusy(true);
     try { onStarted(await api.refine(search.id, body as Refinement)); onClose(); } catch (e) { setProblem((e as Error).message); setBusy(false); }
@@ -189,6 +192,8 @@ export function RefineDialog({ search, onClose, onStarted }: { search: Search; o
     <Modal title="Refine the interpretation" onClose={onClose}>
       <p className="muted">Change only what is wrong. Answers already received are reused where they still apply.</p>
       <form className="form-grid" onSubmit={submit}>
+        <label className="field field--wide"><span>Keywords to search for, separated by commas</span>
+          <input value={form.keywords ?? ""} onChange={(e) => set("keywords")(e.target.value)} placeholder={u?.concepts.slice(0, 4).map((c) => c.name).join(", ")} /></label>
         {field("domain", "Research domain", u?.domain, { maxLength: 80 })}
         {field("target", "Prediction target", u?.target, { maxLength: 120 })}
         <Choice label={`Task (now: ${u?.task.value ? words(u.task.value) : "not known"})`} value={form.task ?? ""} options={options(TASKS)} onChange={set("task")} />
@@ -221,6 +226,8 @@ export function InterpretationPanel({ search, onStarted }: { search: Search; onS
               {a.confidence === "inferred" && <small>assumed</small>}</dd></div>
         ))}
       </dl>
+      <p className="queries queries--panel"><span>Subjects</span>{u.concepts.slice(0, 4).map((c) => <code key={c.name}>{c.name}</code>)}</p>
+      {u.hint && <p className="hint">{u.hint}</p>}
       {open && <RefineDialog search={search} onClose={() => setOpen(false)} onStarted={onStarted} />}
     </section>
   );

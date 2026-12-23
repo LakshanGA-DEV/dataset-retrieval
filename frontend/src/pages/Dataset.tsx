@@ -1,11 +1,12 @@
-import { ArrowLeft, Download, ExternalLink, Microscope } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Microscope, Quote } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, type Column, type DatasetView, type Job, type Profile } from "../api";
 import { Bars, Histogram } from "../components/charts";
+import { LoadInPython } from "../components/code";
 import { DownloadButton, InspectedBadge, PickBox, Pills, SaveButton } from "../components/dataset";
 import { Artwork, ProviderMark } from "../components/marks";
-import { Meter, ScoreRing, State } from "../components/ui";
+import { Choice, Meter, ScoreRing, State } from "../components/ui";
 import { bytes, date, dateTime, figure, licenseLabel, number, percent, title, words } from "../format";
 import { useLoad, useShared, useTitle } from "../state";
 
@@ -72,7 +73,7 @@ function Quality({ profile, provider, preprocessing }: { profile: Profile; provi
         <p>{profile.level === "full" ? "The whole file was read." : "Only part of the data was read, so totals are not final."} {profile.file_name}{profile.member && `, ${profile.member}`}, {bytes(profile.file_bytes)}, {dateTime(profile.inspected_at)}.</p>
         {profile.warnings.map((w) => <p className="note note--warn" key={w}>{w}</p>)}
         {differs && <p className="note note--warn">The source states {number(provider)} records, but the file has {number(profile.verified_rows!)}.</p>}
-        <dl className="totals totals--four"><div><dt>{profile.verified_rows === null ? "Rows read" : "Rows, verified"}</dt><dd>{number(profile.rows)}</dd></div><div><dt>Columns</dt><dd>{number(profile.column_count)}</dd></div>
+        <dl className="totals totals--four"><div><dt>{profile.format === "images" ? "Pictures" : profile.verified_rows === null ? "Rows read" : "Rows, verified"}</dt><dd>{number(profile.rows)}</dd></div><div><dt>Columns</dt><dd>{number(profile.column_count)}</dd></div>
           <div><dt>Missing cells</dt><dd>{percent(profile.missing_cells / Math.max(1, profile.rows * profile.column_count), 1)}</dd></div><div><dt>Duplicate rows</dt><dd>{number(profile.duplicate_rows)}</dd></div></dl>
         {profile.balance && <div className="balance"><h3>Class balance of “{profile.balance.column}”</h3><Bars unit="Rows" total={profile.rows} data={profile.balance.classes.map((c) => ({ label: String(c.value), value: c.count }))} />
           <p className="muted">The largest class has {profile.balance.ratio.toFixed(1)} times as many rows as the smallest.</p></div>}
@@ -84,7 +85,7 @@ function Quality({ profile, provider, preprocessing }: { profile: Profile; provi
         <div className="table-wrap preview" tabIndex={0} role="region" aria-label="Sample rows"><table><thead><tr>{profile.preview.columns.map((c, i) => <th key={`${c}${i}`} scope="col">{c}</th>)}</tr></thead>
           <tbody>{profile.preview.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c} className={cell === null ? "is-unknown" : typeof cell === "number" ? "is-number" : ""}>{cell === null ? "missing" : String(cell)}</td>)}</tr>)}</tbody></table></div>
         <p className="muted">First {profile.preview.rows.length} rows of the file.</p></section>
-      <section className="panel panel--plain"><h2>Columns</h2><div className="column-grid">{shown.map((c) => <ColumnCard key={c.name} column={c} rows={profile.rows} />)}</div>
+      <section className="panel panel--plain"><h2>Columns</h2><div className="column-grid">{shown.map((c, i) => <ColumnCard key={`${c.name}${i}`} column={c} rows={profile.rows} />)}</div>
         {profile.columns.length > 9 && <button type="button" className="button button--quiet" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${profile.columns.length} columns`}</button>}</section>
       {preprocessing.length > 0 && <section className="panel panel--plain"><h2>Suggested preparation</h2><ol className="steps">{preprocessing.map((s) => <li key={s.step}><strong>{s.step}</strong> {s.why}</li>)}</ol><p className="muted">These are suggestions. DataFindr never changes the data.</p></section>}
     </>
@@ -106,7 +107,8 @@ function InspectPanel({ view, onDone }: { view: DatasetView; onDone: () => void 
     }, 700);
     return () => window.clearInterval(timer);
   }, [live, job, notify, onDone, bumpActivity]);
-  const start = () => { api.inspect(view.dataset.id).then(setJob, (e: Error) => notify("error", e.message)); };
+  const [file, setFile] = useState("");
+  const start = () => { api.inspect(view.dataset.id, file || undefined).then(setJob, (e: Error) => notify("error", e.message)); };
   const can = view.dataset.access === "direct" || view.dataset.access === "unverified";
   return (
     <section className="panel panel--insights inspect"><h2><Microscope size={25} aria-hidden="true" />{view.profile ? "Inspected file" : "Not inspected yet"}</h2>
@@ -114,6 +116,8 @@ function InspectPanel({ view, onDone }: { view: DatasetView; onDone: () => void 
       {live && <div className="progress__bar" role="progressbar" aria-label={job?.stage ?? "Inspection"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((job?.progress ?? 0) * 100)}><span style={{ width: `${Math.max(4, (job?.progress ?? 0) * 100)}%` }} /></div>}
       {live && <p role="status">{job?.stage}</p>}
       {job?.status === "failed" && <p className="note note--warn" role="alert">{job.error}</p>}
+      {can && view.inspectable.length > 1 && <Choice label="File" value={file} onChange={setFile}
+        options={[["", "Choose the best file for me"], ...view.inspectable.map((f): [string, string] => [f.url, f.size_bytes ? `${f.name} (${bytes(f.size_bytes)})` : f.name])]} />}
       {can ? <button type="button" className="button button--primary" onClick={start} disabled={live}>{view.profile ? "Inspect again" : "Inspect the file"}</button>
         : <p className="note">{view.dataset.access_note ?? "The source offers no file that can be read automatically."}</p>}
     </section>
@@ -141,6 +145,7 @@ export default function Dataset() {
         <div>
           <Suitability view={view} />
           {view.profile && <Quality profile={view.profile} provider={d.provider_rows} preprocessing={view.explanation?.preprocessing ?? []} />}
+          <LoadInPython examples={view.loading_code} />
           <section className="panel panel--plain"><h2>About this dataset</h2><p className="prose">{d.description ?? "The publisher gives no description."}</p>{d.tags.length > 0 && <p className="queries">{d.tags.slice(0, 14).map((t) => <code key={t}>{t}</code>)}</p>}</section>
           {!view.profile && d.features.length > 0 && <section className="panel panel--plain"><h2>Columns listed by the source</h2><div className="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Type</th><th>Description</th></tr></thead>
             <tbody>{d.features.slice(0, 60).map((f) => <tr key={f.name}><th scope="row">{f.name}</th><td>{f.role}</td><td>{f.type ?? ""}</td><td>{f.description ?? ""}</td></tr>)}</tbody></table></div></section>}
@@ -152,7 +157,7 @@ export default function Dataset() {
           <section className="panel panel--plain"><h2>Metadata</h2><Facts rows={[["Tasks", d.tasks.map(title).join(", ")], ["Target", d.target], ["Domain", d.domain], ["Place", d.geography], ["Period", d.time_coverage], ["Published", d.published_at && date(d.published_at)], ["Updated", d.updated_at && date(d.updated_at)]]} /></section>
           <section className="panel panel--plain"><h2>Provenance</h2><Facts rows={[["Source", link(d.url, d.provider_label)], ["Source ID", <code key="id">{d.external_id}</code>], ["DOI", d.doi && link(`https://doi.org/${d.doi}`, d.doi)], ["Documentation", link(d.documentation_url, "Open")], ["Citation", d.citation && <span className="citation">{d.citation}</span>], ["Metadata fetched", dateTime(d.last_fetched_at)]]} />
             {view.duplicates.length > 0 && <><h3>Also published at</h3><ul className="plain">{view.duplicates.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer">{x.label}: {x.name}</a> <span className="muted">({x.reason})</span></li>)}</ul></>}
-            <a className="button button--quiet button--small" href={`/api/datasets/${d.id}/report`} download><Download size={15} aria-hidden="true" />Export summary</a></section>
+            <a className="button button--quiet button--small" href={`/api/datasets/${d.id}/report`} download><Download size={15} aria-hidden="true" />Export summary</a> <a className="button button--quiet button--small" href={`/api/datasets/${d.id}/report?format=bib`} download><Quote size={15} aria-hidden="true" />Cite (BibTeX)</a></section>
         </aside>
       </div>
     </div>

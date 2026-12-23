@@ -1,9 +1,9 @@
-import { FolderPlus, Pencil, Search as SearchIcon, Trash2 } from "lucide-react";
+import { Download, FolderPlus, Pencil, Search as SearchIcon, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, type Collection } from "../api";
 import { DatasetCard, PickBox } from "../components/dataset";
-import { Confirm, Modal, State } from "../components/ui";
+import { Confirm, Modal, Popover, State } from "../components/ui";
 import { date, plural } from "../format";
 import { useLoad, useShared, useTitle } from "../state";
 
@@ -56,6 +56,9 @@ export default function Collections() {
       {shown.map((c) => (
         <section className="collection" key={c.id} aria-label={c.name}>
           <header><h2>{c.name}</h2><span className="muted">{plural(c.items.length, "dataset")}, created {date(c.created_at)}</span>
+            {c.items.length > 0 && <Popover label={`Export ${c.name}`} className="button button--quiet" trigger={<><Download size={16} aria-hidden="true" />Export</>}>
+              {(close) => <ul className="menu">{[["md", "Report (Markdown)"], ["csv", "Table (CSV)"], ["bib", "Citations (BibTeX)"]].map(([key, text]) => (
+                <li key={key}><a href={`/api/collections/${c.id}/report?format=${key}`} download onClick={close}>{text}</a></li>))}</ul>}</Popover>}
             <button type="button" className="icon-button" onClick={() => setNaming(c)} aria-label={`Rename ${c.name}`}><Pencil size={17} /></button>
             <button type="button" className="icon-button" onClick={() => setRemoving(c)} aria-label={`Delete ${c.name}`}><Trash2 size={17} /></button></header>
           {c.items.length === 0 && <p className="muted">This collection is empty. <Link to="/">Find datasets</Link></p>}

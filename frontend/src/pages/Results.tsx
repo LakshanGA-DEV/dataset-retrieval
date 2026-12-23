@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api, type Search } from "../api";
 import { DatasetCard } from "../components/dataset";
 import { GapsPanel, InsightsPanel, InterpretationPanel, Progress, SourceNotice, SourcesPanel } from "../components/search";
+import { PrioritiesButton } from "../components/priorities";
 import { CardSkeletons, Popover, State } from "../components/ui";
 import { dateTime } from "../format";
 import { isLive, useSearch, useShared, useTitle } from "../state";
@@ -41,7 +42,7 @@ export default function Results() {
             <p>{search.gaps?.headline ?? search.job?.error}</p><button type="button" className="button button--quiet" onClick={() => act(api.retry(search.id))}>Try again</button></State>}
           {!live && results && results.length > 0 && (
             <>
-              <div className="list-head"><p role="status">{list.shown.length} of {results.length} results</p><Toolbar results={results} list={list} /></div>
+              <div className="list-head"><p role="status">{list.shown.length} of {results.length} results</p><div className="list-head__tools"><PrioritiesButton search={search} onChanged={() => { list.setSort("best"); reload(); }} /><Toolbar results={results} list={list} /></div></div>
               {list.shown.length === 0 && <State kind="empty" title="No result fits these filters">Clear a filter to see more.</State>}
               {list.shown.map((r, i) => <DatasetCard key={r.dataset.id} index={i} {...r} searchId={search.id} detailed />)}
             </>
