@@ -1,0 +1,43 @@
+/* Design tokens taken from the approved DataFindr reference. Every page uses only these values. */
+:root {
+  --midnight: #020c1b;
+  --navy: #06152b;
+  --indigo: #101c3d;
+  --cyan: #20e8ff;
+  --turquoise: #38f0d0;
+  --violet: #8757f7;
+  --magenta: #da65f5;
+  --white: #f4f7ff;
+  --muted: #a9bbdd;
+  --faint: #8093b8;
+  --danger: #ff9ab8;
+  --warn: #f3c9ff;
+
+  --surface: rgb(7 20 46 / 78%);
+  --surface-strong: rgb(8 19 44 / 94%);
+  --surface-raised: rgb(34 46 88 / 55%);
+  --line: rgb(94 128 200 / 26%);
+  --line-strong: rgb(92 150 230 / 50%);
+  --edge: linear-gradient(100deg, #2b93bb 0%, #3a5aa8 34%, #6a4fc0 72%, #9152d8 100%);
+  --primary: linear-gradient(180deg, #a35cf4 0%, #a251ee 48%, #c86bfa 100%);
+  --keyword: linear-gradient(96deg, #3be9f6 4%, #72b7fb 42%, #a98bf8 68%, #e57df6 98%);
+
+  --font: "Figtree Variable", "Figtree", system-ui, sans-serif;
+  --display: "Libre Baskerville", Georgia, serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --round: 999px;
+  --space: 1rem;
+
+  --glow-cyan: 0 0 10px rgb(32 232 255 / 55%), 0 0 34px rgb(32 210 255 / 32%);
+  --glow-violet: 0 0 16px rgb(168 92 246 / 48%);
+  --shadow: 0 16px 40px rgb(0 4 16 / 46%);
+  --ease: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
