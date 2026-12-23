@@ -2,7 +2,7 @@
 
 from ..normalize import format_from_name, parse_date, parse_license, parse_modalities, parse_tasks
 from ..schemas import DatasetFile, DatasetRecord
-from ..text import clean_text
+from ..text import clean_text, readable_name
 from .base import Provider
 
 HUB = "https://huggingface.co"
@@ -51,7 +51,7 @@ class HuggingFace(Provider):
         return DatasetRecord(
             provider="huggingface",
             external_id=name,
-            name=clean_text(title, 200) or name,
+            name=readable_name(clean_text(title, 200) or name),
             url=f"{HUB}/datasets/{name}",
             description=clean_text(item.get("description"), 3000),
             publisher=item.get("author") or (name.split("/")[0] if "/" in name else None),

@@ -12,7 +12,7 @@ from ..config import PACKAGE_DIR
 from ..intelligence.relevance import document, lexical
 from ..normalize import format_from_name, parse_license
 from ..schemas import DatasetFile, DatasetRecord, Feature
-from ..text import content_tokens
+from ..text import content_tokens, readable_name
 from .base import Provider
 
 
@@ -28,7 +28,7 @@ def parse(entry: dict) -> DatasetRecord:
     return DatasetRecord(
         provider="library",
         external_id=entry["id"],
-        name=entry["name"],
+        name=readable_name(entry["name"]),
         url=entry["url"],
         description=entry.get("description"),
         publisher=entry["origin"],

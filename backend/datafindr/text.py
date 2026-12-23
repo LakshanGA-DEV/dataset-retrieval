@@ -255,6 +255,22 @@ def clean_text(value: object, limit: int | None = None) -> str | None:
 _IRREGULAR = {"corpora": "corpus", "question": "question", "questions": "question", "analyses": "analysis"}
 
 
+def readable_name(name: str) -> str:
+    """ "house_prices" becomes "House Prices" and "qm9" becomes "QM9".
+
+    Names that already use capitals are left alone.
+    """
+    text = " ".join(name.replace("_", " ").split())
+    if any(ch.isupper() for ch in text):
+        return text
+
+    def fix(word: str) -> str:
+        acronym = len(word) <= 5 and (any(c.isdigit() for c in word) or not set(word) & set("aeiouy"))
+        return word.upper() if acronym else word[:1].upper() + word[1:]
+
+    return " ".join(fix(word) for word in text.split())
+
+
 @lru_cache(maxsize=50_000)
 def stem(word: str) -> str:
     """Conservative stemmer: plurals and the most common verb and noun endings."""

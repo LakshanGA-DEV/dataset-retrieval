@@ -181,7 +181,7 @@ def test_huggingface_contract():
             "gated": "auto",
         }
     )
-    assert item.name == "my data" and item.tasks == ["classification"] and item.access == "auth_required"
+    assert item.name == "My Data" and item.tasks == ["classification"] and item.access == "auth_required"
 
 
 async def test_worldbank_search_then_details(settings):

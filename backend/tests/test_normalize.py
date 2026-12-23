@@ -1,7 +1,7 @@
 import pytest
 
 from datafindr.normalize import parse_date, parse_format, parse_license, parse_modalities, parse_tasks, to_int
-from datafindr.text import clean_text, stem
+from datafindr.text import clean_text, readable_name, stem
 
 
 @pytest.mark.parametrize(
@@ -64,3 +64,10 @@ def test_stems_join_word_families():
     assert stem("translation") == stem("translated") == stem("translate")
     assert stem("detection") == stem("detected") == stem("detect")
     assert stem("cropped") != stem("crop")
+
+
+def test_identifiers_become_readable_names():
+    assert readable_name("house_prices") == "House Prices"
+    assert readable_name("qm9") == "QM9" and readable_name("lfw") == "LFW"
+    assert readable_name("imagenet2012 subset") == "Imagenet2012 Subset"
+    assert readable_name("iPinYou data") == "iPinYou data", "existing capitals are kept"

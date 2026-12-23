@@ -260,6 +260,8 @@ async def retry(search_id: Ident, app: App, workspace: OwnWorkspace) -> dict[str
         search = own_search(session, search_id, workspace)
         search.status = "queued"
         title = search.title
+    for provider in app.registry.all():
+        provider.http.breaker.allow_trial()
     app.jobs.enqueue("search", search_id, workspace, title)
     with app.db.session() as session:
         return views.search_view(session, session.get_one(Search, search_id), app.registry)

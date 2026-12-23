@@ -56,6 +56,11 @@ class CircuitBreaker:
     def allow(self) -> bool:
         return self.state != "open"
 
+    def allow_trial(self) -> None:
+        """A person asked for another try, so the next request may go through now."""
+        if self.opened_at is not None:
+            self.opened_at = self._clock() - self.reset_seconds
+
     def success(self) -> None:
         self.failures, self.opened_at = 0, None
 
@@ -182,9 +187,11 @@ class ProviderHttp:
                 self._flights[key] = (lock, waiting - 1)
 
     async def _request(self, url: str, params: Any, headers: dict[str, str] | None) -> Any:
+        previous: ProviderError | None = None
         for attempt in range(self.max_retries + 1):
             if not self.breaker.allow():
-                raise ProviderError(
+                # When the breaker opens between retries, report what actually went wrong.
+                raise previous or ProviderError(
                     "Paused after repeated failures. It will be tried again shortly.", "circuit_open"
                 )
             await self._pace()
@@ -219,6 +226,7 @@ class ProviderHttp:
             )
             if not retryable or attempt == self.max_retries or (retry_after or 0) > 30:
                 raise error
+            previous = error
             self.health.retries += 1
             backoff = random.uniform(0, min(8.0, 0.5 * 2**attempt))  # noqa: S311
             await self._sleep(max(retry_after or 0, backoff))

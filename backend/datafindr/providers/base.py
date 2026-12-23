@@ -88,12 +88,13 @@ class Provider(ABC):
             result.from_cache = all(item.from_cache for item in fetches)
             result.fetched_at = min(item.fetched_at for item in fetches)
         if errors:
-            result.message = str(errors[0])
+            # The first real problem explains more than "paused", which only follows from it.
+            cause = next((error for error in errors if error.kind != "circuit_open"), errors[0])
+            result.message = str(cause)
             if result.queries_ok:
                 result.status = "partial"
             else:
-                blocked = any(error.kind == "circuit_open" for error in errors)
-                result.status = "unavailable" if blocked else "failed"
+                result.status = "unavailable" if cause.kind == "circuit_open" else "failed"
         return result
 
     async def get(

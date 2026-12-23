@@ -1,7 +1,7 @@
 """Builds the bundled "Open Library Catalogs" index from installed open-source packages.
 
-Reads the dataset documentation that ships inside TensorFlow Datasets (Apache-2.0), scikit-learn,
-statsmodels and vega_datasets (BSD-3-Clause). Only metadata is kept: names, descriptions, tags,
+Reads the dataset documentation that ships inside TensorFlow Datasets (Apache-2.0), scikit-learn
+and statsmodels (BSD-3-Clause) and vega_datasets (MIT). Only metadata is kept: names, descriptions, tags,
 counts and links. No dataset rows are copied.
 
     python scripts/build_library_index.py --packages DIR --out backend/datafindr/data/library.json
@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 LIMIT = 1400
+EMAIL = r"\s*[<(]?[\w.%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]*[A-Za-z][>)]?"
 TASKS = {
     "text-classification": "classification",
     "image-classification": "classification",
@@ -87,6 +88,7 @@ def tidy(text: str) -> str:
     text = re.sub(r"[*_`#|=]{2,}|[`*]", " ", text)
     text = re.sub(r"-{4,}|^#+\s*", " ", text, flags=re.M)
     text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(EMAIL, "", text)  # personal addresses do not belong in the index
     return text if len(text) <= LIMIT else text[:LIMIT].rsplit(" ", 1)[0] + "…"
 
 
@@ -246,7 +248,14 @@ def statsmodels(root: Path) -> list[dict]:
                 "id": f"statsmodels/{folder.name}",
                 "origin": "statsmodels",
                 "name": tidy(values.get("TITLE", folder.name)) or title(folder.name),
-                "description": tidy(" ".join([values.get("DESCRSHORT", ""), values.get("DESCRLONG", "")])),
+                "description": tidy(
+                    ". ".join(
+                        part.strip().rstrip(".")
+                        for part in (values.get("DESCRSHORT", ""), values.get("DESCRLONG", ""))
+                        if part.strip()
+                    )
+                    + "."
+                ),
                 "tags": [],
                 "tasks": [],
                 "modalities": ["time_series", "tabular"] if series else ["tabular"],

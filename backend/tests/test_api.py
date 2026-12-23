@@ -248,12 +248,11 @@ def test_one_provider_down_does_not_stop_the_search(client, providers):
     done = search(client)
     status = {p["provider"]: p for p in done["providers"]}
     assert done["status"] == "completed" and done["insights"]["relevant"] >= 1
-    assert status["zenodo"]["status"] in ("failed", "unavailable") and status["zenodo"]["message"]
+    assert status["zenodo"]["status"] == "failed" and "server problem" in status["zenodo"]["message"]
     assert "Zenodo" in done["gaps"]["not_searched"] and "Zenodo" not in done["gaps"]["searched"]
 
     # retry asks only what failed
     providers.down, providers.calls = set(), []
-    client.app.state.services.registry.get("zenodo").http.breaker.success()
     client.post(f"/api/searches/{done['id']}/retry")
     again = wait(client, done["id"])
     assert {p["provider"]: p["status"] for p in again["providers"]}["zenodo"] == "success"

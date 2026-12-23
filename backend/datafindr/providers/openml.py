@@ -9,7 +9,7 @@ import math
 
 from ..normalize import parse_date, parse_license, to_int
 from ..schemas import DatasetFile, DatasetRecord, Feature, Task
-from ..text import clean_text, content_tokens
+from ..text import clean_text, content_tokens, readable_name
 from .base import Provider
 
 API = "https://www.openml.org/api/v1/json"
@@ -115,7 +115,7 @@ class OpenML(Provider):
         return DatasetRecord(
             provider="openml",
             external_id=number,
-            name=str(page["name"]).replace("_", " "),
+            name=readable_name(str(page["name"])),
             url=f"https://www.openml.org/d/{number}",
             description=clean_text(description, 3000),
             publisher=", ".join(creators[:3]) if isinstance(creators, list) else creators,
