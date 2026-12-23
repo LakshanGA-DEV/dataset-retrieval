@@ -1,6 +1,6 @@
 # Project report
 
-State of version 0.1.0, December 2026. "Verified" means the command was run and the result was read.
+State of version 0.2.0, December 2026. "Verified" means the command was run and the result was read.
 
 ## Summary
 
@@ -25,7 +25,11 @@ second reviewer, and no external security review has been done.
 | Scoring and explanations | Verified | Unit tests and benchmark |
 | Embedding similarity | Built, not verified with a real model | Optional and off by default. The model could not be downloaded on the development machine |
 | File inspection | Verified on real files | Five public CSV files of 69 to 6,366 rows, and a recorded OpenML file whose missing-value count matches the recorded one |
-| Images, audio and video | Metadata only | Inspection covers tables |
+| Picture archives | Verified with generated archives | One row per picture from its header. Pictures are not decoded, and no real archive has been tried yet |
+| Audio and video | Metadata only | Inspection covers tables and pictures |
+| Priorities, keywords, file choice | Verified | Unit and browser tests |
+| Loading code | Verified for the bundled catalogue | 52 of 61 scikit-learn, statsmodels and Vega examples ran; the other 9 need a download that was blocked. TensorFlow Datasets and remote sources: calls checked against the published packages, not run |
+| Citations | Verified | Unit and browser tests. BibTeX holds only facts the source states |
 | Comparison and combination checks | Verified | Unit and browser tests |
 | History, collections, exports, data deletion | Verified | Browser tests |
 | Restart recovery, cancellation, retries | Verified | Tests |
@@ -53,9 +57,10 @@ The remaining pages use the same colours, type, artwork and components. They wer
 
 | Check | Result |
 | --- | --- |
-| Server tests on SQLite, Python 3.11 and 3.13 | 200 passed, 85% line coverage |
+| Server tests on SQLite, Python 3.11 and 3.13 | 243 passed |
+| Random damage: 1,200 dataset files and 250 uploads | No crash left |
 | Interface unit tests | 11 passed |
-| Browser tests, desktop and phone, with WCAG A and AA scans | 9 passed |
+| Browser tests, desktop and phone, with WCAG A and AA scans | 13 passed |
 | Lint and types, server and interface | No findings |
 | Known vulnerabilities in dependencies | None reported by pip-audit and npm audit |
 | Backup and restore | A live copy passed SQLite's integrity check and was restored with its searches |
@@ -71,5 +76,5 @@ Ranking results and their limits are in [Evaluation](EVALUATION.md), security in
 2. Have a second person label `benchmark/judgments.toml` independently and report the agreement.
 3. Add labelled projects drawn from live results, since the bundled catalogue is not typical of Kaggle or Data.gov.
 4. Compare the ranking with and without embeddings, and enable them only if they help on the test split.
-5. Extend inspection to image folders and archives with several tables.
+5. Try picture inspection on real archives, and let a person choose a table inside an archive.
 6. Move rate limits and provider health to shared storage before running more than one process.

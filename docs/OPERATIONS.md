@@ -35,7 +35,7 @@ start the earlier version.
 
 ## Retention
 
-Cleaning runs every six hours. Searches are deleted after 90 days and unused workspaces after 180. Expired cache entries go too,
+Cleaning runs every six hours. Searches are deleted after 90 days and unused workspaces after 180. Finished jobs follow the search period. Expired cache entries go too,
 and so do datasets that nobody saved. Both periods can be changed in `.env`.
 
 ## Troubleshooting

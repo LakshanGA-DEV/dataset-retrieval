@@ -1,6 +1,6 @@
 # Scoring
 
-Versions: `suitability-1.0` and `hybrid-1.0`. Both are stored with each result, so an old score stays traceable.
+Versions: `suitability-1.1` and `hybrid-1.1`. Both are stored with each result, so an old score stays traceable.
 The code is in `backend/datafindr/intelligence/`.
 
 ## Relevance
@@ -36,6 +36,10 @@ evidence percentage shows how much of the total weight is backed by facts.
 **Relevance gate.** Below a relevance of 0.35 the total is scaled down in proportion. A tidy dataset about
 something else is still about something else.
 
+**Your own priorities.** The weights above are the standard. Under **Priorities** on the results page they can be
+changed for one search. Only the weighting changes: each part keeps its score and evidence, relevance stays the same, and
+no source is asked again. Exports then use the chosen order.
+
 **Order of results.** Sorting uses `rank_score`, which pulls a thinly documented dataset towards 0.5:
 
 ```
@@ -67,3 +71,16 @@ time series 2,000, text 20,000, image 10,000, audio 5,000, video 2,000, graph 5,
 - Suitability is not a prediction of model accuracy.
 - The weights are design choices. They were not learned from user behaviour.
 - A high quality score says the file is complete and consistent, not that its values are true or free of bias.
+
+## Places
+
+A place counts as covered only when it is named as a whole word, or through a listed alternative such as "Indian" for
+India or "U.S." for the United States. Similar names do not match: Indiana is not India.
+
+## Version history
+
+| Version | Change |
+| --- | --- |
+| `suitability-1.1` | Places match whole names only. Optional priorities |
+| `hybrid-1.1` | Accents, Indic and other scripts are kept whole; "news" counts as a subject |
+| `suitability-1.0`, `hybrid-1.0` | First version |

@@ -28,7 +28,7 @@ The benchmark uses no network, and its only randomness is a seeded bootstrap.
 | Suitability | 0.450 | 0.820 | 0.930 | 0.824 | 0.747 to 0.895 |
 
 Most projects have fewer than five relevant datasets, so the highest possible P@5 is 0.606. On the development split
-suitability reaches an nDCG@10 of 0.898.
+suitability reaches an nDCG@10 of 0.907.
 
 ## Retrieval
 

@@ -22,9 +22,12 @@ flowchart TB
 | `understanding/` | Turns text into a structured project. Each field records whether it was stated, inferred or is unknown. `engine.py` uses the lexicon; `llm.py` is optional and falls back to the rules |
 | `queries.py` | Builds at most six search queries from the project's concepts |
 | `providers/` | One adapter per source. `http.py` adds retries, pacing, caching and a circuit breaker |
+| `places.py` | Recognises places without confusing similar names |
 | `normalize.py` | Maps licences, tasks, data types, dates and formats onto one vocabulary |
 | `intelligence/` | Relevance, scoring, duplicates, explanations, gaps and combination checks |
 | `inspection/` | Downloads one file safely and profiles it in a separate process |
+| `sandbox.py` | Runs parsers for untrusted files in a limited process |
+| `snippets.py` | Python examples that load a dataset |
 | `pipeline.py` | Runs a search from start to finish and applies retention |
 | `jobs.py` | Database-backed queue |
 | `api/` | Routes, anonymous workspaces, rate limits and response shapes |

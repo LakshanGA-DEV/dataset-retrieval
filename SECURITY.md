@@ -13,8 +13,8 @@ Only the latest version on `main` is maintained.
 | Searches: title, description, interpretation, results | 90 days, or until you delete them |
 | Workspace: a hash of a random browser token, no name or email | 180 days after the last visit |
 | Collections and notes | As long as the workspace |
-| Public dataset metadata and profiles | While something refers to it |
-| Uploaded documents | Not stored. They are read in memory and discarded |
+| Public dataset metadata and profiles | 90 days, longer while a search or collection refers to it |
+| Uploaded documents | Not stored. They are read in memory, in a separate process, and discarded |
 | Downloaded dataset files | Deleted as soon as the inspection ends |
 
 **Delete all my data** in the profile menu removes everything linked to the browser.
@@ -28,9 +28,10 @@ has connected one. The interface loads no trackers, external fonts or third-part
 | Threat | Control |
 | --- | --- |
 | A file link that reaches internal systems (SSRF) | HTTPS on port 443 only, host allowlist, public addresses only, and the checked address is the one connected to. Every redirect is checked again |
-| Malicious or huge files | Limits on size, rows, columns, expansion and compression ratio. Parsing runs in a separate process with memory, CPU and time limits and without any secrets |
+| Malicious or huge files | Limits on size, rows, columns, expansion and compression ratio. Datasets and uploaded documents are parsed in a separate process with memory, CPU and time limits and without any secrets |
 | Code inside datasets | Never executed. Pickle, scripts and notebooks are not read |
 | Spreadsheet formulas in CSV exports | Neutralised |
+| Code smuggled into the loading examples through a dataset name or link | Identifiers are checked, and text is always written as a quoted string |
 | Script injection | React escaping and a strict Content-Security-Policy |
 | Requests forged by other sites | Origin check and SameSite cookies |
 | Reading someone else's searches | Every query is limited to the workspace; others get 404 |

@@ -36,7 +36,8 @@ without a key. These tests are not part of CI, so automated runs never send traf
 ## When a source fails
 
 Requests are retried twice with increasing delays, and only for errors that can pass. After four failures in a row a
-source is paused for 60 seconds. Answers are cached for six hours, catalogues for a day. The interface names each
+source is paused for 60 seconds. Extra detail, such as row counts from the Hugging Face viewer, is tried once; if it
+fails, the search results stay and the source is not paused. A slow query does not discard the others. Answers are cached for six hours, catalogues for a day. The interface names each
 source that did not answer, gives the reason and offers a retry.
 
 ## Adding a source

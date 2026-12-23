@@ -9,16 +9,18 @@ Interactive documentation runs at `/api/docs`, and the schema is at `/api/openap
 | `POST /api/searches` | Start a search; answers 202 with an id |
 | `GET /api/searches`, `GET /api/searches/{id}` | History; one search with its progress, sources and gaps |
 | `GET /api/searches/{id}/results` | Ranked datasets with scores and reasons |
-| `POST /api/searches/{id}/refine` | Search again with corrections |
+| `POST /api/searches/{id}/refine` | Search again with corrections, including `keywords` |
+| `PUT /api/searches/{id}/weights` | Reorder the results by your priorities. Parts you leave out count as zero; `null` restores the standard |
 | `POST /api/searches/{id}/retry`, `.../cancel` | Repeat or stop a search |
 | `DELETE /api/searches/{id}` | Delete a search |
 | `GET /api/searches/{id}/report` | Export a report |
 | `GET /api/datasets`, `GET /api/datasets/{id}` | Browse the index; one dataset |
-| `POST /api/datasets/{id}/inspect` | Inspect a published file |
-| `GET /api/datasets/{id}/report` | Export a dataset report |
+| `POST /api/datasets/{id}/inspect` | Inspect the best file, or the listed file whose `url` is sent |
+| `GET /api/datasets/{id}/report` | Export a dataset report (`md`) or citation (`bib`) |
 | `GET /api/jobs/{id}`, `POST /api/jobs/{id}/cancel` | Follow or stop a job |
 | `POST /api/compare`, `POST /api/compare/report` | Compare datasets |
 | `/api/collections` and `/api/collections/{id}/items/{dataset_id}` | Manage collections |
+| `GET /api/collections/{id}/report` | Export a collection as `md`, `csv` or `bib` |
 | `GET /api/notifications`, `POST /api/notifications/seen` | Finished and failed jobs |
 | `GET /api/workspace`, `DELETE /api/workspace` | See or delete everything stored for this browser |
 | `GET /api/health`, `/api/ready`, `/api/status`, `/api/providers`, `/api/config` | Service state |

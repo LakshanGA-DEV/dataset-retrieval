@@ -32,9 +32,12 @@ predict how accurate a model will be.
 - Merges the same dataset from different sources without merging different versions of it.
 - Explains each result: strengths, what to check first, and how every part of the score was calculated.
 - Lists research gaps, meaning project needs that no result meets.
-- Inspects a published file on request: rows, columns, types, missing values, duplicates and distributions.
+- Inspects a published file on request: rows, columns, types, missing values, duplicates and distributions. You can
+  choose which file. Archives of pictures are read too: sizes, damaged files, duplicates and class balance.
+- Lets you say what matters most, for example enough data or an easy licence, and reorders the results at once.
+- Gives Python code that loads each dataset with the source's own library, and a BibTeX entry to cite it.
 - Compares up to five datasets and checks carefully whether they could be combined.
-- Keeps history and collections, and exports reports as Markdown, JSON or CSV.
+- Keeps history and collections, and exports reports as Markdown, CSV, JSON or BibTeX.
 - Works on phones, by keyboard and with screen readers.
 
 | Results | Dataset details |
