@@ -40,7 +40,7 @@ K = 10
 
 # ---------------------------------------------------------------- metrics
 def dcg(gains: list[int]) -> float:
-    return sum((2**gain - 1) / math.log2(rank + 2) for rank, gain in enumerate(gains))
+    return math.fsum((2**gain - 1) / math.log2(rank + 2) for rank, gain in enumerate(gains))
 
 
 def metrics(order: list[str], grades: dict[str, int]) -> dict[str, float]:
@@ -59,13 +59,13 @@ def metrics(order: list[str], grades: dict[str, int]) -> dict[str, float]:
 
 
 def average(rows: list[dict[str, float]]) -> dict[str, float]:
-    return {key: round(sum(row[key] for row in rows) / len(rows), 4) for key in rows[0]}
+    return {key: round(math.fsum(row[key] for row in rows) / len(rows), 4) for key in rows[0]}
 
 
 def interval(values: list[float], rounds: int = 2000) -> list[float]:
     """95% bootstrap interval over projects."""
     rng = random.Random(7)  # noqa: S311
-    means = sorted(sum(rng.choices(values, k=len(values))) / len(values) for _ in range(rounds))
+    means = sorted(math.fsum(rng.choices(values, k=len(values))) / len(values) for _ in range(rounds))
     return [round(means[int(0.025 * rounds)], 4), round(means[int(0.975 * rounds)], 4)]
 
 
@@ -193,7 +193,7 @@ def run(embedding_model: str | None = None) -> dict:
             for name, rows in collected[split].items()
         }
         report["retrieval"][split] = {
-            "recall_of_candidates": round(sum(recalls[split]) / len(recalls[split]), 4),
+            "recall_of_candidates": round(math.fsum(recalls[split]) / len(recalls[split]), 4),
             "ci95": interval(recalls[split]),
         }
     for field, (right, wrong, abstained) in hits.items():
