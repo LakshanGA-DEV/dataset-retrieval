@@ -90,13 +90,13 @@ async def finish(runner, job_id):
 async def test_jobs_are_idempotent_retry_and_fail_cleanly(db, settings):
     runs = []
 
-    async def flaky(subject, report):
+    async def flaky(subject, report, options):
         runs.append(subject)
         report(0.5, "half")
         if len(runs) < 3:
             raise RuntimeError("boom")
 
-    async def refuse(subject, report):
+    async def refuse(subject, report, options):
         raise JobFailed("Not possible.")
 
     runner = JobRunner(db, settings, {"flaky": flaky, "refuse": refuse})
@@ -112,7 +112,7 @@ async def test_jobs_are_idempotent_retry_and_fail_cleanly(db, settings):
 
 
 async def test_endless_crashes_stop_after_the_limit(db, settings):
-    async def crash(subject, report):
+    async def crash(subject, report, options):
         raise RuntimeError("boom")
 
     runner = JobRunner(db, settings, {"crash": crash})
@@ -128,7 +128,7 @@ async def test_interrupted_job_resumes(db, settings):
         session.add(Job(id="j", kind="ok", subject_id="s", status="running", active_key="ok:s", attempts=1))
     seen = []
 
-    async def ok(subject, report):
+    async def ok(subject, report, options):
         seen.append(subject)
 
     runner = JobRunner(db, settings, {"ok": ok})
@@ -138,7 +138,7 @@ async def test_interrupted_job_resumes(db, settings):
 
 
 async def test_job_timeout(db, settings):
-    async def slow(subject, report):
+    async def slow(subject, report, options):
         await asyncio.sleep(10)
 
     runner = JobRunner(db, settings.model_copy(update={"job_timeout_seconds": 0}), {"slow": slow})

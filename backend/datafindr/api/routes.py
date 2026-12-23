@@ -7,13 +7,14 @@ from datetime import timedelta
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, UploadFile
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from sqlalchemy import delete, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import __version__, reports
-from ..ingest import Extracted, IngestError, extract
+from ..ingest import Extracted, IngestError, extract_isolated
+from ..inspection import InspectionError, inspectable_files
 from ..intelligence.combine import analyse_all
 from ..intelligence.scoring import DEFAULT_WEIGHTS, SCORING_VERSION
 from ..models import (
@@ -27,14 +28,18 @@ from ..models import (
     Workspace,
     now,
 )
+from ..pipeline import reweigh
 from ..queries import build_queries
-from ..schemas import DatasetRecord, Refinement, SearchRequest, Understanding
+from ..schemas import DatasetRecord, Refinement, SearchRequest, Understanding, Weights, check_weights
+from ..snippets import loading_code
 from ..understanding import understand
 from . import views
-from .deps import COOKIE, App, Heavy, MaybeWorkspace, OwnWorkspace
+from .deps import COOKIE, App, Heavy, KnownWorkspace, MaybeWorkspace, OwnWorkspace
 
 router = APIRouter(prefix="/api")
 Ident = Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+Facet = Annotated[str | None, Query(pattern=r"^[a-z_]{1,30}$")]
+SearchText = Annotated[str, Query(max_length=100), AfterValidator(lambda text: text.replace("\x00", " "))]
 NOT_FOUND = "This item does not exist or belongs to another workspace."
 
 
@@ -136,18 +141,14 @@ async def preview(body: SearchRequest, app: App) -> dict[str, Any]:
 @router.post("/documents", tags=["search"], dependencies=[Heavy])
 async def read_document(file: UploadFile, app: App) -> Extracted:
     """Extracts a title and description. The file is discarded after this request."""
-    import asyncio
-
     limit = app.settings.max_upload_bytes
     data = await file.read(limit + 1)
     if len(data) > limit:
         raise HTTPException(413, f"The file is larger than {limit // (1024 * 1024)} MB.")
     try:
-        return await asyncio.wait_for(asyncio.to_thread(extract, file.filename or "", data), 30)
+        return await extract_isolated(file.filename or "", data)
     except IngestError as error:
         raise HTTPException(422, str(error)) from error
-    except TimeoutError as error:
-        raise HTTPException(422, "The document took too long to read. Please type the title.") from error
 
 
 # ---------------------------------------------------------------- searches
@@ -180,8 +181,8 @@ async def create_search(body: SearchRequest, app: App, workspace: OwnWorkspace) 
 def list_searches(
     app: App,
     workspace: MaybeWorkspace,
-    q: Annotated[str, Query(max_length=100)] = "",
-    page: Annotated[int, Query(ge=1)] = 1,
+    q: SearchText = "",
+    page: Annotated[int, Query(ge=1, le=100_000)] = 1,
     size: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> dict[str, Any]:
     if not workspace:
@@ -243,7 +244,7 @@ def read_results(search_id: Ident, app: App, workspace: MaybeWorkspace) -> list[
 
 
 @router.post("/searches/{search_id}/refine", status_code=202, tags=["search"], dependencies=[Heavy])
-async def refine(search_id: Ident, body: Refinement, app: App, workspace: OwnWorkspace) -> dict[str, Any]:
+async def refine(search_id: Ident, body: Refinement, app: App, workspace: KnownWorkspace) -> dict[str, Any]:
     """Starts a linked search with corrected requirements. Cached provider answers are reused."""
     with app.db.session() as session:
         search = own_search(session, search_id, workspace)
@@ -254,7 +255,7 @@ async def refine(search_id: Ident, body: Refinement, app: App, workspace: OwnWor
 
 
 @router.post("/searches/{search_id}/retry", status_code=202, tags=["search"], dependencies=[Heavy])
-async def retry(search_id: Ident, app: App, workspace: OwnWorkspace) -> dict[str, Any]:
+async def retry(search_id: Ident, app: App, workspace: KnownWorkspace) -> dict[str, Any]:
     """Asks the sources that failed again. Successful answers are kept."""
     with app.db.session() as session:
         search = own_search(session, search_id, workspace)
@@ -267,8 +268,29 @@ async def retry(search_id: Ident, app: App, workspace: OwnWorkspace) -> dict[str
         return views.search_view(session, session.get_one(Search, search_id), app.registry)
 
 
+class WeightsBody(BaseModel):
+    """`null` restores the standard weights."""
+
+    model_config = ConfigDict(extra="forbid")
+    weights: Annotated[Weights | None, AfterValidator(check_weights)]
+
+
+@router.put("/searches/{search_id}/weights", tags=["search"])
+def set_weights(
+    search_id: Ident, body: WeightsBody, app: App, workspace: KnownWorkspace
+) -> list[dict[str, Any]]:
+    """Reorders the results by the caller's priorities. No source is asked again."""
+    with app.db.session() as session:
+        search = own_search(session, search_id, workspace)
+        if search.status != "completed":
+            raise HTTPException(409, "The search is not finished yet.")
+        reweigh(session, search, dict(body.weights) if body.weights else None)  # type: ignore[arg-type]
+        session.flush()
+        return views.search_results(session, search_id, app.registry, views.saved_ids(session, workspace))
+
+
 @router.post("/searches/{search_id}/cancel", tags=["search"])
-async def cancel_search(search_id: Ident, app: App, workspace: OwnWorkspace) -> dict[str, bool]:
+async def cancel_search(search_id: Ident, app: App, workspace: KnownWorkspace) -> dict[str, bool]:
     with app.db.session() as session:
         search = own_search(session, search_id, workspace)
         job = views.latest_job(session, "search", search_id)
@@ -282,7 +304,7 @@ async def cancel_search(search_id: Ident, app: App, workspace: OwnWorkspace) -> 
 
 
 @router.delete("/searches/{search_id}", status_code=204, tags=["search"])
-async def delete_search(search_id: Ident, app: App, workspace: OwnWorkspace) -> None:
+async def delete_search(search_id: Ident, app: App, workspace: KnownWorkspace) -> None:
     with app.db.session() as session:
         own_search(session, search_id, workspace)
         job = views.latest_job(session, "search", search_id)
@@ -296,7 +318,12 @@ async def delete_search(search_id: Ident, app: App, workspace: OwnWorkspace) -> 
 
 def _attachment(body: str, name: str, kind: str) -> Response:
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60] or "report"
-    types = {"md": "text/markdown", "csv": "text/csv", "json": "application/json"}
+    types = {
+        "md": "text/markdown",
+        "csv": "text/csv",
+        "json": "application/json",
+        "bib": "application/x-bibtex",
+    }
     return Response(
         body,
         media_type=f"{types[kind]}; charset=utf-8",
@@ -324,13 +351,13 @@ def search_report(
 def list_datasets(
     app: App,
     workspace: MaybeWorkspace,
-    q: Annotated[str, Query(max_length=100)] = "",
-    provider: str | None = None,
-    modality: str | None = None,
-    license: str | None = None,
+    q: SearchText = "",
+    provider: Facet = None,
+    modality: Facet = None,
+    license: Facet = None,
     inspected: bool = False,
     sort: Literal["recent", "name", "rows"] = "recent",
-    page: Annotated[int, Query(ge=1)] = 1,
+    page: Annotated[int, Query(ge=1, le=100_000)] = 1,
     size: Annotated[int, Query(ge=1, le=60)] = 24,
 ) -> dict[str, Any]:
     """Everything discovered so far by any search on this server. Provider metadata is public."""
@@ -402,6 +429,7 @@ def _detail(
 ) -> dict[str, Any]:
     rec, search = _context(session, dataset, search_id, workspace)
     project = Understanding.model_validate(search.understanding) if search and search.understanding else None
+    record = DatasetRecord.model_validate(dataset.record)
     return {
         "dataset": views.dataset_detail(dataset, app.registry, views.saved_ids(session, workspace)),
         "profile": views.profile_view(dataset.profile, project, dataset.record.get("target")),
@@ -411,7 +439,22 @@ def _detail(
         "rank": rec.rank if rec else None,
         "search": {"id": search.id, "title": search.title} if search and rec else None,
         "job": views.job_view(views.latest_job(session, "inspect", dataset.id)),
+        "loading_code": loading_code(record),
+        "inspectable": _inspectable(record, app),
     }
+
+
+def _inspectable(record: DatasetRecord, app: App) -> list[dict[str, Any]]:
+    try:
+        files = inspectable_files(record, app.settings)
+    except InspectionError:
+        return []
+    return [{"name": f.name, "url": f.url, "size_bytes": f.size_bytes} for f in files[:50]]
+
+
+class InspectBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str | None = Field(None, max_length=2000)
 
 
 @router.get("/datasets/{dataset_id}", tags=["datasets"])
@@ -423,17 +466,26 @@ def read_dataset(
 
 
 @router.post("/datasets/{dataset_id}/inspect", status_code=202, tags=["datasets"], dependencies=[Heavy])
-async def inspect(dataset_id: Ident, app: App, workspace: OwnWorkspace) -> dict[str, Any]:
+async def inspect(
+    dataset_id: Ident, app: App, workspace: OwnWorkspace, body: InspectBody | None = None
+) -> dict[str, Any]:
+    """Inspects the most promising file, or the listed file whose address is given."""
+    wanted = body.url if body else None
     with app.db.session() as session:
-        name = get_dataset(session, dataset_id).name
-    job = app.jobs.enqueue("inspect", dataset_id, workspace, name)
+        row = get_dataset(session, dataset_id)
+        name = row.name
+        if wanted and wanted not in {f["url"] for f in row.record.get("files") or []}:
+            raise HTTPException(422, "This dataset does not list that file.")
+    job = app.jobs.enqueue("inspect", dataset_id, workspace, name, {"url": wanted} if wanted else None)
     return views.job_view(job) or {}
 
 
 @router.get("/datasets/{dataset_id}/report", tags=["reports"])
-def dataset_report(dataset_id: Ident, app: App) -> Response:
+def dataset_report(dataset_id: Ident, app: App, format: Literal["md", "bib"] = "md") -> Response:
     with app.db.session() as session:
         item = _detail(session, app, get_dataset(session, dataset_id), None, None)
+    if format == "bib":
+        return _attachment(reports.bibtex(item["dataset"]), item["dataset"]["name"], "bib")
     return _attachment(reports.dataset_markdown(item), item["dataset"]["name"], "md")
 
 
@@ -452,7 +504,7 @@ def read_job(job_id: Ident, app: App) -> dict[str, Any]:
 
 
 @router.post("/jobs/{job_id}/cancel", tags=["jobs"])
-async def cancel_job(job_id: Ident, app: App, workspace: OwnWorkspace) -> dict[str, bool]:
+async def cancel_job(job_id: Ident, app: App, workspace: KnownWorkspace) -> dict[str, bool]:
     with app.db.session() as session:
         job = session.get(Job, job_id)
         if not job or job.workspace_id != workspace:
@@ -532,6 +584,22 @@ def list_collections(app: App, workspace: MaybeWorkspace) -> list[dict[str, Any]
         ]
 
 
+@router.get("/collections/{collection_id}/report", tags=["reports"])
+def collection_report(
+    collection_id: Ident, app: App, workspace: KnownWorkspace, format: Literal["md", "csv", "bib"] = "md"
+) -> Response:
+    with app.db.session() as session:
+        row = own_collection(session, collection_id, workspace)
+        data = views.collection_view(row, app.registry, set())
+    if format == "bib":
+        body = "\n".join(reports.bibtex(item["dataset"]) for item in data["items"])
+    elif format == "csv":
+        body = reports.collection_csv(data)
+    else:
+        body = reports.collection_markdown(data)
+    return _attachment(body, data["name"], format)
+
+
 @router.post("/collections", status_code=201, tags=["collections"])
 def create_collection(body: CollectionBody, app: App, workspace: OwnWorkspace) -> dict[str, Any]:
     try:
@@ -546,7 +614,7 @@ def create_collection(body: CollectionBody, app: App, workspace: OwnWorkspace) -
 
 @router.patch("/collections/{collection_id}", tags=["collections"])
 def rename_collection(
-    collection_id: Ident, body: CollectionBody, app: App, workspace: OwnWorkspace
+    collection_id: Ident, body: CollectionBody, app: App, workspace: KnownWorkspace
 ) -> dict[str, Any]:
     try:
         with app.db.session() as session:
@@ -559,14 +627,14 @@ def rename_collection(
 
 
 @router.delete("/collections/{collection_id}", status_code=204, tags=["collections"])
-def delete_collection(collection_id: Ident, app: App, workspace: OwnWorkspace) -> None:
+def delete_collection(collection_id: Ident, app: App, workspace: KnownWorkspace) -> None:
     with app.db.session() as session:
         session.delete(own_collection(session, collection_id, workspace))
 
 
 @router.put("/collections/{collection_id}/items/{dataset_id}", tags=["collections"])
 def save_item(
-    collection_id: Ident, dataset_id: Ident, body: ItemBody, app: App, workspace: OwnWorkspace
+    collection_id: Ident, dataset_id: Ident, body: ItemBody, app: App, workspace: KnownWorkspace
 ) -> dict[str, bool]:
     with app.db.session() as session:
         own_collection(session, collection_id, workspace)
@@ -585,7 +653,7 @@ def save_item(
 
 
 @router.delete("/collections/{collection_id}/items/{dataset_id}", status_code=204, tags=["collections"])
-def remove_item(collection_id: Ident, dataset_id: Ident, app: App, workspace: OwnWorkspace) -> None:
+def remove_item(collection_id: Ident, dataset_id: Ident, app: App, workspace: KnownWorkspace) -> None:
     with app.db.session() as session:
         own_collection(session, collection_id, workspace)
         session.execute(
@@ -612,7 +680,9 @@ def notifications(app: App, workspace: MaybeWorkspace) -> dict[str, Any]:
 
 
 @router.post("/notifications/seen", status_code=204, tags=["workspace"])
-def mark_seen(app: App, workspace: OwnWorkspace) -> None:
+def mark_seen(app: App, workspace: MaybeWorkspace) -> None:
+    if not workspace:
+        return
     with app.db.session() as session:
         session.execute(
             update(Job).where(Job.workspace_id == workspace, Job.finished_at.is_not(None)).values(seen=True)

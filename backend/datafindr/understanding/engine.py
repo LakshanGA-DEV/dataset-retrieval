@@ -10,8 +10,9 @@ import re
 from typing import cast
 
 from ..config import Settings
+from ..places import display
 from ..schemas import Attribute, Concept, Refinement, SearchRequest, Task, Understanding
-from ..text import METHOD_STEMS, clean_text, contains_phrase, content_tokens, stem, tokens
+from ..text import METHOD_STEMS, RAW_WORD, clean_text, contains_phrase, content_tokens, fold, stem, tokens
 from .lexicon import DOMAIN_WORDS, GRANULARITY, MODALITY_PATTERNS, PLACES, TASK_PATTERNS, TOPICS, Topic
 from .llm import interpret_with_llm
 
@@ -76,7 +77,7 @@ def _match_topics(words: list[str]) -> list[tuple[Topic, str, int]]:
 
 def rule_based(title: str, description: str | None = None) -> Understanding:
     text = f"{title}. {description or ''}".strip()
-    lowered = text.lower()
+    lowered = fold(text).lower()
     title_words = tokens(title)
     topics = _match_topics(title_words)
     from_description = False
@@ -103,15 +104,16 @@ def rule_based(title: str, description: str | None = None) -> Understanding:
         result.concepts.append(Concept(name=topic.name, terms=terms[:24], weight=1.0 if index == 0 else 0.8))
     leftovers = [
         word
-        for word in re.findall(r"[A-Za-z][A-Za-z0-9.+#-]*", title)
-        if not set(tokens(word)) <= covered
+        for word in RAW_WORD.findall(title)
+        if word[0].isalpha()
+        and not set(tokens(word)) <= covered
         and content_tokens(word)
         and word.lower() not in DATA_WORDS
         and not {word.lower(), stem(word.lower())} & METHOD_STEMS
     ]
     places = [place for place in PLACES if re.search(rf"\b{re.escape(place)}\b", lowered)]
     place_words = {word for place in places for word in place.split()}
-    leftovers = [word for word in leftovers if word.lower() not in place_words]
+    leftovers = [word for word in leftovers if fold(word).lower() not in place_words]
     if topics:
         for word in leftovers[:4]:
             result.concepts.append(Concept(name=word.lower(), terms=[word.lower()], weight=0.5))
@@ -157,7 +159,7 @@ def rule_based(title: str, description: str | None = None) -> Understanding:
 
     if places:
         result.geography = Attribute(
-            value=", ".join(p.title() for p in places[:3]),
+            value=", ".join(list(dict.fromkeys(display(p) for p in places))[:3]),
             confidence="stated",
             evidence="place named in the text",
         )
@@ -171,7 +173,7 @@ def rule_based(title: str, description: str | None = None) -> Understanding:
         result.time_period = Attribute(value=single[1], confidence="stated", evidence=single[0])
     size = re.search(
         r"\b(?:at least|minimum(?: of)?|more than|over)\s+([\d,]+)\s*(k|m|thousand|"
-        r"million)?\s*(?:rows|records|samples|images|examples|instances)",
+        r"million)?\b(?:\s+[a-z-]+){0,2}?\s*(?:rows|records|samples|images|examples|instances)\b",
         lowered,
     )
     if size and size[1].strip(","):
@@ -277,7 +279,27 @@ def finalise(result: Understanding) -> Understanding:
         elif attribute.confidence == "unknown":
             assumptions.append(f"The {label} is not clear from the text, so it was not used.")
     result.assumptions = assumptions
+    letters = [ch for ch in " ".join(c.name for c in result.concepts) if ch.isalpha()]
+    foreign = sum(ch > "\u024f" for ch in letters) > len(letters) / 2
+    result.hint = (
+        "Most sources describe their data in English. Add English keywords under Refine to find more."
+        if foreign
+        else None
+    )
     return result
+
+
+def concepts_from(keywords: list[str]) -> list[Concept]:
+    """Search subjects chosen by the user. Known topics still bring their synonyms."""
+    out: list[Concept] = []
+    for keyword in dict.fromkeys(" ".join(word.lower().split()) for word in keywords):
+        topic = next((t for t, _, _ in _match_topics(tokens(keyword))), None)
+        same = topic and any(_phrase(keyword) == _phrase(trigger) for trigger in topic.triggers)
+        terms = [keyword, *(topic.synonyms if topic and same else ())]
+        out.append(
+            Concept(name=keyword, terms=list(dict.fromkeys(terms))[:24], weight=1.0 if not out else 0.8)
+        )
+    return out
 
 
 def apply_refinement(result: Understanding, change: Refinement | None) -> Understanding:
@@ -296,6 +318,11 @@ def apply_refinement(result: Understanding, change: Refinement | None) -> Unders
         value = getattr(change, field)
         if value not in (None, ""):
             setattr(result, field, Attribute(value=value, confidence="stated", evidence="set by you"))
+    if change.keywords:
+        result.concepts = concepts_from(change.keywords)
+        result.engine = f"{result.engine} + your keywords"
+        if not change.objective:
+            result.objective = Attribute()
     if change.task:
         result.alternative_tasks = []
         result.labels_required = Attribute()

@@ -78,6 +78,16 @@ def ensure_workspace(response: Response, app: App, existing: MaybeWorkspace) -> 
 OwnWorkspace = Annotated[str, Depends(ensure_workspace)]
 
 
+def known_workspace(existing: MaybeWorkspace) -> str:
+    """For changes to something that must already exist. A new browser cannot own it yet."""
+    if not existing:
+        raise HTTPException(404, "This item does not exist or belongs to another workspace.")
+    return existing
+
+
+KnownWorkspace = Annotated[str, Depends(known_workspace)]
+
+
 class RateLimiter:
     """Sliding one-minute window per client, held in memory."""
 

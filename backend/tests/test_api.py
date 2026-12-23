@@ -41,7 +41,7 @@ class Providers:
                         "hits": [
                             {
                                 "id": 7,
-                                "doi": "10.1/house",
+                                "doi": "10.1234/house",
                                 "modified": "2025-01-01T00:00:00+00:00",
                                 "metadata": {
                                     "title": "House prices and housing features",
@@ -82,7 +82,7 @@ class Providers:
                         "num_instances": 414,
                         "num_features": 6,
                         "data_url": "https://archive.ics.uci.edu/static/public/477/data.csv",
-                        "dataset_doi": "10.1/HOUSE",
+                        "dataset_doi": "10.1234/HOUSE",
                         "variables": [{"name": "Y house price", "role": "Target", "type": "Continuous"}],
                     },
                 },

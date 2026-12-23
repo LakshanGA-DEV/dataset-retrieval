@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 from typing import Any
 
 NOTE = (
@@ -24,7 +25,7 @@ def search_markdown(search: dict[str, Any], results: list[dict[str, Any]]) -> st
     if search["demo"]:
         lines += ["> Demonstration data. These results do not come from live providers.", ""]
     lines += [
-        f"Created {search['created_at']:%d %B %Y} · scoring {search['scoring_version']}",
+        f"Created {search['created_at']:%d %B %Y} · scoring {search['scoring_version'] or 'not finished'}",
         "",
         "## Project interpretation",
         "",
@@ -84,6 +85,7 @@ def search_markdown(search: dict[str, Any], results: list[dict[str, Any]]) -> st
 
 def results_csv(results: list[dict[str, Any]]) -> str:
     out = io.StringIO()
+    out.write("\ufeff")  # tells Excel that the file is UTF-8
     writer = csv.writer(out)
     writer.writerow(
         [
@@ -172,6 +174,59 @@ def dataset_markdown(item: dict[str, Any]) -> str:
         for c in p["columns"][:200]
     ]
     return "\n".join([*lines, "", NOTE, ""])
+
+
+def _bib(value: Any) -> str:
+    return re.sub(r"([&%$#_{}])", r"\\\1", " ".join(str(value).split())).replace("~", r"\~{}")
+
+
+def bibtex(dataset: dict[str, Any]) -> str:
+    """A @misc entry with the facts the source states. Missing facts are left out, never invented."""
+    year = (dataset.get("published_at") or dataset.get("updated_at") or "")[:4]
+    key = re.sub(r"[^a-z0-9]+", "_", dataset["name"].lower()).strip("_")[:40] or "dataset"
+    fields = [
+        ("title", "{" + _bib(dataset["name"]) + "}"),
+        ("author", _bib(dataset["publisher"]).replace(", ", " and ") if dataset.get("publisher") else None),
+        ("year", year if year.isdigit() else None),
+        ("howpublished", _bib(dataset["provider_label"])),
+        ("doi", dataset.get("doi")),
+        ("url", dataset["url"]),
+        ("note", f"Licence: {_bib(dataset['license']['name'])}" if dataset["license"]["name"] else None),
+    ]
+    body = ",\n".join(f"  {name} = {{{value}}}" for name, value in fields if value)
+    return f"@misc{{{dataset['provider']}_{key},\n{body}\n}}\n"
+
+
+def collection_markdown(collection: dict[str, Any]) -> str:
+    lines = [f"# {_cell(collection['name'])}", "", f"{len(collection['items'])} saved datasets", ""]
+    for item in collection["items"]:
+        d = item["dataset"]
+        rows = f"{d['rows']:,}" if d["rows"] is not None else "not published"
+        lines += [
+            f"## [{_cell(d['name'])}]({d['url']})",
+            "",
+            f"- Source: {d['provider_label']}",
+            f"- Records: {rows}",
+            f"- Licence: {_cell(d['license']['name'])}",
+            f"- Inspected: {'yes' if d['inspection'] != 'metadata_only' else 'no'}",
+        ]
+        if item["note"]:
+            lines.append(f"- Note: {_cell(item['note'])}")
+        lines.append("")
+    return "\n".join([*lines, "---", "", NOTE, ""])
+
+
+def collection_csv(collection: dict[str, Any]) -> str:
+    out = io.StringIO()
+    out.write("\ufeff")
+    writer = csv.writer(out)
+    writer.writerow(["name", "source", "url", "records", "features", "licence", "inspection", "note"])
+    for item in collection["items"]:
+        d = item["dataset"]
+        row = [d["name"], d["provider_label"], d["url"], d["rows"], d["feature_count"]]
+        row += [d["license"]["name"], d["inspection"], item["note"]]
+        writer.writerow([_safe(value) for value in row])
+    return out.getvalue()
 
 
 def comparison_markdown(data: dict[str, Any]) -> str:

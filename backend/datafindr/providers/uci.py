@@ -2,7 +2,7 @@
 
 import asyncio
 
-from ..normalize import parse_date, parse_modalities, parse_tasks, to_int
+from ..normalize import parse_date, parse_doi, parse_modalities, parse_tasks, to_int
 from ..schemas import DatasetFile, DatasetRecord, Feature
 from ..text import clean_text
 from .base import Provider
@@ -81,7 +81,7 @@ class UCI(Provider):
             updated_at=parse_date(data.get("last_updated")),
             documentation_url=data.get("repository_url"),
             citation=clean_text(paper.get("title"), 500),
-            doi=doi,
+            doi=parse_doi(doi),
             files=[DatasetFile(name="data.csv", url=url, format="csv")] if url else [],
             access="direct" if url else "metadata_only",
             has_missing_values=missing,

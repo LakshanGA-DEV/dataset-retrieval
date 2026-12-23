@@ -45,6 +45,7 @@ SUMMARY_FIELDS = (
     "time_coverage",
     "popularity",
     "missing_values",
+    "doi",
 )
 
 
@@ -66,7 +67,7 @@ def dataset_summary(
     if profile:
         verified = profile.profile.get("verified_rows")
         out["verified_rows"] = verified
-        out["rows"] = verified or out["rows"]
+        out["rows"] = out["rows"] if verified is None else verified
         out["feature_count"] = profile.profile["column_count"]
     return out
 
@@ -82,7 +83,6 @@ def dataset_detail(row: Dataset, registry: ProviderRegistry, saved: set[str]) ->
                 "files",
                 "documentation_url",
                 "citation",
-                "doi",
                 "source_urls",
                 "raw",
                 "has_missing_values",

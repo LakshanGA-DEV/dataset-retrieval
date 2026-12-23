@@ -85,11 +85,15 @@ def duplicate_reason(
         return "same DOI"
     left_links = {_url(left.url), *map(_url, left.source_urls)}
     right_links = {_url(right.url), *map(_url, right.source_urls)}
-    if {link for link in left_links & right_links if link.count("/") >= 2}:
-        return "same original source"
     if _conflict(left, right):
         return None
     a, b = _name_words(left.name), _name_words(right.name)
+    # One record naming the other's page is strong evidence. Two records that merely name the same
+    # third page may be different extracts of it, so their names have to agree as well.
+    direct = _url(left.url) in right_links or _url(right.url) in left_links
+    shared = {link for link in left_links & right_links if link.count("/") >= 2}
+    if shared and (direct or (a and b and (set(a) <= set(b) or set(b) <= set(a)))):
+        return "same original source"
     if not a or not b:
         return None
     if set(left.modalities) & set(right.modalities) and (_is_short_form(a, b) or _is_short_form(b, a)):

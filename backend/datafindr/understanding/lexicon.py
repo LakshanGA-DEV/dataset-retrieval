@@ -191,6 +191,12 @@ PLACES: tuple[str, ...] = (
     "nepal", "africa", "nigeria", "kenya", "ethiopia", "ghana", "south africa", "egypt", "brazil",
     "mexico", "canada", "australia", "singapore", "malaysia", "vietnam", "thailand", "philippines",
     "saudi arabia", "turkey", "iran", "russia", "asia", "latin america", "sub-saharan africa",
+    "andhra pradesh", "telangana", "uttar pradesh", "madhya pradesh", "rajasthan", "bihar", "odisha",
+    "west bengal", "assam", "haryana", "jharkhand", "chhattisgarh", "goa", "coimbatore", "madurai", "pune",
+    "ahmedabad", "jaipur", "peru", "colombia", "argentina", "chile", "ecuador", "portugal", "netherlands",
+    "belgium", "switzerland", "austria", "poland", "ukraine", "sweden", "norway", "denmark", "finland",
+    "greece", "ireland", "morocco", "uganda", "tanzania", "rwanda", "israel", "iraq", "afghanistan",
+    "myanmar", "taiwan", "hong kong", "new zealand", "sao paulo", "chicago", "san francisco",
 )
 
 GRANULARITY: tuple[tuple[str, str], ...] = (

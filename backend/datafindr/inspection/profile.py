@@ -1,6 +1,8 @@
 """Column and table statistics for an inspected dataset."""
 
 import math
+from datetime import date, time
+from decimal import Decimal
 from typing import Any
 
 import numpy as np
@@ -14,6 +16,8 @@ def clean(value: Any) -> Any:
     """JSON-safe value: no NaN, no NumPy types, long text shortened."""
     if value is None or value is pd.NaT:
         return None
+    if isinstance(value, Decimal):
+        value = float(value)
     if isinstance(value, (bool, np.bool_)):
         return bool(value)
     if isinstance(value, (int, np.integer)):
@@ -42,6 +46,14 @@ def _kind(series: pd.Series, present: pd.Series) -> tuple[str, pd.Series, list[s
         whole = bool((present % 1 == 0).all()) if len(present) else False
         return "integer" if whole else "float", present, issues
     sample = present.head(5_000)
+    if sample.map(lambda v: isinstance(v, Decimal)).all():
+        numbers = pd.to_numeric(present.astype(str), errors="coerce")
+        whole = bool((numbers.dropna() % 1 == 0).all())
+        return "integer" if whole else "float", numbers, issues
+    if sample.map(lambda v: isinstance(v, date)).all():
+        return "datetime", pd.to_datetime(present.astype(str), errors="coerce", utc=True), issues
+    if sample.map(lambda v: isinstance(v, time)).all():
+        return "categorical", present.astype(str), issues
     if not sample.map(lambda v: isinstance(v, (str, int, float, bool))).all():
         return "nested", present, issues
     text = present.astype(str).str.strip()

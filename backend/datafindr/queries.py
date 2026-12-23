@@ -1,9 +1,7 @@
 """Builds a small, varied set of provider queries from the interpreted project."""
 
-import re
-
 from .schemas import SearchQuery, Understanding
-from .text import METHOD_STEMS, STOPWORDS, stem
+from .text import METHOD_STEMS, RAW_WORD, STOPWORDS, stem
 from .understanding.lexicon import TOPICS
 
 MAX_QUERIES = 6
@@ -13,7 +11,7 @@ def subject_of(title: str) -> str:
     """The title without method and filler words: what the data itself must be about."""
     words = [
         word
-        for word in re.findall(r"[A-Za-z0-9][\w.+#-]*", title)
+        for word in RAW_WORD.findall(title)
         if word.lower() not in STOPWORDS and not {word.lower(), stem(word.lower())} & METHOD_STEMS
     ]
     return " ".join(words[:6])

@@ -21,11 +21,12 @@ from datetime import datetime
 from typing import Any
 
 from ..models import now
+from ..places import mentions_any
 from ..schemas import DatasetRecord, DimensionScore, Evaluation, Understanding
 from ..text import tokens
 from .relevance import Relevance
 
-SCORING_VERSION = "suitability-1.0"
+SCORING_VERSION = "suitability-1.1"
 DEFAULT_WEIGHTS: dict[str, float] = {
     "relevance": 0.25,
     "task": 0.20,
@@ -319,8 +320,8 @@ def _sufficiency(
             out.reasons.append(f"Only {rows / columns:.1f} records per column.")
     place = project.geography
     if place.confidence == "stated" and place.value:
-        text = " ".join(filter(None, [record.name, record.description, record.geography])).lower()
-        if any(part.strip().lower() in text for part in str(place.value).split(",")):
+        text = " ".join(filter(None, [record.name, record.description, record.geography]))
+        if mentions_any(text, str(place.value)):
             parts.append((1.0, 0.3))
             out.reasons.append(f"Covers {place.value}.")
         elif record.geography and "worldwide" in record.geography.lower():

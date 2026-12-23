@@ -2,8 +2,8 @@
   "corpus_size": 377,
   "projects": 44,
   "label_status": "provisional: single pass, not independently reviewed",
-  "ranker": "hybrid-1.0",
-  "scoring": "suitability-1.0",
+  "ranker": "hybrid-1.1",
+  "scoring": "suitability-1.1",
   "ranking": {
     "dev": {
       "keyword_overlap": {
@@ -11,10 +11,10 @@
         "precision@5_ceiling": 0.65,
         "recall@10": 0.7259,
         "mrr": 0.8819,
-        "ndcg@10": 0.7012,
+        "ndcg@10": 0.7071,
         "ndcg@10_ci95": [
-          0.5662,
-          0.8193
+          0.5719,
+          0.8237
         ]
       },
       "bm25": {
@@ -22,43 +22,43 @@
         "precision@5_ceiling": 0.65,
         "recall@10": 0.8212,
         "mrr": 0.9028,
-        "ndcg@10": 0.7876,
+        "ndcg@10": 0.7972,
         "ndcg@10_ci95": [
-          0.6493,
-          0.9092
+          0.6596,
+          0.9125
         ]
       },
       "relevance_without_lexicon": {
-        "precision@5": 0.55,
+        "precision@5": 0.5333,
         "precision@5_ceiling": 0.65,
-        "recall@10": 0.896,
+        "recall@10": 0.8876,
         "mrr": 0.9333,
-        "ndcg@10": 0.8464,
+        "ndcg@10": 0.8536,
         "ndcg@10_ci95": [
-          0.7061,
-          0.9637
+          0.7191,
+          0.9642
         ]
       },
       "relevance": {
         "precision@5": 0.55,
         "precision@5_ceiling": 0.65,
-        "recall@10": 0.9168,
+        "recall@10": 0.9251,
         "mrr": 0.9375,
-        "ndcg@10": 0.8874,
+        "ndcg@10": 0.8925,
         "ndcg@10_ci95": [
-          0.7502,
-          0.9786
+          0.7533,
+          0.983
         ]
       },
       "suitability": {
         "precision@5": 0.6,
         "precision@5_ceiling": 0.65,
-        "recall@10": 0.9427,
+        "recall@10": 0.9344,
         "mrr": 0.9583,
-        "ndcg@10": 0.8976,
+        "ndcg@10": 0.9072,
         "ndcg@10_ci95": [
-          0.7917,
-          0.9735
+          0.8042,
+          0.9768
         ]
       }
     },
@@ -369,20 +369,20 @@
       "id": "p12",
       "split": "dev",
       "title": "Abstractive News Summarization",
-      "keyword_overlap": 0.654,
-      "bm25": 0.653,
-      "relevance_without_lexicon": 0.597,
-      "relevance": 0.895,
-      "suitability": 0.745,
+      "keyword_overlap": 0.725,
+      "bm25": 0.769,
+      "relevance_without_lexicon": 0.683,
+      "relevance": 0.956,
+      "suitability": 0.86,
       "top": [
         "tfds/newsroom:2",
-        "tfds/big_patent:1",
-        "tfds/billsum:1",
-        "tfds/samsum:1",
-        "tfds/booksum:1"
+        "tfds/xsum:2",
+        "tfds/media_sum:1",
+        "tfds/cnn_dailymail:2",
+        "tfds/billsum:1"
       ],
       "retrieval_recall": 0.842,
-      "retrieved": 50
+      "retrieved": 32
     },
     {
       "id": "p13",

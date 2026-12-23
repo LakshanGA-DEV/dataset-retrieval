@@ -7,6 +7,7 @@ import time
 import uuid
 from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -26,7 +27,7 @@ from .inspection import InspectionError, inspect_dataset
 from .jobs import JobFailed, JobRunner, Report
 from .logs import request_id, setup_logging
 from .models import Dataset, DatasetProfile, Job, Search
-from .pipeline import purge_expired, rescore_dataset, run_search
+from .pipeline import close_runs, purge_expired, rescore_dataset, run_search, upsert_dataset
 from .providers import build_registry
 from .schemas import DatasetRecord
 
@@ -52,10 +53,10 @@ def create_app(
     db = Database(settings.database_url)
     registry = build_registry(settings, db, provider_transport)
 
-    async def search_job(search_id: str, report: Report) -> None:
+    async def search_job(search_id: str, report: Report, _options: dict[str, Any]) -> None:
         await run_search(search_id, db, registry, settings, report)
 
-    async def inspect_job(dataset_id: str, report: Report) -> None:
+    async def inspect_job(dataset_id: str, report: Report, options: dict[str, Any]) -> None:
         with db.session() as session:
             row = session.get(Dataset, dataset_id)
             if not row:
@@ -66,7 +67,7 @@ def create_app(
             with contextlib.suppress(Exception):
                 record = await provider.details(record)
         try:
-            result = await inspect_dataset(record, settings, file_transport, report)
+            result = await inspect_dataset(record, settings, file_transport, report, options.get("url"))
         except InspectionError as error:
             raise JobFailed(str(error)) from error
         report(0.95, "Saving the profile")
@@ -79,7 +80,9 @@ def create_app(
             profile.file_name, profile.file_url = result.file.name[:300], result.file.url
             row.profile = profile
             session.flush()
-            rescore_dataset(session, row, registry)
+            if record.files and not (row.record or {}).get("files"):
+                row = upsert_dataset(session, record)  # the details were fetched for this inspection
+            rescore_dataset(session, row, settings.embedding_model)
 
     jobs = JobRunner(db, settings, {"search": search_job, "inspect": inspect_job})
 
@@ -91,6 +94,7 @@ def create_app(
                     .where(Search.id == job.subject_id)
                     .values(status="cancelled" if job.status == "cancelled" else "failed")
                 )
+                close_runs(session, job.subject_id)
 
     def after_failure(job: Job) -> None:
         # Runs after the job row is committed, because SQLite allows one writer at a time.

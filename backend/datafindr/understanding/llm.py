@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 
 import httpx
 from pydantic import BaseModel, Field, ValidationError
@@ -70,6 +71,8 @@ async def interpret_with_llm(
             )
             response.raise_for_status()
             content = response.json()["choices"][0]["message"]["content"]
+        # Some models wrap the object in a Markdown code block even in JSON mode.
+        content = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", content)
         answer = ModelAnswer.model_validate_json(content)
     except (httpx.HTTPError, ValidationError, KeyError, IndexError, TypeError, ValueError) as error:
         log.warning("language model interpretation rejected", extra={"reason": type(error).__name__})

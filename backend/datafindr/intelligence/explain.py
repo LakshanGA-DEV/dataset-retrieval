@@ -93,6 +93,8 @@ def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> lis
     """Suggestions only; the app never changes data. Empty until a file has been inspected."""
     if not profile:
         return []
+    if profile.get("format") == "images":
+        return _image_steps(project, profile)
     steps: list[dict[str, str]] = []
 
     def add(step: str, why: str) -> None:
@@ -158,6 +160,26 @@ def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> lis
     return steps
 
 
+def _image_steps(project: Understanding, profile: dict[str, Any]) -> list[dict[str, str]]:
+    columns = {c["name"]: c for c in profile["columns"]}
+    steps = []
+    if profile["duplicate_rows"]:
+        why = f"{profile['duplicate_rows']:,} pictures have a twin in the same folder. Keep one of each."
+        steps.append({"step": "Remove duplicate pictures", "why": why})
+    if columns["width"]["missing"]:
+        why = f"{columns['width']['missing']:,} files could not be read as pictures."
+        steps.append({"step": "Check damaged files", "why": why})
+    if max(columns["width"]["unique"], columns["height"]["unique"]) > 1:
+        why = "The pictures have different sizes. Resize or crop them to one input size."
+        steps.append({"step": "Unify the size", "why": why})
+    balance = target_balance(project, profile)
+    if balance and balance["ratio"] > 3:
+        why = f"The largest folder has {balance['ratio']:.1f} times as many pictures as the smallest."
+        steps.append({"step": "Handle class imbalance", "why": why})
+    why = "Keep pictures of the same person, place or object in one split, so no near-copy leaks."
+    return [*steps, {"step": "Split before training", "why": why}]
+
+
 def target_balance(
     project: Understanding | None, profile: dict[str, Any], declared: str | None = None
 ) -> dict[str, Any] | None:
@@ -170,7 +192,8 @@ def target_balance(
         name = column["name"].lower()
         if not column["top_values"] or not 2 <= column["unique"] <= 10:
             continue
-        if name in listed or (wanted and wanted <= set(tokens(name.replace("_", " ")))):
+        labels = profile.get("format") == "images" and name == "folder"
+        if labels or name in listed or (wanted and wanted <= set(tokens(name.replace("_", " ")))):
             counts = [value["count"] for value in column["top_values"]]
             return {
                 "column": column["name"],

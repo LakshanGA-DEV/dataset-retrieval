@@ -4,29 +4,16 @@ The parent gives this process no secrets, a memory ceiling, a CPU limit and a wa
 a hostile or broken file can only end this process.
 """
 
-import contextlib
 import json
 import sys
 from pathlib import Path
 
-try:
-    import resource
-except ImportError:  # Windows has no rlimits; the wall-clock limit still applies
-    resource = None  # type: ignore[assignment]
+from datafindr.sandbox import apply_limits
 
 
 def main() -> int:
     options = json.loads(sys.argv[1])
-    if resource:
-        with contextlib.suppress(ValueError, OSError):
-            memory = options["memory"]
-            resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
-        with contextlib.suppress(ValueError, OSError):
-            cpu = options["timeout"]
-            resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
-        with contextlib.suppress(ValueError, OSError):
-            size = 64 * 1024 * 1024
-            resource.setrlimit(resource.RLIMIT_FSIZE, (size, size))
+    apply_limits(options["memory"], options["timeout"])
 
     from datafindr.inspection.profile import profile_frame
     from datafindr.inspection.readers import Limits, ReadError, read_table
@@ -50,6 +37,12 @@ def main() -> int:
         payload = {"ok": False, "message": str(error)}
     except MemoryError:
         payload = {"ok": False, "message": "The file needs more memory than an inspection may use."}
+    except Exception:
+        # Libraries fail in many ways on damaged input. The file is the cause, not a limit.
+        payload = {
+            "ok": False,
+            "message": "The file is damaged or its format is not supported.",
+        }
     out.write_text(json.dumps(payload, allow_nan=False), encoding="utf-8")
     return 0
 

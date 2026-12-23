@@ -2,10 +2,24 @@
 
 import html
 import re
+import unicodedata
 from functools import lru_cache
 
-_TAG = re.compile(r"<[^>]{0,500}>")
-_WORD = re.compile(r"[a-z0-9]+(?:[.+#][a-z0-9]+)?")
+_TAG = re.compile(r"</?[a-zA-Z!][^>]{0,500}>")
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+# Vowel signs and other marks that belong to a letter in Indic, Thai and Arabic scripts. Python does
+# not count them as word characters, which would cut words such as "தமிழ்" into pieces.
+_MARK = r"\u0610-\u061a\u064b-\u065f\u0900-\u0963\u0966-\u0dff\u0e31-\u0e3a\u0e47-\u0e4e"
+_LETTER = rf"(?:[^\W_]|[{_MARK}])"
+_WORD = re.compile(rf"{_LETTER}+(?:[.+#][a-z0-9]+)?")
+RAW_WORD = re.compile(rf"{_LETTER}(?:[\w.+#-]|[{_MARK}])*")
+
+# fmt: off
+_EUROPEAN = (
+    "de", "la", "el", "en", "del", "los", "las", "da", "dos", "das", "em", "para", "por", "con", "com",
+    "una", "uma", "und", "der", "von", "des", "du", "le", "les", "et",
+)
+# fmt: on
 
 STOPWORDS = frozenset(
     [
@@ -94,6 +108,8 @@ STOPWORDS = frozenset(
         "against",
         "among",
         "based",
+        # Small words of Spanish, Portuguese, French and German titles.
+        *_EUROPEAN,
     ]
 )
 
@@ -243,7 +259,8 @@ def clean_text(value: object, limit: int | None = None) -> str | None:
         return None
     text = html.unescape(_TAG.sub(" ", html.unescape(str(value))))
     text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"[*_`#>|]{1,}", " ", text)
+    text = _CONTROL.sub(" ", text)
+    text = re.sub(r"[*`#|]+|(?<![^\W_])_+|_+(?![^\W_])|^\s*>+", " ", text, flags=re.M)
     text = re.sub(r"\s+", " ", text).strip()
     if not text:
         return None
@@ -252,7 +269,13 @@ def clean_text(value: object, limit: int | None = None) -> str | None:
     return text
 
 
-_IRREGULAR = {"corpora": "corpus", "question": "question", "questions": "question", "analyses": "analysis"}
+_IRREGULAR = {
+    "news": "news",
+    "corpora": "corpus",
+    "question": "question",
+    "questions": "question",
+    "analyses": "analysis",
+}
 
 
 def readable_name(name: str) -> str:
@@ -300,9 +323,18 @@ def stem(word: str) -> str:
     return word
 
 
+def fold(text: str) -> str:
+    """Removes accents from Latin letters, so "São Paulo" and "Sao Paulo" agree."""
+    if text.isascii():
+        return text
+    plain = re.sub(r"[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text))
+    return unicodedata.normalize("NFC", plain)
+
+
 def tokens(text: str | None) -> list[str]:
     if not text:
         return []
+    text = fold(text)
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
     return [stem(word) for word in _WORD.findall(text.lower())]
 

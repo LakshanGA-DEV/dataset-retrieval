@@ -38,7 +38,7 @@ class ProviderError(Exception):
 
 
 class CircuitBreaker:
-    """Stops calling a provider that keeps failing, then lets one trial request through."""
+    """Pauses a provider that keeps failing. After the pause, the first new failure pauses it again."""
 
     def __init__(
         self, threshold: int, reset_seconds: float, clock: Callable[[], float] = time.monotonic
@@ -163,8 +163,14 @@ class ProviderHttp:
 
     # ------------------------------------------------------------------ requests
     async def get_json(
-        self, url: str, params: Any = None, headers: dict[str, str] | None = None, ttl: int = 0
+        self,
+        url: str,
+        params: Any = None,
+        headers: dict[str, str] | None = None,
+        ttl: int = 0,
+        optional: bool = False,
     ) -> Fetched:
+        """`optional` marks extra detail: tried once, and its failure never pauses the provider."""
         key = self._cache_key(url, params)
         # Single flight: identical requests made at the same time share one answer.
         lock, waiting = self._flights.get(key, (asyncio.Lock(), 0))
@@ -176,7 +182,7 @@ class ProviderHttp:
                     self.health.cache_hits += 1
                     return Fetched(cached.payload, True, cached.fetched_at)
                 async with self._semaphore:
-                    data = await self._request(url, params, headers)
+                    data = await self._request(url, params, headers, optional)
                 await asyncio.to_thread(self._cache_put, key, data, ttl)
                 return Fetched(data, False, now())
         finally:
@@ -186,10 +192,11 @@ class ProviderHttp:
             else:
                 self._flights[key] = (lock, waiting - 1)
 
-    async def _request(self, url: str, params: Any, headers: dict[str, str] | None) -> Any:
+    async def _request(self, url: str, params: Any, headers: dict[str, str] | None, optional: bool) -> Any:
         previous: ProviderError | None = None
-        for attempt in range(self.max_retries + 1):
-            if not self.breaker.allow():
+        retries = 0 if optional else self.max_retries
+        for attempt in range(retries + 1):
+            if not optional and not self.breaker.allow():
                 # When the breaker opens between retries, report what actually went wrong.
                 raise previous or ProviderError(
                     "Paused after repeated failures. It will be tried again shortly.", "circuit_open"
@@ -199,12 +206,13 @@ class ProviderHttp:
             self.health.requests += 1
             retry_after: float | None = None
             try:
-                response = await self.client.get(url, params=params, headers=headers)
+                response = await self._get(url, params, headers)
                 if response.status_code < 400:
                     data = self._decode(response)
                     self.health.latencies.append(time.monotonic() - started)
                     self.health.last_success = now()
-                    self.breaker.success()
+                    if not optional:
+                        self.breaker.success()
                     return data
                 error, retryable = self._http_error(response)
                 retry_after = _retry_after(response)
@@ -218,19 +226,30 @@ class ProviderHttp:
             self.health.failures += 1
             self.health.last_error, self.health.last_error_at = str(error), now()
             # A rejected credential or a missing record says nothing about provider health.
-            if error.kind not in {"auth", "not_found", "bad_request"}:
+            if not optional and error.kind not in {"auth", "not_found", "bad_request"}:
                 self.breaker.failure()
             log.warning(
                 "provider request failed",
                 extra={"provider": self.provider, "kind": error.kind, "attempt": attempt + 1},
             )
-            if not retryable or attempt == self.max_retries or (retry_after or 0) > 30:
+            if not retryable or attempt == retries or (retry_after or 0) > 30:
                 raise error
             previous = error
             self.health.retries += 1
             backoff = random.uniform(0, min(8.0, 0.5 * 2**attempt))  # noqa: S311
             await self._sleep(max(retry_after or 0, backoff))
         raise AssertionError("unreachable")
+
+    async def _get(self, url: str, params: Any, headers: dict[str, str] | None) -> httpx.Response:
+        """A GET that stops reading once the answer is larger than any catalogue page should be."""
+        async with self.client.stream("GET", url, params=params, headers=headers) as response:
+            body = bytearray()
+            async for chunk in response.aiter_bytes():
+                body += chunk
+                if len(body) > MAX_RESPONSE_BYTES:
+                    raise ProviderError("The provider returned an unexpectedly large answer.", "invalid")
+        kept = {k: v for k, v in response.headers.items() if k in {"retry-after", "content-type"}}
+        return httpx.Response(response.status_code, headers=kept, content=bytes(body))
 
     async def _pace(self) -> None:
         if self.min_interval:
@@ -242,8 +261,6 @@ class ProviderHttp:
 
     @staticmethod
     def _decode(response: httpx.Response) -> Any:
-        if len(response.content) > MAX_RESPONSE_BYTES:
-            raise ProviderError("The provider returned an unexpectedly large answer.", "invalid")
         try:
             return response.json()
         except ValueError as error:

@@ -1,6 +1,6 @@
 """Zenodo REST API. Docs: https://developers.zenodo.org (search limit: 30 requests a minute)."""
 
-from ..normalize import format_from_name, parse_date, parse_license, to_int
+from ..normalize import format_from_name, parse_date, parse_doi, parse_license, to_int
 from ..schemas import DatasetFile, DatasetRecord
 from ..text import clean_text
 from .base import Provider
@@ -63,14 +63,14 @@ class Zenodo(Provider):
             name=clean_text(meta.get("title") or item.get("title"), 300) or number,
             url=(item.get("links") or {}).get("self_html") or f"https://zenodo.org/records/{number}",
             description=clean_text(meta.get("description"), 3000),
-            publisher=", ".join(c["name"] for c in (meta.get("creators") or [])[:3] if c.get("name")),
+            publisher=", ".join(c["name"] for c in (meta.get("creators") or [])[:3] if c.get("name")) or None,
             tags=[str(word) for word in meta.get("keywords") or []][:20],
             formats=sorted({f.format for f in files if f.format}),
             license=parse_license(meta.get("license")),
             published_at=parse_date(meta.get("publication_date")),
             updated_at=parse_date(item.get("modified")),
             citation=item.get("doi_url"),
-            doi=item.get("doi") or meta.get("doi"),
+            doi=parse_doi(item.get("doi") or meta.get("doi")),
             files=files[:50],
             size_bytes=sum(f.size_bytes or 0 for f in files) or None,
             access=access,

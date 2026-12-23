@@ -21,7 +21,7 @@ from ..schemas import Concept, DatasetRecord, Understanding
 from ..text import contains_phrase, content_tokens, stem, tokens
 from ..understanding.lexicon import TOPICS
 
-RANKER_VERSION = "hybrid-1.0"
+RANKER_VERSION = "hybrid-1.1"
 FIELD_WEIGHT = {"title": 1.0, "tags": 0.85, "columns": 0.75, "description": 0.7}
 SYNONYM, RELATED, SCATTERED, PARTIAL = 0.92, 0.5, 0.65, 0.3
 COVERAGE_SHARE = 0.75

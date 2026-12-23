@@ -1,6 +1,14 @@
 """Hugging Face Hub. Contract: huggingface_hub client (`HfApi.list_datasets`, dataset viewer)."""
 
-from ..normalize import format_from_name, parse_date, parse_license, parse_modalities, parse_tasks
+from ..normalize import (
+    format_from_name,
+    parse_date,
+    parse_doi,
+    parse_license,
+    parse_modalities,
+    parse_tasks,
+    to_int,
+)
 from ..schemas import DatasetFile, DatasetRecord
 from ..text import clean_text, readable_name
 from .base import Provider
@@ -64,16 +72,16 @@ class HuggingFace(Provider):
             updated_at=parse_date(item.get("lastModified")),
             documentation_url=f"{HUB}/datasets/{name}" if "README.md" in siblings else None,
             citation=clean_text(item.get("citation"), 1500),
-            doi=next(iter(tagged.get("doi", [])), None),
+            doi=parse_doi(next(iter(tagged.get("doi", [])), None)),
             access="auth_required" if gated else "unverified",
             access_note="The owner asks you to accept terms on Hugging Face first." if gated else None,
             popularity=item.get("downloads"),
-            source_urls=[f"https://arxiv.org/abs/{p}" for p in tagged.get("arxiv", [])[:2]],
             raw={
                 "id": name,
                 "tags": item.get("tags"),
                 "downloads": item.get("downloads"),
                 "likes": item.get("likes"),
+                "papers": [f"https://arxiv.org/abs/{p}" for p in tagged.get("arxiv", [])[:3]],
                 "sha": item.get("sha"),
             },
         )
@@ -81,19 +89,25 @@ class HuggingFace(Provider):
     async def details(self, record: DatasetRecord) -> DatasetRecord:
         if record.access == "auth_required":
             return record
-        size = await self.get(f"{VIEWER}/size", {"dataset": record.external_id}, self._headers())
+        size = await self.get(
+            f"{VIEWER}/size", {"dataset": record.external_id}, self._headers(), optional=True
+        )
         summary = (size.get("size") or {}).get("dataset") or {}
         configs = (size.get("size") or {}).get("configs") or []
         update: dict = {
-            "rows": summary.get("num_rows"),
-            "size_bytes": summary.get("num_bytes_original_files") or summary.get("num_bytes_parquet_files"),
+            "rows": to_int(summary.get("num_rows")),
+            "size_bytes": to_int(
+                summary.get("num_bytes_original_files") or summary.get("num_bytes_parquet_files")
+            ),
         }
         # A partial answer covers only the converted part, so its count is not the real total.
         if size.get("partial"):
             update["rows"] = None
         if len(configs) == 1:
-            update["feature_count"] = configs[0].get("num_columns")
-        files = await self.get(f"{VIEWER}/parquet", {"dataset": record.external_id}, self._headers())
+            update["feature_count"] = to_int(configs[0].get("num_columns"))
+        files = await self.get(
+            f"{VIEWER}/parquet", {"dataset": record.external_id}, self._headers(), optional=True
+        )
         update["files"] = [
             DatasetFile(
                 name=f"{f['config']}/{f['split']}/{f['filename']}",

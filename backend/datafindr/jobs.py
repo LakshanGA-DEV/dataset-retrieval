@@ -21,7 +21,7 @@ from .models import Job, now
 
 log = logging.getLogger(__name__)
 Report = Callable[[float, str], None]
-Handler = Callable[[str, Report], Awaitable[None]]
+Handler = Callable[[str, Report, dict[str, Any]], Awaitable[None]]
 STALE_AFTER = timedelta(seconds=60)
 HEARTBEAT = 10
 ACTIVE = ("queued", "running")
@@ -40,7 +40,14 @@ class JobRunner:
         self.on_failure: Callable[[Job], None] | None = None
 
     # ------------------------------------------------------------------ public API
-    def enqueue(self, kind: str, subject_id: str, workspace_id: str | None, label: str) -> Job:
+    def enqueue(
+        self,
+        kind: str,
+        subject_id: str,
+        workspace_id: str | None,
+        label: str,
+        options: dict[str, Any] | None = None,
+    ) -> Job:
         """Queues a job, or returns the live job for the same subject (idempotent)."""
         key = f"{kind}:{subject_id}"
         for _ in range(3):
@@ -56,6 +63,7 @@ class JobRunner:
                         workspace_id=workspace_id,
                         label=label[:300],
                         active_key=key,
+                        options=options,
                     )
                     session.add(job)
                 self._wake.set()
@@ -157,7 +165,7 @@ class JobRunner:
         with self.db.session() as session:
             job = session.get(Job, job_id)
             assert job is not None
-            kind, subject, attempts = job.kind, job.subject_id, job.attempts
+            kind, subject, attempts, options = job.kind, job.subject_id, job.attempts, job.options or {}
 
         def report(share: float, stage: str) -> None:
             with self.db.session() as session:
@@ -178,7 +186,7 @@ class JobRunner:
         retry = False
         try:
             async with asyncio.timeout(self.settings.job_timeout_seconds):
-                await self.handlers[kind](subject, report)
+                await self.handlers[kind](subject, report, options)
         except asyncio.CancelledError:
             with self.db.session() as session:
                 job = session.get(Job, job_id)

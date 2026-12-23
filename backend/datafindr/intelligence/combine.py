@@ -6,6 +6,9 @@ from ..schemas import DatasetRecord
 from ..text import jaccard, tokens
 
 _ID = {"id", "identifier", "key", "code", "uuid", "iso", "fips", "zip", "pincode"}
+# A shared place, usually with a date, often identifies a row. A shared year alone does not.
+_PLACE = {"country", "state", "district", "city", "region", "county"}
+_CONTEXT = _PLACE | {"date", "year", "month", "day"}
 _RESTRICTIVENESS = {"open": 0, "attribution": 1, "share_alike": 2, "non_commercial": 3, "restricted": 4}
 
 
@@ -65,6 +68,7 @@ def analyse_pair(
             low, high = sorted((abs(one["stats"]["median"]), abs(two["stats"]["median"])))
             if low and high / low > 10:
                 problems.append(f"“{one['name']}” has very different value ranges, so the units may differ.")
+    context = [a[n]["name"] for n in sorted(set(a) & set(b)) if n in _CONTEXT and a[n]["name"] in shared]
     similarity = jaccard(set(a), set(b))
     if not a or not b:
         verdict = "unknown"
@@ -77,6 +81,13 @@ def analyse_pair(
     elif similarity >= 0.6 and not clashes:
         verdict = "append_possible"
         notes.append("Most columns agree, so rows might be stacked if definitions and units match.")
+    elif any(_norm(name) in _PLACE for name in context):
+        verdict = "join_possible"
+        keys = context
+        notes.append(
+            f"Both describe the same kind of unit through {', '.join(context[:4])}. Bring both to the "
+            "same level of detail before joining, for example one row per place and year."
+        )
     elif shared:
         verdict = "unlikely"
         problems.append(

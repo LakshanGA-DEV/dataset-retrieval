@@ -7,9 +7,11 @@ size, ratio and name checks; nothing is ever extracted to a path taken from the 
 import csv
 import gzip
 import io
+import itertools
 import json
 import re
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import IO, Any
@@ -47,7 +49,8 @@ def sniff(head: bytes, name: str) -> str:
     if head.startswith(b"PAR1"):
         return "parquet"
     if head.startswith(b"PK\x03\x04"):
-        return "excel" if name.lower().endswith((".xlsx", ".xlsm")) else "zip"
+        workbook = name.lower().endswith((".xlsx", ".xlsm")) or b"xl/workbook.xml" in head
+        return "excel" if workbook else "zip"
     if head.startswith(b"\x1f\x8b"):
         return "gzip"
     if head.startswith(
@@ -65,6 +68,8 @@ def sniff(head: bytes, name: str) -> str:
         )
     ):
         raise ReadError("This file type cannot be inspected.")
+    if head.startswith((b"\xff\xfe", b"\xfe\xff")):
+        head = head[: len(head) // 2 * 2].decode("utf-16", errors="replace").encode()
     text = head.lstrip(b"\xef\xbb\xbf \t\r\n")
     if re.match(rb"(?i)<(!doctype|html|\?xml)", text):
         raise ReadError("The link returned a web page instead of a data file.")
@@ -113,8 +118,8 @@ def read_table(path: Path, name: str, limits: Limits, truncated: bool = False) -
         with gzip.open(path) as stream:
             try:
                 data, cut = _bounded(stream, limits)
-            except EOFError:
-                raise ReadError("The compressed file is incomplete.") from None
+            except (EOFError, OSError, zlib.error):
+                raise ReadError("The compressed file is incomplete or damaged.") from None
         inner = name[:-3] if name.lower().endswith(".gz") else name
         return _read_bytes(data, inner, limits, cut or truncated)
     if kind == "parquet":
@@ -149,14 +154,17 @@ def _read_zip(path: Path, limits: Limits) -> Table:
                 }.get(ending)
                 if rank is not None and not member.name.lower().startswith(("metadata", "readme")):
                     choices.append((rank, -info.file_size, info))
+            pictures = _pictures(archive)
+            if not choices and pictures:
+                return _image_table(archive, pictures, limits)
             if not choices:
-                raise ReadError("The archive has no table that can be inspected.")
+                raise ReadError("The archive has no table or pictures that can be inspected.")
             info = min(choices, key=lambda choice: choice[:2])[2]
             if info.flag_bits & 0x1:
                 raise ReadError("The archive is password-protected.")
             with archive.open(info) as stream:
                 data, cut = _bounded(stream, limits)
-    except (zipfile.BadZipFile, NotImplementedError) as error:
+    except (zipfile.BadZipFile, NotImplementedError, OSError, zlib.error, EOFError, RuntimeError) as error:
         raise ReadError("The archive is damaged or uses an unsupported format.") from error
     table = _read_bytes(data, info.filename, limits, cut)
     table.member = PurePosixPath(info.filename).name
@@ -169,6 +177,83 @@ def _read_zip(path: Path, limits: Limits) -> Table:
     return table
 
 
+IMAGE_ENDINGS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"}
+MAX_IMAGES = 20_000
+
+
+def _pictures(archive: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
+    found = []
+    for info in archive.infolist():
+        member = PurePosixPath(info.filename.replace("\\", "/"))
+        hidden = any(part.startswith((".", "__MACOSX")) for part in member.parts)
+        if not info.is_dir() and not hidden and member.suffix.lower() in IMAGE_ENDINGS:
+            found.append(info)
+    return found
+
+
+def image_size(head: bytes) -> tuple[str, int, int] | None:
+    """Type, width and height from the first bytes. The picture itself is never decoded."""
+    if head.startswith(b"\x89PNG\r\n\x1a\n") and len(head) >= 24:
+        return "png", int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    if head[:6] in (b"GIF87a", b"GIF89a") and len(head) >= 10:
+        return "gif", int.from_bytes(head[6:8], "little"), int.from_bytes(head[8:10], "little")
+    if head.startswith(b"BM") and len(head) >= 26:
+        height = int.from_bytes(head[22:26], "little", signed=True)
+        return "bmp", int.from_bytes(head[18:22], "little"), abs(height)
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP" and len(head) >= 30:
+        kind = head[12:16]
+        if kind == b"VP8X":
+            return (
+                "webp",
+                int.from_bytes(head[24:27], "little") + 1,
+                int.from_bytes(head[27:30], "little") + 1,
+            )
+        if kind == b"VP8 ":
+            return (
+                "webp",
+                int.from_bytes(head[26:28], "little") & 0x3FFF,
+                int.from_bytes(head[28:30], "little") & 0x3FFF,
+            )
+        if kind == b"VP8L":
+            bits = int.from_bytes(head[21:25], "little")
+            return "webp", (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    if head.startswith(b"\xff\xd8"):
+        place = 2
+        while place + 9 <= len(head) and head[place] == 0xFF:
+            marker = head[place + 1]
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                return (
+                    "jpeg",
+                    int.from_bytes(head[place + 7 : place + 9], "big"),
+                    int.from_bytes(head[place + 5 : place + 7], "big"),
+                )
+            place += 2 + int.from_bytes(head[place + 2 : place + 4], "big")
+    return None
+
+
+def _image_table(archive: zipfile.ZipFile, pictures: list[zipfile.ZipInfo], limits: Limits) -> Table:
+    """One row per picture. Folders often name the class, so they become a column."""
+    kept = pictures[: min(MAX_IMAGES, limits.max_rows)]
+    rows = []
+    for info in kept:
+        if info.flag_bits & 0x1:
+            raise ReadError("The archive is password-protected.")
+        folder = PurePosixPath(info.filename.replace("\\", "/")).parent.name
+        try:
+            with archive.open(info) as stream:
+                size = image_size(stream.read(64 * 1024))
+        except (zipfile.BadZipFile, OSError, zlib.error, EOFError):
+            size = None
+        kind, width, height = size or (None, None, None)
+        rows.append((folder or None, kind, width, height, info.file_size, f"{info.CRC:08x}"))
+    frame = pd.DataFrame(rows, columns=["folder", "file_type", "width", "height", "bytes", "checksum"])
+    warnings = ["This archive holds pictures. Each row below describes one picture, read from its header."]
+    if len(kept) < len(pictures):
+        warnings.append(f"Only the first {len(kept):,} of {len(pictures):,} pictures were read.")
+    complete = len(kept) == len(pictures)
+    return Table(frame, "images", complete, len(pictures), warnings=warnings)
+
+
 def _read_bytes(data: bytes, name: str, limits: Limits, truncated: bool) -> Table:
     kind = sniff(data[: 64 * 1024], name)
     if kind in {"zip", "gzip"}:
@@ -176,7 +261,7 @@ def _read_bytes(data: bytes, name: str, limits: Limits, truncated: bool) -> Tabl
     if truncated:
         if kind not in {"csv", "jsonl", "arff"}:
             raise ReadError("The file is larger than the inspection limit and cannot be read in part.")
-        data = data[: data.rfind(b"\n") + 1]
+        data = data[: data.rfind(b"\n") + 1] or data
     if kind == "parquet":
         return _parquet(io.BytesIO(data), limits)
     if kind == "excel":
@@ -190,6 +275,8 @@ def _read_bytes(data: bytes, name: str, limits: Limits, truncated: bool) -> Tabl
 
 
 def _decode(data: bytes) -> tuple[str, list[str]]:
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", errors="replace"), []
     for encoding in ("utf-8-sig", "utf-8"):
         try:
             return data.decode(encoding), []
@@ -225,6 +312,44 @@ def _delimiter(text: str) -> str:
         return max(",;\t|", key=first.count)
 
 
+def _is_number(cell: str) -> bool:
+    try:
+        float(cell)
+    except ValueError:
+        return False
+    return True
+
+
+def _has_no_header(first: list[str]) -> bool:
+    """True when the first row already holds data, as in many classic ".data" files.
+
+    Column names that are years or running numbers (1960, 1961 ... or 0, 1, 2 ...) are names.
+    """
+    cells = [cell.strip() for cell in first]
+    numbers = [float(cell) for cell in cells if _is_number(cell)]
+    if not numbers or len(numbers) * 2 < len(cells):
+        return False
+    whole = all(value.is_integer() for value in numbers)
+    years = whole and all(1700 <= value <= 2200 for value in numbers)
+    running = whole and len(numbers) > 1 and all(b - a == 1 for a, b in itertools.pairwise(numbers))
+    return not (years or running)
+
+
+def _extra_columns(header: list[str], text: str, separator: str) -> list[str] | None:
+    """Names for files whose rows have one value more than the header.
+
+    R writes row names without a heading. Other programs end every row with a separator. pandas would
+    silently use the first column as an index in both cases.
+    """
+    rows = list(itertools.islice(csv.reader(io.StringIO(text), delimiter=separator), 1, 21))
+    rows = [row for row in rows if row]
+    if not rows or any(len(row) != len(header) + 1 for row in rows):
+        return None
+    if all(not row[-1].strip() for row in rows):
+        return [*header, "Unnamed: extra"]
+    return ["row_name", *header]
+
+
 def _csv(data: bytes, limits: Limits) -> Table:
     text, warnings = _decode(data)
     lines = text.splitlines()
@@ -241,6 +366,13 @@ def _csv(data: bytes, limits: Limits) -> Table:
         options["skiprows"] = next(
             (i for i, line in enumerate(lines[:10]) if line.startswith('"Country Name"')), 0
         )
+    else:
+        first = next(csv.reader(io.StringIO(text), delimiter=options["sep"]), [])
+        if _has_no_header(first):
+            options |= {"header": None, "names": [f"column_{i + 1}" for i in range(len(first))]}
+            warnings.append("The file has no column names, so the columns were numbered.")
+        elif names := _extra_columns(first, text, options["sep"]):
+            options |= {"header": 0, "names": names, "index_col": False}
     try:
         frame = pd.read_csv(io.StringIO(text), **options)
     except pd.errors.EmptyDataError:
@@ -284,7 +416,8 @@ def _json(data: bytes, limits: Limits) -> Table:
 
 def _jsonl(data: bytes, limits: Limits) -> Table:
     items, bad = [], 0
-    for line in _decode(data)[0].splitlines():
+    # Only "\n" separates records. Other line separators are valid inside a JSON string.
+    for line in _decode(data)[0].split("\n"):
         if line.strip():
             try:
                 items.append(json.loads(line))

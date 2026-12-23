@@ -1,9 +1,6 @@
 """Chooses a file, downloads it safely, profiles it in isolation and cleans up."""
 
-import asyncio
 import json
-import os
-import sys
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -13,6 +10,7 @@ from typing import Any
 import httpx
 
 from ..config import Settings
+from ..sandbox import SandboxError, run_isolated
 from ..schemas import DatasetFile, DatasetRecord
 from .fetch import InspectionError, check_url, download
 from .readers import SUPPORTED
@@ -28,8 +26,8 @@ class Inspection:
     level: str
 
 
-def choose_file(record: DatasetRecord, settings: Settings) -> DatasetFile:
-    """The best inspectable file: supported format, trusted host, sensible name, within limits."""
+def inspectable_files(record: DatasetRecord, settings: Settings) -> list[DatasetFile]:
+    """Files that may be inspected, the most promising first. Raises when there is none."""
     if record.access in {"restricted", "auth_required"}:
         raise InspectionError(record.access_note or "Access to this dataset is restricted.")
     if not record.files:
@@ -55,7 +53,18 @@ def choose_file(record: DatasetRecord, settings: Settings) -> DatasetFile:
         raise problem or InspectionError(
             "None of the published files is a table within the inspection limits."
         )
-    return min(ranked, key=lambda pair: pair[0])[1]
+    return [file for _, file in sorted(ranked, key=lambda pair: pair[0])]
+
+
+def choose_file(record: DatasetRecord, settings: Settings, wanted: str | None = None) -> DatasetFile:
+    """The file a person picked, or the most promising one."""
+    files = inspectable_files(record, settings)
+    if wanted is None:
+        return files[0]
+    match = next((file for file in files if file.url == wanted), None)
+    if match is None:
+        raise InspectionError("This file is no longer offered by the source, or it cannot be inspected.")
+    return match
 
 
 async def run_worker(path: Path, name: str, truncated: bool, settings: Settings) -> dict[str, Any]:
@@ -74,32 +83,13 @@ async def run_worker(path: Path, name: str, truncated: bool, settings: Settings)
             "max_ratio": settings.inspect_max_ratio,
         },
     }
-    # Only harmless variables are passed on: the worker never sees API keys or the database URL.
-    env = {
-        key: os.environ[key]
-        for key in ("PATH", "LANG", "LC_ALL", "SYSTEMROOT", "TMPDIR")
-        if key in os.environ
-    }
-    env |= {"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "ARROW_NUM_THREADS": "1"}
-    process = await asyncio.create_subprocess_exec(
-        sys.executable,
-        "-I",
-        "-m",
-        "datafindr.inspection.worker",
-        json.dumps(options),
-        env=env,
-        cwd=path.parent,
-        stdout=asyncio.subprocess.DEVNULL,
-        stderr=asyncio.subprocess.DEVNULL,
-    )
     try:
-        await asyncio.wait_for(process.wait(), settings.inspect_timeout_seconds)
-    except TimeoutError:
-        raise InspectionError("The inspection took too long and was stopped.") from None
-    finally:
-        if process.returncode is None:
-            process.kill()
-            await process.wait()
+        await run_isolated(
+            "datafindr.inspection.worker", options, settings.inspect_timeout_seconds, cwd=path.parent
+        )
+    except SandboxError as error:
+        if error.reason == "timeout":
+            raise InspectionError("The inspection took too long and was stopped.") from None
     if not out.exists():
         raise InspectionError("The file could not be processed within the memory and time limits.")
     result = json.loads(out.read_text(encoding="utf-8"))
@@ -113,8 +103,9 @@ async def inspect_dataset(
     settings: Settings,
     transport: httpx.AsyncBaseTransport | None = None,
     report: Report = lambda _share, _stage: None,
+    wanted: str | None = None,
 ) -> Inspection:
-    file = choose_file(record, settings)
+    file = choose_file(record, settings, wanted)
     # The temporary folder and everything in it disappears on success, error or cancellation.
     with tempfile.TemporaryDirectory(prefix="datafindr-") as folder:
         report(0.1, f"Downloading {file.name[:80]}")

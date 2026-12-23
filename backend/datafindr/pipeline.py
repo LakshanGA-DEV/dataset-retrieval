@@ -7,7 +7,8 @@ from collections.abc import Callable
 from datetime import timedelta
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, delete, select
+from sqlalchemy import CursorResult, delete, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .config import Settings
@@ -16,12 +17,13 @@ from .intelligence.dedupe import group_duplicates
 from .intelligence.explain import explain
 from .intelligence.gaps import USEFUL, find_gaps
 from .intelligence.relevance import RANKER_VERSION, score_relevance
-from .intelligence.scoring import SCORING_VERSION, evaluate
+from .intelligence.scoring import SCORING_VERSION, combine, evaluate, normalise_weights
 from .intelligence.semantic import similarities
 from .models import (
     CollectionItem,
     Dataset,
     DatasetProfile,
+    Job,
     ProviderCache,
     ProviderRun,
     Recommendation,
@@ -32,7 +34,7 @@ from .models import (
 from .providers import ProviderRegistry
 from .providers.base import Provider, SearchResult
 from .queries import build_queries
-from .schemas import DatasetRecord, ProviderRunOut, SearchQuery, SearchRequest, Understanding
+from .schemas import DatasetRecord, Evaluation, ProviderRunOut, SearchQuery, SearchRequest, Understanding
 from .text import clean_text
 from .understanding import understand
 
@@ -98,16 +100,13 @@ async def _run_provider(
     _save_run(db, search_id, provider.id, "running", {})
     started = time.monotonic()
     try:
-        async with asyncio.timeout(settings.provider_search_timeout_seconds):
-            result = await provider.search(queries, settings.provider_result_limit)
-            if result.records and result.status in DONE:
-                # Only the most promising records are worth an extra request each.
-                result.records.sort(key=lambda r: -score_relevance(project, r).score)
-                result.records = await provider.enrich(result.records, ENRICH)
-    except TimeoutError:
-        result = SearchResult(
-            status="failed", queries_total=len(queries), message="The provider took too long to answer."
+        result = await provider.search(
+            queries, settings.provider_result_limit, settings.provider_search_timeout_seconds
         )
+        if result.records and result.status in DONE:
+            # Only the most promising records are worth an extra request each.
+            result.records.sort(key=lambda r: -score_relevance(project, r).score)
+            result.records = await provider.enrich(result.records, ENRICH)
     except Exception:
         log.exception("provider search crashed", extra={"provider": provider.id})
         result = SearchResult(
@@ -172,13 +171,37 @@ def run_out(run: ProviderRun, label: str) -> ProviderRunOut:
     )
 
 
+# Facts that need an extra request. A plain search answer does not repeat them.
+DETAIL_FIELDS = ("rows", "feature_count", "features", "files", "size_bytes", "formats")
+
+
+def keep_details(record: DatasetRecord, stored: dict[str, Any]) -> DatasetRecord:
+    """Carries details over from an earlier visit unless the dataset has changed since."""
+    if not stored:
+        return record
+    before = DatasetRecord.model_validate(stored)
+    if before.updated_at != record.updated_at:
+        return record
+    update = {key: getattr(before, key) for key in DETAIL_FIELDS if not getattr(record, key)}
+    if record.access == "unverified" and before.files:
+        update["access"] = before.access
+    return record.model_copy(update=update)
+
+
 def upsert_dataset(session: Session, record: DatasetRecord) -> Dataset:
-    row = session.scalar(
-        select(Dataset).where(Dataset.provider == record.provider, Dataset.external_id == record.external_id)
+    lookup = select(Dataset).where(
+        Dataset.provider == record.provider, Dataset.external_id == record.external_id
     )
+    row = session.scalar(lookup)
     if row is None:
-        row = Dataset(provider=record.provider, external_id=record.external_id, name="", record={})
-        session.add(row)
+        try:
+            with session.begin_nested():
+                row = Dataset(provider=record.provider, external_id=record.external_id, name="", record={})
+                session.add(row)
+        except IntegrityError:
+            # Another search stored the same dataset at this moment.
+            row = session.scalars(lookup).one()
+    record = keep_details(record, row.record)
     row.name = record.name[:500]
     row.search_text = " ".join(
         [record.name, clean_text(record.description, 1500) or "", " ".join(record.tags)]
@@ -211,6 +234,9 @@ def _finish(
             else {}
         )
         profiles = {key: d.profile for key, d in known.items() if d.profile}
+        records = [
+            keep_details(r, d.record) if (d := known.get((r.provider, r.external_id))) else r for r in records
+        ]
         hashes = [p.sha256 if (p := profiles.get((r.provider, r.external_id))) else None for r in records]
 
         groups = group_duplicates(records, hashes)
@@ -223,7 +249,9 @@ def _finish(
             if relevance.score < MIN_RELEVANCE:
                 continue
             profile = profiles.get((record.provider, record.external_id))
-            evaluation = evaluate(project, record, relevance, profile.profile if profile else None)
+            evaluation = evaluate(
+                project, record, relevance, profile.profile if profile else None, search_weights(search)
+            )
             scored.append((group, record, evaluation, profile))
         scored.sort(key=lambda item: (-item[2].rank_score, item[1].name.lower(), item[1].provider))
 
@@ -288,7 +316,42 @@ def _insights(
     }
 
 
-def rescore_dataset(session: Session, dataset: Dataset, registry: ProviderRegistry) -> int:
+def search_weights(search: Search) -> dict[str, float] | None:
+    return (search.request or {}).get("weights")
+
+
+def reweigh(session: Session, search: Search, weights: dict[str, float] | None) -> None:
+    """Orders the stored results by new priorities. The evidence behind each part stays the same."""
+    search.request = {**(search.request or {}), "weights": weights}
+    share = normalise_weights(weights)
+    rows = list(session.scalars(select(Recommendation).where(Recommendation.search_id == search.id)))
+    scored = []
+    for row in rows:
+        evaluation = Evaluation.model_validate(row.evaluation)
+        for item in evaluation.dimensions:
+            item.weight = round(share[item.key], 4)
+        evaluation.overall, evaluation.rank_score, evaluation.evidence = combine(
+            evaluation.dimensions, share, evaluation.relevance
+        )
+        row.evaluation, row.overall = evaluation.model_dump(mode="json"), evaluation.overall
+        scored.append((-evaluation.rank_score, row.rank, row, evaluation))
+    for position, (_, _, row, _) in enumerate(sorted(scored, key=lambda item: item[:2]), start=1):
+        row.rank = position
+    if search.insights:
+        strong = sum(e.overall >= 0.7 and e.relevance >= USEFUL for _, _, _, e in scored)
+        search.insights = {**search.insights, "strong": strong}
+
+
+def close_runs(session: Session, search_id: str) -> None:
+    """Sources that were still waiting when a search stopped did not answer."""
+    session.execute(
+        update(ProviderRun)
+        .where(ProviderRun.search_id == search_id, ProviderRun.status.in_(["pending", "running"]))
+        .values(status="cancelled")
+    )
+
+
+def rescore_dataset(session: Session, dataset: Dataset, embedding_model: str | None = None) -> int:
     """After an inspection, refreshes this dataset's scores and the order of affected searches."""
     record = DatasetRecord.model_validate(dataset.record)
     profile = dataset.profile.profile if dataset.profile else None
@@ -298,7 +361,9 @@ def rescore_dataset(session: Session, dataset: Dataset, registry: ProviderRegist
         if not search or not search.understanding:
             continue
         project = Understanding.model_validate(search.understanding)
-        evaluation = evaluate(project, record, score_relevance(project, record), profile)
+        semantic = similarities(project, [record], embedding_model)
+        relevance = score_relevance(project, record, semantic[0] if semantic else None)
+        evaluation = evaluate(project, record, relevance, profile, search_weights(search))
         row.evaluation = evaluation.model_dump(mode="json")
         row.overall = evaluation.overall
         row.explanation = explain(project, record, evaluation, profile)
@@ -327,13 +392,27 @@ def purge_expired(db: Database, settings: Settings) -> dict[str, int]:
                 Workspace.last_seen_at < now() - timedelta(days=settings.workspace_retention_days)
             )
         )
+        # Finished jobs carry the title as their label, so they follow the same period.
+        jobs = count(
+            delete(Job).where(Job.finished_at < now() - timedelta(days=settings.search_retention_days))
+        )
         cache = count(delete(ProviderCache).where(ProviderCache.expires_at < now()))
         datasets = count(
             delete(Dataset).where(
                 Dataset.last_fetched_at < now() - timedelta(days=settings.search_retention_days),
                 Dataset.id.not_in(select(CollectionItem.dataset_id)),
                 Dataset.id.not_in(select(Recommendation.dataset_id)),
-                Dataset.id.not_in(select(DatasetProfile.dataset_id)),
+                Dataset.id.not_in(
+                    select(DatasetProfile.dataset_id).where(
+                        DatasetProfile.created_at >= now() - timedelta(days=settings.search_retention_days)
+                    )
+                ),
             )
         )
-    return {"searches": searches, "workspaces": workspaces, "cache": cache, "datasets": datasets}
+    return {
+        "searches": searches,
+        "workspaces": workspaces,
+        "jobs": jobs,
+        "cache": cache,
+        "datasets": datasets,
+    }

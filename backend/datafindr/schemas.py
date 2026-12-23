@@ -1,9 +1,10 @@
 """Shared data contracts used between every module and exposed by the API."""
 
+import re
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 Confidence = Literal["stated", "inferred", "unknown"]
 Modality = Literal[
@@ -64,6 +65,7 @@ class Understanding(BaseModel):
     labels_required: Attribute = Attribute()
     sensitivity: Attribute = Attribute()
     assumptions: list[str] = []
+    hint: str | None = None
 
 
 class Refinement(BaseModel):
@@ -78,6 +80,27 @@ class Refinement(BaseModel):
     time_period: str | None = Field(None, max_length=60)
     min_rows: int | None = Field(None, ge=1, le=10_000_000_000)
     objective: str | None = Field(None, max_length=500)
+    keywords: list[Annotated[str, Field(min_length=2, max_length=60)]] | None = Field(None, max_length=6)
+
+
+WeightKey = Literal[
+    "relevance", "task", "schema", "quality", "sufficiency", "documentation", "freshness", "access"
+]
+Weights = dict[WeightKey, Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]]
+
+
+def check_weights(value: Weights | None) -> Weights | None:
+    """Completes a partial choice: parts that are left out count for nothing."""
+    if value is None:
+        return None
+    if not any(value.values()):
+        raise ValueError("At least one priority must be above zero.")
+    return {key: value.get(key, 0.0) for key in get_args(WeightKey)}
+
+
+def _printable(value: str | None) -> str | None:
+    """PostgreSQL cannot store NUL, and control characters never belong in a title."""
+    return None if value is None else re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", value)
 
 
 class SearchRequest(BaseModel):
@@ -86,6 +109,12 @@ class SearchRequest(BaseModel):
     description: str | None = Field(None, max_length=8000)
     refinement: Refinement | None = None
     providers: list[str] | None = Field(None, max_length=12)
+    weights: Annotated[Weights | None, AfterValidator(check_weights)] = None
+
+    @field_validator("title", "description", mode="before")
+    @classmethod
+    def _clean(cls, value: Any) -> Any:
+        return _printable(value) if isinstance(value, str) else value
 
     @field_validator("title")
     @classmethod

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from ..places import mentions_any
 from ..schemas import DatasetRecord, Evaluation, ProviderRunOut, Understanding
 
 USEFUL = 0.35  # relevance needed before a dataset counts as a match
@@ -84,11 +85,10 @@ def find_gaps(
             )
         place = str(project.geography.value or "")
         if place and project.geography.confidence == "stated":
-            parts = [p.strip().lower() for p in place.split(",")]
             found = [
                 r
                 for r in records
-                if any(p in " ".join([r.name, r.description or "", r.geography or ""]).lower() for p in parts)
+                if mentions_any(" ".join([r.name, r.description or "", r.geography or ""]), place)
             ]
             if not found:
                 add(
@@ -133,7 +133,7 @@ def find_gaps(
                 "Plan time to verify column meanings with the source.",
             )
         high = [g for g in gaps if g["severity"] == "high"]
-        headline = f"{total} dataset{'s' if total != 1 else ''} cover the subject. " + (
+        headline = f"{total} dataset{'s cover' if total != 1 else ' covers'} the subject. " + (
             f"{len(high)} important requirement{'s are' if len(high) != 1 else ' is'} not met."
             if high
             else "No major requirement is unmet."

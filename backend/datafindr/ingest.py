@@ -6,17 +6,22 @@ the title and description the user then submits are saved with the search.
 
 import csv
 import io
+import json
 import re
+import sys
 import zipfile
 
 from pydantic import BaseModel
 
+from .sandbox import SandboxError, apply_limits, run_isolated
 from .text import clean_text
 
 ALLOWED = {".pdf", ".docx", ".txt", ".md", ".markdown", ".csv"}
 MAX_PAGES = 15
 MAX_CHARS = 60_000
 MAX_DOCX_EXPANDED = 60 * 1024 * 1024
+MEMORY = 1024 * 1024 * 1024
+SECONDS = 25
 
 
 class IngestError(Exception):
@@ -31,6 +36,35 @@ class Extracted(BaseModel):
     file_type: str
 
 
+async def extract_isolated(name: str, data: bytes) -> Extracted:
+    """Reads the document in a separate process, so a hostile file cannot slow down or stop the app."""
+    if not data:
+        raise IngestError("The file is empty.")
+    try:
+        answer = json.loads(await run_isolated("datafindr.ingest", {"name": name[-200:]}, SECONDS, data))
+    except (SandboxError, ValueError) as error:
+        if isinstance(error, SandboxError) and error.reason == "timeout":
+            raise IngestError("The document took too long to read. Please type the title.") from error
+        raise IngestError("The document is damaged and could not be read.") from error
+    if message := answer.get("error"):
+        raise IngestError(message)
+    return Extracted.model_validate(answer)
+
+
+def main() -> int:
+    apply_limits(MEMORY, SECONDS)
+    data, out = sys.stdin.buffer.read(), sys.stdout
+    sys.stdout = sys.stderr  # libraries must not write into the answer
+    try:
+        answer = extract(json.loads(sys.argv[1])["name"], data).model_dump()
+    except IngestError as error:
+        answer = {"error": str(error)}
+    except Exception:
+        answer = {"error": "The document is damaged and could not be read."}
+    out.write(json.dumps(answer))
+    return 0
+
+
 def extract(name: str, data: bytes) -> Extracted:
     ending = "." + name.lower().rsplit(".", 1)[-1] if "." in name else ""
     if ending not in ALLOWED:
@@ -41,6 +75,8 @@ def extract(name: str, data: bytes) -> Extracted:
         return _pdf(data)
     if ending == ".docx":
         return _docx(data)
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):  # UTF-16, written by some Windows programs
+        data = data.decode("utf-16", errors="replace").encode()
     if data.startswith((b"%PDF", b"PK\x03\x04", b"\x7fELF", b"MZ")) or b"\x00" in data[:4096]:
         raise IngestError("The file's content does not match its name.")
     warnings = []
@@ -56,7 +92,7 @@ def extract(name: str, data: bytes) -> Extracted:
         heading = re.search(r"^#\s+(.+)$", text, re.M)
         if heading:
             body = text[heading.end() :]
-            return _result(heading[1], body, "high", warnings, kind)
+            return _result(heading[1], body[:MAX_CHARS], "high", warnings, kind)
     return _from_lines(text, warnings, kind)
 
 
@@ -121,7 +157,13 @@ def _from_lines(text: str, warnings: list[str], kind: str) -> Extracted:
 
 
 def _csv(text: str, warnings: list[str]) -> Extracted:
-    rows = list(csv.reader(io.StringIO(text[:MAX_CHARS])))[:200]
+    text = text[:MAX_CHARS]
+    first = text.split("\n", 1)[0]
+    separator = max(",;\t", key=first.count)
+    try:
+        rows = list(csv.reader(io.StringIO(text), delimiter=separator))[:200]
+    except csv.Error as error:
+        raise IngestError("The CSV file is damaged and could not be read.") from error
     if not rows:
         raise IngestError("The CSV file has no rows.")
     header = [cell.strip().lower() for cell in rows[0]]
@@ -209,3 +251,7 @@ def _docx(data: bytes) -> Extracted:
                 body = "\n".join(t for _, t in paragraphs[index + 1 :])
                 return _result(text, body, "high" if wanted == "Title" else "medium", [], "docx")
     return _from_lines("\n".join(t for _, t in paragraphs), [], "docx")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

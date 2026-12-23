@@ -10,17 +10,19 @@ _LICENSES: tuple[tuple[str, str, LicenseCategory], ...] = (
     (r"by[- ]nc[- ]nd", "CC BY-NC-ND", "non_commercial"),
     (r"by[- ]nc[- ]sa", "CC BY-NC-SA", "non_commercial"),
     (r"by[- ]nc", "CC BY-NC", "non_commercial"),
+    (r"non[- ]?commercial", "", "non_commercial"),
     (r"by[- ]nd", "CC BY-ND", "restricted"),
-    (r"by[- ]sa", "CC BY-SA", "share_alike"),
+    (r"by[- ]sa|share[- ]?alike", "CC BY-SA", "share_alike"),
     (r"cc[- ]?0|cc[- ]zero|publicdomain/zero|zero/1\.0", "CC0", "open"),
     (r"\bcc[- ]by\b|creativecommons\.org/licenses/by/|attribution 4\.0", "CC BY", "attribution"),
     (r"public[- _]?domain|^public$|pddl|us[- ]pd|government[- ]work|usa\.gov", "Public domain", "open"),
     (r"odbl|open database|dbcl|database contents", "ODbL", "share_alike"),
-    (r"odc[- ]by|open data commons attribution", "ODC-By", "attribution"),
-    (r"\bmit\b|apache|bsd|isc\b", "", "open"),
+    (r"odc[- ]by|open data commons attribution|opendatacommons\.org/licenses/by", "ODC-By", "attribution"),
+    (r"\bmit\b|apache|bsd|\bisc\b|unlicense|wtfpl|\bzlib|cdla-permissive|\bafl\b|academic free", "", "open"),
+    (r"[al]gpl|\bmpl\b|\beupl\b|cdla-sharing", "", "share_alike"),
     (r"\bgpl|gnu", "GPL", "share_alike"),
-    (r"open government|\bogl\b|world bank", "", "attribution"),
-    (r"non[- ]?commercial|research[- ]only|academic", "", "non_commercial"),
+    (r"open government|\bogl\b|world bank|etalab|licence ouverte", "", "attribution"),
+    (r"research[- ]only|academic", "", "non_commercial"),
     (r"propriet|all rights reserved|copyright|restricted|authors", "", "restricted"),
 )
 
@@ -124,13 +126,13 @@ _TASKS: tuple[tuple[str, Task], ...] = (
         "question_answering",
     ),
     (r"token[- _]classification|named[- _]entity", "named_entity_recognition"),
-    (r"speech[- _]recognition|text[- _]to[- _]speech|speech[- _]to[- _]text", "speech_recognition"),
+    (r"speech[- _]recognition|speech[- _]to[- _]text", "speech_recognition"),
     (r"text[- _]generation|language[- _]model|fill[- _]mask|text2text", "text_generation"),
     (r"reinforcement[- _]learning|robotics", "reinforcement_learning"),
     (r"recommend|collaborative", "recommendation"),
     (r"anomaly|outlier", "anomaly_detection"),
     (r"cluster", "clustering"),
-    (r"forecast|time[- _]series", "forecasting"),
+    (r"forecast|time[- _]series(?!.*(classif|regress))", "forecasting"),
     (r"\bregression", "regression"),
     (r"classification|natural[- _]language[- _]inference|entailment|sentiment", "classification"),
 )
@@ -170,12 +172,26 @@ def parse_modalities(values: list[str]) -> list[Modality]:
     return found
 
 
+def parse_doi(value: Any) -> str | None:
+    """The bare identifier, whether the source gives a link, a "doi:" prefix or the number itself."""
+    match = re.search(r"10\.\d{4,9}/\S+", str(value or ""))
+    return match[0].rstrip(".,;)") if match else None
+
+
 def parse_date(value: Any) -> datetime | None:
+    """None for anything that cannot be a real publication date, such as the year 1 or 9999."""
+    date = _parse_date(value)
+    return date if date and 1600 <= date.year <= datetime.now(UTC).year + 1 else None
+
+
+def _parse_date(value: Any) -> datetime | None:
     if value in (None, ""):
         return None
     text = str(value).strip()
     if re.fullmatch(r"(1[89]|20)\d{2}(\.0)?", text):
         return datetime(int(text[:4]), 1, 1, tzinfo=UTC)
+    if month := re.fullmatch(r"((?:19|20)\d{2})-(0[1-9]|1[0-2])", text):
+        return datetime(int(month[1]), int(month[2]), 1, tzinfo=UTC)
     # RFC 2822 style, e.g. "Thu Mar 07 2024"
     match = re.fullmatch(r"\w{3} (\w{3} \d{1,2} \d{4}).*", text)
     try:
@@ -183,7 +199,7 @@ def parse_date(value: Any) -> datetime | None:
             return datetime.strptime(match[1], "%b %d %Y").replace(tzinfo=UTC)
         parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
-        match = re.match(r"((?:19|20)\d{2})-(\d{2})-(\d{2})", text)
+        match = re.match(r"((?:19|20)\d{2})[-/](\d{2})[-/](\d{2})", text)
         if not match:
             return None
         try:
