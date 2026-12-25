@@ -6,7 +6,7 @@ dataset sources, removes duplicates, and ranks what it finds with a score you ca
 [![CI](https://github.com/LakshanGA-DEV/dataset-retrieval/actions/workflows/ci.yml/badge.svg)](https://github.com/LakshanGA-DEV/dataset-retrieval/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-**[See it in action](docs/images)**: screenshots on laptop and phone.
+**[Live demo](https://datafindr-khaki.vercel.app/)** (demonstration data, temporary storage) · **[See it in action](docs/images)**: screenshots on laptop and phone.
 
 ![The Discover page with results for House Price Prediction](docs/images/discover.jpg)
 
