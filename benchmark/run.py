@@ -121,7 +121,8 @@ def duplicate_record(value: str | dict) -> DatasetRecord:
     features = [Feature(name=name) for name in value.pop("features", [])]
     name = value["name"]
     url = value.pop("url", f"https://example.org/{abs(hash(name)) % 9999}/{id(value)}")
-    return DatasetRecord(provider="test", external_id=name, url=url, features=features, **value)
+    provider = value.pop("provider", "test")
+    return DatasetRecord(provider=provider, external_id=url, url=url, features=features, **value)
 
 
 CORE = ("tfds/", "sklearn/", "statsmodels/", "vega/")  # the corpus the first projects were judged on

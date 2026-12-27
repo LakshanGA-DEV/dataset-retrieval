@@ -331,7 +331,7 @@ def reweigh(session: Session, search: Search, weights: dict[str, float] | None) 
         for item in evaluation.dimensions:
             item.weight = round(share[item.key], 4)
         evaluation.overall, evaluation.rank_score, evaluation.evidence = combine(
-            evaluation.dimensions, share, evaluation.relevance
+            evaluation.dimensions, share, evaluation.relevance, evaluation.type_factor
         )
         row.evaluation, row.overall = evaluation.model_dump(mode="json"), evaluation.overall
         scored.append((-evaluation.rank_score, row.rank, row, evaluation))

@@ -63,7 +63,8 @@ def _library(record: DatasetRecord) -> dict[str, str] | None:
         return {
             "title": "pmlb",
             "install": "pip install pmlb",
-            "code": f"from pmlb import fetch_data\n\nframe = fetch_data({_quoted(name)})\nprint(frame.head())",
+            "code": "from pmlb import fetch_data\n\n"
+            f"frame = fetch_data({_quoted(name)})\nprint(frame.head())",
         }
     call = str(record.raw.get("call") or "")
     if origin in _TORCH and re.fullmatch(r'\w+\(root="data"(, download=True)?\)', call):

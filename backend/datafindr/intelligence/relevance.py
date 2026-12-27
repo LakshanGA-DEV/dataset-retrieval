@@ -21,10 +21,11 @@ from ..schemas import Concept, DatasetRecord, Understanding
 from ..text import contains_phrase, content_tokens, stem, tokens
 from ..understanding.lexicon import TOPICS
 
-RANKER_VERSION = "hybrid-1.1"
+RANKER_VERSION = "hybrid-1.2"
 FIELD_WEIGHT = {"title": 1.0, "tags": 0.85, "columns": 0.75, "description": 0.7}
 SYNONYM, RELATED, SCATTERED, PARTIAL = 0.92, 0.5, 0.65, 0.3
-COVERAGE_SHARE = 0.75
+COVERAGE_SHARE = 0.5
+WORD_CURVE = 0.6  # lifts partial word matches, because no document repeats every word of a title
 K1, B = 1.2, 0.6
 LEAD_WORDS = 60  # the opening of a description says what the dataset is about
 
@@ -167,7 +168,7 @@ def score_relevance(
     if matches and matches[0].score == 0:
         coverage *= 0.5
     words = lexical(query_words(project), doc)
-    score = COVERAGE_SHARE * coverage + (1 - COVERAGE_SHARE) * words
+    score = COVERAGE_SHARE * coverage + (1 - COVERAGE_SHARE) * words**WORD_CURVE
     if semantic is not None:
         score = 0.7 * score + 0.3 * max(0.0, semantic)
     return Relevance(round(min(1.0, score), 4), round(coverage, 4), round(words, 4), semantic, matches)

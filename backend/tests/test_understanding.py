@@ -27,7 +27,15 @@ def test_example_from_the_specification():
         ("Customer Segmentation using K-Means", "clustering", "tabular"),
         ("Electricity Load Forecasting", "forecasting", "time_series"),
         ("Speech Recognition for Tamil", "speech_recognition", "audio"),
-        ("Real-Time Sign Language Recognition", "classification", None),
+        ("Real-Time Sign Language Recognition", "classification", "image"),
+        # Names of methods are not goals, and some reveal the kind of data.
+        ("Heart Disease Prediction using Logistic Regression", "classification", "tabular"),
+        ("Road Pothole Detection using YOLOv8", "object_detection", "image"),
+        ("Brain Tumor Segmentation with U-Net", "image_segmentation", "image"),
+        ("Time Series Classification of ECG Signals", "classification", "time_series"),
+        ("Predicting Laptop Prices", "regression", "tabular"),
+        ("Crop Recommendation System", "classification", "tabular"),
+        ("Wildfire Detection from Camera Footage", "classification", "video"),
     ],
 )
 def test_task_and_modality(title, task, modality):
@@ -37,12 +45,41 @@ def test_task_and_modality(title, task, modality):
 
 
 def test_unknown_subject_stays_unknown_but_searchable():
-    project = rule_based("Hyperspectral Coral Bleaching")
+    project = rule_based("Andean Quipu Knots")
     for name in ("domain", "task", "modality", "target", "geography", "time_period", "min_rows"):
         attribute = getattr(project, name)
         assert attribute.value is None and attribute.confidence == "unknown", name
-    assert build_queries(project)[0].text == "hyperspectral coral bleaching"
+    assert build_queries(project)[0].text == "andean quipu knots"
     assert any("not clear" in text for text in project.assumptions)
+
+
+def test_the_specific_subject_comes_first():
+    def subjects(title):
+        return [concept.name for concept in rule_based(title).concepts]
+
+    assert subjects("Music Recommendation System")[0] == "music"
+    assert subjects("Heart Disease Prediction") == ["heart disease"]
+    assert subjects("Parkinson's Disease Detection from Voice")[0] == "neurological disease"
+    assert "s" not in subjects("Parkinson's Disease Detection from Voice")
+    assert subjects("Anomaly Detection in Network Traffic") == ["network intrusion"]
+
+
+@pytest.mark.parametrize(
+    ("title", "place"),
+    [
+        ("Air Quality Analysis in Indian Cities", "India"),
+        ("Traffic Accidents in the US", "United States"),
+        ("Traffic Accidents in the UK", "United Kingdom"),
+        ("Please Help Us Find Data", None),
+        ("Turkey Breed Identification from Images", None),
+        ("Inflation in Turkey", "Turkey"),
+        ("German to English Translation", None),
+        ("European Electricity Prices", "Europe"),
+        ("Schools in New York", "New York"),
+    ],
+)
+def test_places(title, place):
+    assert rule_based(title).geography.value == place
 
 
 def test_stated_facts_are_marked_as_stated():
