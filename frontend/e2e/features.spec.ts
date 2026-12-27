@@ -46,9 +46,9 @@ test("only the chosen sources are searched", async ({ page }) => {
 
 test("similar datasets lead to each other", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "House Price Prediction" }).click();
+  await page.getByRole("button", { name: "Disease Detection" }).click();
   await expect(page.locator(".see-all")).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("link", { name: "California Housing", exact: true }).first().click();
+  await page.getByRole("link", { name: "Heart disease (Cleveland)", exact: true }).first().click();
   const panel = page.getByRole("region", { name: "Similar datasets" });
   const other = panel.getByRole("link").first();
   const name = await other.innerText();

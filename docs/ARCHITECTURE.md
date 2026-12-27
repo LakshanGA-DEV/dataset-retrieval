@@ -27,7 +27,8 @@ flowchart TB
 | `intelligence/` | Relevance, scoring, duplicates, explanations, gaps and combination checks |
 | `inspection/` | Downloads one file safely and profiles it in a separate process |
 | `sandbox.py` | Runs parsers for untrusted files in a limited process |
-| `snippets.py` | Python examples that load a dataset |
+| `snippets.py`, `notebook.py` | Python examples and starter notebooks for a dataset |
+| `similar.py` | Finds datasets with the same subject among those already discovered |
 | `pipeline.py` | Runs a search from start to finish and applies retention |
 | `jobs.py` | Database-backed queue |
 | `api/` | Routes, anonymous workspaces, rate limits and response shapes |

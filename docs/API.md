@@ -6,7 +6,8 @@ Interactive documentation runs at `/api/docs`, and the schema is at `/api/openap
 | --- | --- |
 | `POST /api/understand` | Interpret a project without searching |
 | `POST /api/documents` | Read a title and description from a file |
-| `POST /api/searches` | Start a search; answers 202 with an id |
+| `POST /api/check` | Inspect a table you send as `file`, with an optional `title`. Nothing is stored |
+| `POST /api/searches` | Start a search; answers 202 with an id. `providers` limits it to some sources |
 | `GET /api/searches`, `GET /api/searches/{id}` | History; one search with its progress, sources and gaps |
 | `GET /api/searches/{id}/results` | Ranked datasets with scores and reasons |
 | `POST /api/searches/{id}/refine` | Search again with corrections, including `keywords` |
@@ -14,7 +15,8 @@ Interactive documentation runs at `/api/docs`, and the schema is at `/api/openap
 | `POST /api/searches/{id}/retry`, `.../cancel` | Repeat or stop a search |
 | `DELETE /api/searches/{id}` | Delete a search |
 | `GET /api/searches/{id}/report` | Export a report |
-| `GET /api/datasets`, `GET /api/datasets/{id}` | Browse the index; one dataset |
+| `GET /api/datasets`, `GET /api/datasets/{id}` | Browse the index; one dataset with similar ones |
+| `GET /api/datasets/{id}/notebook` | Starter notebook (`.ipynb`). `search_id` adapts it to a project |
 | `POST /api/datasets/{id}/inspect` | Inspect the best file, or the listed file whose `url` is sent |
 | `GET /api/datasets/{id}/report` | Export a dataset report (`md`) or citation (`bib`) |
 | `GET /api/jobs/{id}`, `POST /api/jobs/{id}/cancel` | Follow or stop a job |

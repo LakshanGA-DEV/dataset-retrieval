@@ -86,6 +86,12 @@ test("a new title can be searched while another search is running", async ({ pag
   await page.goto("/");
   const title = page.getByLabel("Research or project title");
   let sent = 0;
+  // Keeps the first search running for as long as the test needs it.
+  await page.route(/\/api\/searches\/\w+$/, async (route) => {
+    const response = await route.fetch();
+    const search = await response.json() as { title: string };
+    await route.fulfill({ response, json: search.title === "Disease Detection" ? { ...search, status: "running" } : search });
+  });
   page.on("request", (request) => { if (request.method() === "POST" && request.url().endsWith("/api/searches")) sent += 1; });
   await title.fill("Disease Detection");
   await page.keyboard.press("Enter");
