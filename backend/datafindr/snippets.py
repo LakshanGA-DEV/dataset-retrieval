@@ -1,7 +1,8 @@
 """Short Python examples that load a dataset with the source's own library.
 
 The calls follow the published packages: ucimlrepo, scikit-learn, datasets, kagglehub, wbgapi,
-tensorflow-datasets, statsmodels and vega_datasets. Nothing here is executed by the app.
+tensorflow-datasets, statsmodels, vega_datasets, pmlb, torchvision, torchaudio and torch_geometric.
+Nothing here is executed by the app.
 """
 
 import json
@@ -15,6 +16,13 @@ _SAFE_ID = re.compile(r"[\w./ -]{1,200}")
 def _quoted(value: str) -> str:
     """A Python string literal, so text from a source can never become code."""
     return json.dumps(value, ensure_ascii=False)
+
+
+_TORCH = {
+    "torchvision": ("torchvision", "torch torchvision"),
+    "torchaudio": ("torchaudio", "torch torchaudio"),
+    "torch_geometric": ("PyTorch Geometric", "torch torch_geometric"),
+}
 
 
 def _library(record: DatasetRecord) -> dict[str, str] | None:
@@ -50,6 +58,21 @@ def _library(record: DatasetRecord) -> dict[str, str] | None:
             "title": "vega_datasets",
             "install": "pip install vega_datasets",
             "code": f"from vega_datasets import data\n\nframe = data({_quoted(name)})\nprint(frame.head())",
+        }
+    if origin == "pmlb":
+        return {
+            "title": "pmlb",
+            "install": "pip install pmlb",
+            "code": f"from pmlb import fetch_data\n\nframe = fetch_data({_quoted(name)})\nprint(frame.head())",
+        }
+    call = str(record.raw.get("call") or "")
+    if origin in _TORCH and re.fullmatch(r'\w+\(root="data"(, download=True)?\)', call):
+        title, install = _TORCH[origin]
+        return {
+            "title": title,
+            "install": f"pip install {install}",
+            "code": f"from {origin}.datasets import {call.partition('(')[0]}\n\n"
+            f"dataset = {call}\nprint(len(dataset), dataset[0])",
         }
     return None
 

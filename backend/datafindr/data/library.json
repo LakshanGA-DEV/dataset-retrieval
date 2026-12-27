@@ -3,7 +3,11 @@
 "tensorflow_datasets": "4.9.10",
 "scikit_learn": "1.10.0",
 "statsmodels": "0.15.0",
-"vega_datasets": "0.9.0"
+"vega_datasets": "0.9.0",
+"torchvision": "0.29.2",
+"torchaudio": "2.11.1",
+"torch_geometric": "2.8.1",
+"pmlb": "1.0.2a"
 },
 "datasets": [
 {
@@ -4407,7 +4411,7 @@
 "id": "tfds/yelp_polarity",
 "origin": "TensorFlow Datasets",
 "name": "yelp polarity",
-"description": "Large Yelp Review Dataset. This is a dataset for binary sentiment classification. We provide a set of 560,000 highly polar yelp reviews for training, and 38,000 for testing. ORIGIN The Yelp reviews dataset consists of reviews from Yelp. It is extracted from the Yelp Dataset Challenge 2015 data. For more information, please refer to http://www.yelp.com/dataset The Yelp reviews polarity dataset is constructed by Xiang Zhang from the above dataset. It is first used as a text classification benchmark in the following paper: Xiang Zhang, Junbo Zhao, Yann LeCun. Character-level Convolutional Networks for Text Classification. Advances in Neural Information Processing Systems 28 (NIPS 2015). DESCRIPTION The Yelp reviews polarity dataset is constructed by considering stars 1 and 2 negative, and 3 and 4 positive. For each polarity 280,000 training samples and 19,000 testing samples are take randomly. In total there are 560,000 trainig samples and 38,000 testing samples. Negative polarity is class 1, and positive class 2. The files train.csv and test.csv contain all the training samples as comma-sparated values. There are 2 columns in them, corresponding to class index (1 and 2) and review text. The review texts are escaped using double quotes (\"), and any internal double quote is escaped by 2 double quotes (\"\"). New lines are escaped by a backslash followed with an…",
+"description": "Large Yelp Review Dataset. This is a dataset for binary sentiment classification. We provide a set of 560,000 highly polar yelp reviews for training, and 38,000 for testing. ORIGIN The Yelp reviews dataset consists of reviews from Yelp. It is extracted from the Yelp Dataset Challenge 2015 data. For more information, please refer to http://www.yelp.com/dataset The Yelp reviews polarity dataset is constructed by Xiang Zhang from the above dataset. It is first used as a text classification benchmark in the following paper: Xiang Zhang, Junbo Zhao, Yann LeCun. Character-level Convolutional Networks for Text Classification. Advances in Neural Information Processing Systems 28 (NIPS 2015). DESCRIPTION The Yelp reviews polarity dataset is constructed by considering stars 1 and 2 negative, and 3 and 4 positive. For each polarity 280,000 training samples and 19,000 testing samples are take randomly. In total there are 560,000 trainig samples and 38,000 testing samples. Negative polarity is class 1, and positive class 2. The files train.csv and test.csv contain all the training samples as comma-sparated values. There are 2 columns in them, corresponding to class index (1 and 2) and review text. The review texts are escaped using double quotes (\"), and any internal double quote is escaped by 2 double quotes (\"\"). New lines are escaped by a backslash followed with an \"n\" character, that…",
 "modalities": [
 "text"
 ],
@@ -4662,7 +4666,7 @@
 "id": "sklearn/iris",
 "origin": "scikit-learn",
 "name": "Iris plants",
-"description": "Iris plants dataset Data Set Characteristics: :Number of Instances: 150 (50 in each of three classes) :Number of Attributes: 4 numeric, predictive attributes and the class :Attribute Information: - sepal length in cm - sepal width in cm - petal length in cm - petal width in cm - class: - Iris-Setosa - Iris-Versicolour - Iris-Virginica :Summary Statistics: Min Max Mean SD Class Correlation sepal length: 4.3 7.9 5.84 0.83 0.7826 sepal width: 2.0 4.4 3.05 0.43 -0.4194 petal length: 1.0 6.9 3.76 1.76 0.9490 (high!) petal width: 0.1 2.5 1.20 0.76 0.9565 (high!) :Missing Attribute Values: None :Class Distribution: 33.3% for each of 3 classes. :Creator: R.A. Fisher :Donor: Michael Marshall :Date: July, 1988 The famous Iris database, first used by Sir R.A. Fisher. The dataset is taken from Fisher's paper. Note that it's the same as in R, but not as in the UCI Machine Learning Repository, which has two wrong data points. This is perhaps the best known database to be found in the pattern recognition literature. Fisher's paper is a classic in the field and is referenced frequently to this day. (See Duda & Hart, for example.) The data set contains 3 classes of 50 instances each, where each class refers to a type of iris plant. One class is linearly separable from the other 2; the latter are NOT linearly separable from each other. .. dropdown:: References -…",
+"description": "Iris plants dataset Data Set Characteristics: :Number of Instances: 150 (50 in each of three classes) :Number of Attributes: 4 numeric, predictive attributes and the class :Attribute Information: - sepal length in cm - sepal width in cm - petal length in cm - petal width in cm - class: - Iris-Setosa - Iris-Versicolour - Iris-Virginica :Summary Statistics: Min Max Mean SD Class Correlation sepal length: 4.3 7.9 5.84 0.83 0.7826 sepal width: 2.0 4.4 3.05 0.43 -0.4194 petal length: 1.0 6.9 3.76 1.76 0.9490 (high!) petal width: 0.1 2.5 1.20 0.76 0.9565 (high!) :Missing Attribute Values: None :Class Distribution: 33.3% for each of 3 classes. :Creator: R.A. Fisher :Donor: Michael Marshall :Date: July, 1988 The famous Iris database, first used by Sir R.A. Fisher. The dataset is taken from Fisher's paper. Note that it's the same as in R, but not as in the UCI Machine Learning Repository, which has two wrong data points. This is perhaps the best known database to be found in the pattern recognition literature. Fisher's paper is a classic in the field and is referenced frequently to this day. (See Duda & Hart, for example.) The data set contains 3 classes of 50 instances each, where each class refers to a type of iris plant. One class is linearly separable from the other 2; the latter are NOT linearly separable from each other. .. dropdown:: References - Fisher, R.A. \"The use of…",
 "tasks": [
 "classification"
 ],
@@ -4783,7 +4787,7 @@
 "id": "sklearn/wine_data",
 "origin": "scikit-learn",
 "name": "Wine recognition",
-"description": "Wine recognition dataset Data Set Characteristics: :Number of Instances: 178 :Number of Attributes: 13 numeric, predictive attributes and the class :Attribute Information: - Alcohol - Malic acid - Ash - Alcalinity of ash - Magnesium - Total phenols - Flavanoids - Nonflavanoid phenols - Proanthocyanins - Color intensity - Hue - OD280/OD315 of diluted wines - Proline - class: - class_0 - class_1 - class_2 :Summary Statistics: Min Max Mean SD Alcohol: 11.0 14.8 13.0 0.8 Malic Acid: 0.74 5.80 2.34 1.12 Ash: 1.36 3.23 2.36 0.27 Alcalinity of Ash: 10.6 30.0 19.5 3.3 Magnesium: 70.0 162.0 99.7 14.3 Total Phenols: 0.98 3.88 2.29 0.63 Flavanoids: 0.34 5.08 2.03 1.00 Nonflavanoid Phenols: 0.13 0.66 0.36 0.12 Proanthocyanins: 0.41 3.58 1.59 0.57 Colour Intensity: 1.3 13.0 5.1 2.3 Hue: 0.48 1.71 0.96 0.23 OD280/OD315 of diluted wines: 1.27 4.00 2.61 0.71 Proline: 278 1680 746 315 :Missing Attribute Values: None :Class Distribution: class_0 (59), class_1 (71), class_2 (48) :Creator: R.A. Fisher :Donor: Michael Marshall :Date: July, 1988 This is a copy of UCI ML Wine recognition datasets. https://archive.ics.uci.edu/ml/machine-learning-databases/wine/wine.data The data is the results of a chemical analysis of wines grown in the same region in Italy by three different cultivators. There are thirteen different measurements taken for different constituents found…",
+"description": "Wine recognition dataset Data Set Characteristics: :Number of Instances: 178 :Number of Attributes: 13 numeric, predictive attributes and the class :Attribute Information: - Alcohol - Malic acid - Ash - Alcalinity of ash - Magnesium - Total phenols - Flavanoids - Nonflavanoid phenols - Proanthocyanins - Color intensity - Hue - OD280/OD315 of diluted wines - Proline - class: - class_0 - class_1 - class_2 :Summary Statistics: Min Max Mean SD Alcohol: 11.0 14.8 13.0 0.8 Malic Acid: 0.74 5.80 2.34 1.12 Ash: 1.36 3.23 2.36 0.27 Alcalinity of Ash: 10.6 30.0 19.5 3.3 Magnesium: 70.0 162.0 99.7 14.3 Total Phenols: 0.98 3.88 2.29 0.63 Flavanoids: 0.34 5.08 2.03 1.00 Nonflavanoid Phenols: 0.13 0.66 0.36 0.12 Proanthocyanins: 0.41 3.58 1.59 0.57 Colour Intensity: 1.3 13.0 5.1 2.3 Hue: 0.48 1.71 0.96 0.23 OD280/OD315 of diluted wines: 1.27 4.00 2.61 0.71 Proline: 278 1680 746 315 :Missing Attribute Values: None :Class Distribution: class_0 (59), class_1 (71), class_2 (48) :Creator: R.A. Fisher :Donor: Michael Marshall :Date: July, 1988 This is a copy of UCI ML Wine recognition datasets. https://archive.ics.uci.edu/ml/machine-learning-databases/wine/wine.data The data is the results of a chemical analysis of wines grown in the same region in Italy by three different cultivators. There are thirteen different measurements taken for different constituents found in the three types of wine.…",
 "tasks": [
 "classification"
 ],
@@ -5646,6 +5650,4091 @@
 "license": "Public domain",
 "url": "https://github.com/altair-viz/vega_datasets/blob/master/vega_datasets/_data/wheat.json",
 "file": "https://raw.githubusercontent.com/altair-viz/vega_datasets/master/vega_datasets/_data/wheat.json"
+},
+{
+"id": "pmlb/1089_USCrime",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "US crime by state, 1960",
+"description": "These data are crime-related and demographic statistics for 47 US states in 1960. The data were collected from the FBI's Uniform Crime Report and other government agencies to determine how the variable crime rate depends on the other variables measured in the study. Target: The number of families per 1000 earning below 1/2 the median income.",
+"tags": [
+"crime",
+"demographics",
+"government"
+],
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 47,
+"feature_count": 13,
+"features": [
+"R",
+"Age",
+"S",
+"Ed",
+"Ex0",
+"Ex1",
+"LF",
+"M",
+"N",
+"NW",
+"U1",
+"U2",
+"W"
+],
+"target": "target",
+"citation": "Vandaele, W. (1978) Participation in illegitimate activities: Erlich revisited. In Deterrence and incapacitation, Blumstein, A., Cohen, J. and Nagin, D., eds., Washington, D.C.: National Academy of Sciences, 270-335. Methods: A Primer, New York: Chapman & Hall, 11. Also found in: Hand, D.J., et al. (1994) A Handbook of Small Data Sets, London: Chapman & Hall, 101-103.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/1089_USCrime",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/1089_USCrime/1089_USCrime.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/1096_FacultySalaries",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Faculty salaries",
+"description": "Columns: CIC institutions, average salary, full prof salary, assoc prof salary.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 50,
+"feature_count": 4,
+"features": [
+"CIC.institutions",
+"average.salary",
+"full.prof.salary",
+"assoc.prof.salary"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/1096_FacultySalaries",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/1096_FacultySalaries/1096_FacultySalaries.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/485_analcatdata_vehicle",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Vehicle accidents and alcohol",
+"description": "Columns: Alcohol-related, Gender, Type, Age.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 48,
+"feature_count": 4,
+"features": [
+"Alcohol-related",
+"Gender",
+"Type",
+"Age"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/485_analcatdata_vehicle",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/485_analcatdata_vehicle/485_analcatdata_vehicle.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/503_wind",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Daily wind speed at Irish stations",
+"description": "Columns: year, month, day, RPT, VAL, ROS, KIL, SHA, BIR, DUB, CLA, MUL, CLO, BEL.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 6574,
+"feature_count": 14,
+"features": [
+"year",
+"month",
+"day",
+"RPT",
+"VAL",
+"ROS",
+"KIL",
+"SHA",
+"BIR",
+"DUB",
+"CLA",
+"MUL",
+"CLO",
+"BEL"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/503_wind",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/503_wind/503_wind.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/522_pm10",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "PM10 air pollution at a road",
+"description": "Columns: cars per hour, temperature at 2m, wind speed, temperature diff 2m 25m, wind direction, hour of day, day.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 500,
+"feature_count": 7,
+"features": [
+"cars_per_hour",
+"temperature_at_2m",
+"wind_speed",
+"temperature_diff_2m_25m",
+"wind_direction",
+"hour_of_day",
+"day"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/522_pm10",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/522_pm10/522_pm10.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/523_analcatdata_neavote",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "NEA vote",
+"description": "Columns: Party, Bills.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 100,
+"feature_count": 2,
+"features": [
+"Party",
+"Bills"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/523_analcatdata_neavote",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/523_analcatdata_neavote/523_analcatdata_neavote.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/527_analcatdata_election2000",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "US election 2000 by county",
+"description": "Columns: Bush00, Buchanan00, Nader00, Browne00, Hagelin00, Harris00, McReynolds00, Moorehead00, Phillips00, Total00, Clinton96, Dole96, Perot96, Total96. Target: target=Total00-(Bush00+Buchanan00+Nader00+Browne00+Hagelin00+Harris00+McReynolds00+Moorehead00+Phillips00).",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 67,
+"feature_count": 14,
+"features": [
+"Bush00",
+"Buchanan00",
+"Nader00",
+"Browne00",
+"Hagelin00",
+"Harris00",
+"McReynolds00",
+"Moorehead00",
+"Phillips00",
+"Total00",
+"Clinton96",
+"Dole96",
+"Perot96",
+"Total96"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/527_analcatdata_election2000",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/527_analcatdata_election2000/527_analcatdata_election2000.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/519_vinnie",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Vinnie Johnson basketball shooting",
+"description": "Data on the shooting of Vinnie Johnson of the Detroit Pistons during the 1985-1986 through 1988-1989 seasons. Columns: year, field goal attempts. Target: number of field goals made.",
+"tags": [
+"basketball",
+"detroit"
+],
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 380,
+"feature_count": 2,
+"features": [
+"year",
+"field_goal_attempts"
+],
+"target": "target",
+"citation": "The data are analyzed in the Carnegie Mellon Ph.D. Thesis of Kate Hsiao and some results are cited in Example 2 of Kass, R.E. and Raftery, A.E. (1995), Bayes Factors, J. Amer. Statist. Assoc.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/519_vinnie",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/519_vinnie/519_vinnie.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/537_houses",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "House prices by block group",
+"description": "Columns: median income, housing median age, total rooms, total bedrooms, population, households, latitude, longitude.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 20640,
+"feature_count": 8,
+"features": [
+"median_income",
+"housing_median_age",
+"total_rooms",
+"total_bedrooms",
+"population",
+"households",
+"latitude",
+"longitude"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/537_houses",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/537_houses/537_houses.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/542_pollution",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Air pollution and mortality",
+"description": "Air pollution and mortality rate Columns: PREC, JANT, JULT, OVR65, POPN, EDUC, HOUS, DENS, NONW, WWDRK, POOR, HC, NOX, SO2, HUMID. Target: Total age-adjusted mortality rate per 100,000.",
+"tags": [
+"environment",
+"air pollution",
+"pollutants",
+"weather",
+"mortality"
+],
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 60,
+"feature_count": 15,
+"features": [
+"PREC",
+"JANT",
+"JULT",
+"OVR65",
+"POPN",
+"EDUC",
+"HOUS",
+"DENS",
+"NONW",
+"WWDRK",
+"POOR",
+"HC",
+"NOX",
+"SO2",
+"HUMID"
+],
+"target": "target",
+"citation": "McDonald GC, Schwing RC. Instabilities of regression estimates relating air pollution to mortality. Technometrics. 1973 Aug 1;15(3):463-81.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/542_pollution",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/542_pollution/542_pollution.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/547_no2",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "NO2 air pollution at a road",
+"description": "Columns: cars per hour, temperature at 2m, wind speed, temperature diff 2m 25m, wind direction, hour of day, day.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 500,
+"feature_count": 7,
+"features": [
+"cars_per_hour",
+"temperature_at_2m",
+"wind_speed",
+"temperature_diff_2m_25m",
+"wind_direction",
+"hour_of_day",
+"day"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/547_no2",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/547_no2/547_no2.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/560_bodyfat",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Body fat percentage",
+"description": "Lists estimates of the percentage of body fat determined by underwater weighing and various body circumference measurements for 252 men. Columns: Density, Age, Weight, Height, Neck, Chest, Abdomen, Hip, Thigh, Knee, Ankle, Biceps, Forearm, Wrist. Target: Percent of body fat.",
+"tags": [
+"body fat",
+"weigh",
+"measure"
+],
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 252,
+"feature_count": 14,
+"features": [
+"Density",
+"Age",
+"Weight",
+"Height",
+"Neck",
+"Chest",
+"Abdomen",
+"Hip",
+"Thigh",
+"Knee",
+"Ankle",
+"Biceps",
+"Forearm",
+"Wrist"
+],
+"target": "target",
+"citation": "Penrose KW, Nelson AG, Fisher AG. Generalized body composition prediction equation for men using simple measurement techniques. Medicine & Science in Sports & Exercise. 1985 Apr 1;17(2):189.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/560_bodyfat",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/560_bodyfat/560_bodyfat.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/666_rmftsa_ladata",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Los Angeles air pollution and mortality",
+"description": "Columns: Total Mortality, Cardiovascular Mortality, Temperature, Relative Humidity, Carbon Monoxide, Sulfur Dioxideglm LAshumway, Nitrogen Dioxide, Hydrocarbons, Ozone, Particulates.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 508,
+"feature_count": 10,
+"features": [
+"Total_Mortality",
+"Cardiovascular_Mortality",
+"Temperature",
+"Relative_Humidity",
+"Carbon_Monoxide",
+"Sulfur_Dioxideglm.LAshumway",
+"Nitrogen_Dioxide",
+"Hydrocarbons",
+"Ozone",
+"Particulates"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/666_rmftsa_ladata",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/666_rmftsa_ladata/666_rmftsa_ladata.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/adult",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Adult census income",
+"description": "Prediction of whether a person makes over $50K a year, based on 14 other features. Columns: age, workclass, fnlwgt, education, education-num, marital-status, occupation, relationship, race, sex, capital-gain, capital-loss, hours-per-week, native-country. Target: If a given adult makes over $50K a year.",
+"tags": [
+"income",
+"demographics"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 48842,
+"feature_count": 14,
+"features": [
+"age",
+"workclass",
+"fnlwgt",
+"education",
+"education-num",
+"marital-status",
+"occupation",
+"relationship",
+"race",
+"sex",
+"capital-gain",
+"capital-loss",
+"hours-per-week",
+"native-country"
+],
+"target": "target",
+"citation": "Ron Kohavi, \"Scaling Up the Accuracy of Naive-Bayes Classifiers: a Decision-Tree Hybrid\", Proceedings of the Second International Conference on Knowledge Discovery and Data Mining, 1996",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/adult",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/adult/adult.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/agaricus_lepiota",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Mushroom edibility (Agaricus and Lepiota)",
+"description": "Columns: cap-shape, cap-surface, cap-color, bruises?, odor, gill-attachment, gill-spacing, gill-size, gill-color, stalk-shape, stalk-root, stalk-surface-above-ring, stalk-surface-below-ring, stalk-color-above-ring, stalk-color-below-ring, veil-type, veil-color, ring-number, ring-type, spore-print-color, population, habitat.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 8145,
+"feature_count": 22,
+"features": [
+"cap-shape",
+"cap-surface",
+"cap-color",
+"bruises?",
+"odor",
+"gill-attachment",
+"gill-spacing",
+"gill-size",
+"gill-color",
+"stalk-shape",
+"stalk-root",
+"stalk-surface-above-ring",
+"stalk-surface-below-ring",
+"stalk-color-above-ring",
+"stalk-color-below-ring",
+"veil-type",
+"veil-color",
+"ring-number",
+"ring-type",
+"spore-print-color",
+"population",
+"habitat"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/agaricus_lepiota",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/agaricus_lepiota/agaricus_lepiota.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/analcatdata_bankruptcy",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Company bankruptcy",
+"description": "Columns: Company, WC/TA, RE/TA, EBIT/TA, S/TA, BVE/BVL.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 50,
+"feature_count": 6,
+"features": [
+"Company",
+"WC/TA",
+"RE/TA",
+"EBIT/TA",
+"S/TA",
+"BVE/BVL"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/analcatdata_bankruptcy",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/analcatdata_bankruptcy/analcatdata_bankruptcy.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/analcatdata_creditscore",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Credit card applications and credit score",
+"description": "Columns: Age, Income per dependent, Monthly credit card exp, Own home, Self employed, Derogatory reports.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 100,
+"feature_count": 6,
+"features": [
+"Age",
+"Income.per.dependent",
+"Monthly.credit.card.exp",
+"Own.home",
+"Self.employed",
+"Derogatory.reports"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/analcatdata_creditscore",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/analcatdata_creditscore/analcatdata_creditscore.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/analcatdata_happiness",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Happiness, schooling and siblings",
+"description": "Columns: Years of schooling, Siblings, Count.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 60,
+"feature_count": 3,
+"features": [
+"Years_of_schooling",
+"Siblings",
+"Count"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/analcatdata_happiness",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/analcatdata_happiness/analcatdata_happiness.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/auto_insurance_losses",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Auto insurance losses",
+"description": "This dataset comes from a 1985 auto imports dataset, which was combined with car insurance data. The original dataset can be used to predict several targets. Here we use the dataset to predict the normalised insurance loss of each car. Other datasets that are based on the same data are auto_insurance_price and auto_insurance_symboling. Compared to the original dataset, the symboling column was dropped, because these are not causally related to the target. In addition 41 instances with missing target values were removed. This leads to engine_location being invariant. Target: Relative average loss per insured vehicle. Values are normalised within car size categories, e.g. small, station, and sports.",
+"tags": [
+"insurance",
+"financial",
+"vehicle"
+],
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 164,
+"feature_count": 24,
+"features": [
+"make",
+"fuel_type",
+"aspiration",
+"number_of_doors",
+"body_style",
+"drive_wheels",
+"engine_location",
+"wheel_base",
+"length",
+"width",
+"height",
+"curb_weight",
+"engine_type",
+"number_of_cylinders",
+"engine_size",
+"fuel_system",
+"bore",
+"stroke",
+"compression_ratio",
+"horsepower",
+"peak_rpm",
+"city_mpg",
+"highway_mpg",
+"price"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/auto_insurance_losses",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/auto_insurance_losses/auto_insurance_losses.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/auto_insurance_price",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Automobile prices, 1985",
+"description": "This dataset comes from a 1985 auto imports dataset, which was combined with car insurance data. The original dataset can be used to predict several targets. Here we use the dataset to predict the price of each car. Other datasets that are based on the same data are auto_insurance_losses and auto_insurance_symboling. Compared to the original dataset, the symboling column was dropped, because these are not causally related to the target. In addition 4 instances with missing target values were removed. Target: Market price of the car in US dollars.",
+"tags": [
+"financial",
+"vehicle"
+],
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 201,
+"feature_count": 23,
+"features": [
+"make",
+"fuel_type",
+"aspiration",
+"number_of_doors",
+"body_style",
+"drive_wheels",
+"engine_location",
+"wheel_base",
+"length",
+"width",
+"height",
+"curb_weight",
+"engine_type",
+"number_of_cylinders",
+"engine_size",
+"fuel_system",
+"bore",
+"stroke",
+"compression_ratio",
+"horsepower",
+"peak_rpm",
+"city_mpg",
+"highway_mpg"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/auto_insurance_price",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/auto_insurance_price/auto_insurance_price.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/auto_insurance_symboling",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Automobile insurance risk rating",
+"description": "This dataset comes from a 1985 auto imports dataset, which was combined with car insurance data. The original dataset can be used to predict several targets. Here we use the dataset to predict the symbol of each car, which determines how risky each car is to insure. Other datasets that are based on the same data are auto_insurance_price and auto_insurance_losses. Compared to the original dataset, the normalised losses column was dropped. Target: Insurance rating. Higher values are considered more risky than the price would indicate and vice versa.",
+"tags": [
+"insurance",
+"financial",
+"vehicle"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 205,
+"feature_count": 24,
+"features": [
+"make",
+"fuel_type",
+"aspiration",
+"number_of_doors",
+"body_style",
+"drive_wheels",
+"engine_location",
+"wheel_base",
+"length",
+"width",
+"height",
+"curb_weight",
+"engine_type",
+"number_of_cylinders",
+"engine_size",
+"fuel_system",
+"bore",
+"stroke",
+"compression_ratio",
+"horsepower",
+"peak_rpm",
+"city_mpg",
+"highway_mpg",
+"price"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/auto_insurance_symboling",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/auto_insurance_symboling/auto_insurance_symboling.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/breast_cancer_wisconsin_diagnostic",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Breast cancer Wisconsin (diagnostic)",
+"description": "A fine needle aspiration can be obtained to substantiate findings of suspected breast cancer. The aspirate is then cytologically examined under a microscope, and scored by a physician. These findings form the features in the dataset. The presence or absence of breast cancer is subsequently established by biopsy for patients where a malignancy is suspected, and re-examination after several months to a year for likely benign findings. A biopsy is optional for likely benign cases as well. The underlying patient dataset (but not actual dataset) is used for breast_cancer_wisconsin_original, breast_cancer_wisconsin_diagnostic (current) and breast_cancer_wisconsin_prognostic datasets. In the current dataset, the fine needle aspirate images were digitised, and the nuclei were segmented. Each segmentation was then used to compute ten features. The mean, standard error and worst (average of three largest) values for each patient are used to predict malignancy of suspected breast cancer. The features are detailed in Street, Wohlberg and Mangasarian (1993). Target: Benign or malignant finding, established after further investigations, e.g. through biopsy or re-examination after a few months.",
+"tags": [
+"medicine",
+"cancer",
+"health"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 569,
+"feature_count": 30,
+"features": [
+"radius_mean",
+"texture_mean",
+"perimeter_mean",
+"area_mean",
+"smoothness_mean",
+"compactness_mean",
+"concavity_mean",
+"n_concave_mean",
+"symmetry_mean",
+"fractal_dimension_mean",
+"radius_se",
+"texture_se",
+"perimeter_se",
+"area_se",
+"smoothness_se",
+"compactness_se",
+"concavity_se",
+"n_concave_se",
+"symmetry_se",
+"fractal_dimension_se",
+"radius_worst",
+"texture_worst",
+"perimeter_worst",
+"area_worst",
+"smoothness_worst",
+"compactness_worst",
+"concavity_worst",
+"n_concave_worst",
+"symmetry_worst",
+"fractal_dimension_worst"
+],
+"target": "target",
+"citation": "['Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml', 'Street WN, Wolberg WH, Mangasarian OL. Nuclear feature extraction for breast tumor diagnosis. In: Biomedical image processing and biomedical visualization, 1993:861-870. SPIE.', 'Wolberg WH, Street WN, Mangasarian OL.\\tMachine learning techniques to diagnose breast cancer from fine-needle aspirates. Cancer Letters, 1994: 163-171.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/breast_cancer_wisconsin_diagnostic",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/breast_cancer_wisconsin_diagnostic/breast_cancer_wisconsin_diagnostic.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/breast_cancer_wisconsin_original",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Breast cancer Wisconsin (original)",
+"description": "A fine needle aspiration can be obtained to substantiate findings of suspected breast cancer. The aspirate is then cytologically examined under a microscope, and scored by a physician. These findings form the features in the dataset. The presence or absence of breast cancer is subsequently established by biopsy for patients where a malignancy is suspected, and re-examination after several months to a year for likely benign findings. A biopsy is optional for likely benign cases as well. The underlying patient dataset (but not actual dataset) is used for breast_cancer_wisconsin_original (current), breast_cancer_wisconsin_diagnostic and breast_cancer_wisconsin_prognostic datasets. Here we aim to predict malignancy of suspected breast cancer based on the cytological assessment. Target: Benign or malignant finding, established after further investigations, e.g. through biopsy or re-examination after a few months.",
+"tags": [
+"medicine",
+"cancer",
+"health",
+"cytology"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 699,
+"feature_count": 9,
+"features": [
+"clump_thickness",
+"cell_size_uniformity",
+"cell_shape_uniformity",
+"marginal_adhesion",
+"epithelial_cell_size",
+"bare_nuclei",
+"bland_chromatin",
+"normal_nucleoli",
+"mitoses"
+],
+"target": "target",
+"citation": "['Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml', 'Wolberg WH, Mangasarian OL. Multisurface method of pattern separation for medical diagnosis applied to breast cytology. Proceedings of the national academy of sciences. 1990;87:9193-6.', 'Wolberg WH, Mangasarian O, Coleman TF, Li Y. Pattern recognition via linear programming: Theory and application to medical diagnosis. Large-Sca",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/breast_cancer_wisconsin_original",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/breast_cancer_wisconsin_original/breast_cancer_wisconsin_original.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/bupa",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "BUPA liver disorders",
+"description": "BUPA medical research on liver disease that might arise from excessive alcohol consumption. The first five features are different blood tests that may be sensitive to liver disorders. Each row is a record of a single male individual. Target: Number of half-pint equivalents of alcoholic beverages drunk per day. 0: = 3.",
+"tags": [
+"liver disease",
+"alcohol",
+"blood test"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 345,
+"feature_count": 5,
+"features": [
+"Mcv",
+"Alkphos",
+"Sgpt",
+"Sgot",
+"Gammagt"
+],
+"target": "target",
+"citation": "https://archive.ics.uci.edu/ml/datasets/Liver+Disorders",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/bupa",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/bupa/bupa.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/car_evaluation",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Car evaluation",
+"description": "Synthetic dataset for modelling car desireability. Columns: buying price, maintenance costs, doors, seats, luggage boot, safety. Target: Acceptance of the car as a whole, which balances aspects of price, costs, safety and comfort.",
+"tags": [
+"artificial",
+"hierarchical"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 1728,
+"feature_count": 6,
+"features": [
+"buying_price",
+"maintenance_costs",
+"doors",
+"seats",
+"luggage_boot",
+"safety"
+],
+"target": "target",
+"citation": "['Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml', 'Bohanec M., and Rajkovic V. Knowledge acquisition and explanation for multi-attribute decision making. In 8th Intl Workshop on Expert Systems and their Applications, Avignon, France. pages 59-78, 1988.', 'Zupan B., Bohanec M., Bratko I. and Demsar J. Machine learning by function decomposition. In ICML. pages 421-429, 1997']",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/car_evaluation",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/car_evaluation/car_evaluation.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/cars",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Cars: fuel use, horsepower and brand",
+"description": "Columns: MPG, cylinders, cubicInches, horsepower, weightLbs, time-to-sixty, year, brand.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 392,
+"feature_count": 8,
+"features": [
+"MPG",
+"cylinders",
+"cubicInches",
+"horsepower",
+"weightLbs",
+"time-to-sixty",
+"year",
+"brand"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/cars",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/cars/cars.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/chess",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Chess endgame: king and rook against king and pawn",
+"description": "Whether a chess game is winnable or not, giving the following conditions: White side has king and rook; Black side has king and pawn, with pawn one move away from queening (on the second to last row); It is white's turn to move. The format of the data is as follows: Each instance has 36 features that describe the state of the board and a 37th feature (target) that classifies if a win is possible. Each feature corresponds to a particular position. Target: Represents if white can win or white cannot win.",
+"tags": [
+"game",
+"chess",
+"moves"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 3196,
+"feature_count": 36,
+"features": [
+"A00",
+"A01",
+"A02",
+"A03",
+"A04",
+"A05",
+"A06",
+"A07",
+"A08",
+"A09",
+"A10",
+"A11",
+"A12",
+"A13",
+"A14",
+"A15",
+"A16",
+"A17",
+"A18",
+"A19",
+"A20",
+"A21",
+"A22",
+"A23",
+"A24",
+"A25",
+"A26",
+"A27",
+"A28",
+"A29",
+"A30",
+"A31",
+"A32",
+"A33",
+"A34",
+"A35"
+],
+"target": "target",
+"citation": "Database originally generated and described by Alen Shapiro Donor/Coder: Rob Holte Database was supplied to Holte by Peter Clark of the Turing Institute in Glasgow, 1 August 1989",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/chess",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/chess/chess.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/churn",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Telephone customer churn",
+"description": "Columns: state, account length, area code, phone number, international plan, voice mail plan, number vmail messages, total day minutes, total day calls, total day charge, total eve minutes, total eve calls, total eve charge, total night minutes, total night calls, total night charge, total intl minutes, total intl calls, total intl charge, number customer service calls.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 5000,
+"feature_count": 20,
+"features": [
+"state",
+"account length",
+"area code",
+"phone number",
+"international plan",
+"voice mail plan",
+"number vmail messages",
+"total day minutes",
+"total day calls",
+"total day charge",
+"total eve minutes",
+"total eve calls",
+"total eve charge",
+"total night minutes",
+"total night calls",
+"total night charge",
+"total intl minutes",
+"total intl calls",
+"total intl charge",
+"number customer service calls"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/churn",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/churn/churn.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/congressional_voting_records",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Congressional voting records",
+"description": "This dataset contains the voting behaviour of each of the 435 members of the 98th Congress of the U.S. House of Representatives on a items for voting. The aim is to identify the political affiliation of the representative based on voting behaviour. Note that there are multiple types of vote possible, which were aggregated to for, against, and unknown. The latter consists of present votes (similar to abstention), as well as absence of vote. The voting records were originally selected from the Congressional Quarterly Almanac. The exact items of legislation to which they correspond are currently unknown. Target: Political affiliation of the members of Congress. The U.S.A. has a de facto two-party system. The vast majority of representatives are therefore affiliated with one major political party, i.e. the Democratic party and the Republican party.",
+"tags": [
+"politics"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 435,
+"feature_count": 16,
+"features": [
+"handicapped_infants",
+"water_project_cost_sharing",
+"adoption_of_the_budget_resolution",
+"physician_fee_freeze",
+"el_salvador_aid",
+"religious_groups_in_schools",
+"anti_satellite_test_ban",
+"aid_to_nicaraguan_contras",
+"mx_missile",
+"immigration",
+"synfuels_corporation_cutback",
+"education_spending",
+"superfund_right_to_sue",
+"crime",
+"duty_free_exports",
+"export_administation_act_south_africa"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/congressional_voting_records",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/congressional_voting_records/congressional_voting_records.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/contraceptive_method",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Contraceptive method choice in Indonesia",
+"description": "This dataset is a subset of the 1987 National Indonesia Contraceptive Prevalence Survey. Each sample is corresponds to a respondent: a married woman who was not (known to be) pregnant. The task is to predict the current contraceptive method choice (no use, long-term methods, or short-term methods) of the respondent based on demographic and socio-economic characteristics. Target: Type of contraceptive method used by the respondent.",
+"tags": [
+"demographics",
+"society"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 1473,
+"feature_count": 9,
+"features": [
+"age",
+"education",
+"education_husband",
+"number_of_children",
+"religion",
+"occupation",
+"occupation_husband",
+"standard_of_living",
+"media_exposure"
+],
+"target": "target",
+"citation": "['Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml', 'Lim TS, Loh WY, Shih YS. A comparison of prediction accuracy, complexity, and training time of thirty-three old and new classification algorithms. Machine learning. 2000;40(3):203-28.']",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/contraceptive_method",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/contraceptive_method/contraceptive_method.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/credit_approval_australia",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Credit approval (Australia)",
+"description": "This dataset contains data concerning credit card applications in a large bank. Sadly, the exact meaning of the features is unknown. Columns: attribute 1, attribute 2, attribute 3, attribute 4, attribute 5, attribute 6, attribute 7, attribute 8, attribute 9, attribute 10, attribute 11, attribute 12, attribute 13, attribute 14, attribute 15. Target: Approval or denial of credit card applications.",
+"tags": [
+"financial"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 690,
+"feature_count": 15,
+"features": [
+"attribute_1",
+"attribute_2",
+"attribute_3",
+"attribute_4",
+"attribute_5",
+"attribute_6",
+"attribute_7",
+"attribute_8",
+"attribute_9",
+"attribute_10",
+"attribute_11",
+"attribute_12",
+"attribute_13",
+"attribute_14",
+"attribute_15"
+],
+"target": "target",
+"citation": "['Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml', 'Quinlan JR. Simplifying decision trees. International journal of man-machine studies. 1987;27:221-34.']",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/credit_approval_australia",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/credit_approval_australia/credit_approval_australia.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/credit_approval_germany",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "German credit",
+"description": "Banks are exposed to a financial risk when offering credit to a customer. The customer may not be able to or unwilling to repay the credit in full. Hence, banks have to judge how risky a credit application is. This dataset contains (mock?) data for credit applications. The objective is to assess the credit risk of each applicant. Note that this dataset is several decades old, and is likely outdated. Target: Approval or denial of credit applications. Applications are denied when the risk is considered too high.",
+"tags": [
+"financial"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 1000,
+"feature_count": 20,
+"features": [
+"credit_height",
+"credit_duration",
+"purpose",
+"credit_guarantee",
+"rate_fraction_income",
+"credit_history",
+"existing_credits_at_bank",
+"other_credits",
+"age",
+"personal_status",
+"dependents",
+"employment_type",
+"employment_length",
+"foreign_worker",
+"housing_status",
+"residence_duration",
+"checking_account_status",
+"savings_account_status",
+"assets",
+"telephone"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/credit_approval_germany",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/credit_approval_germany/credit_approval_germany.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/dermatology",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Dermatology: skin disease diagnosis",
+"description": "Columns: erythema, scaling, definite borders, itching, koebner phenomenon, polygonal papules, follicular papules, oral mucosal involvement, knee and elbow involvement, scalp involvement, family history, melanin incontinence, eosinophils in the infiltrate, PNL infiltrate, fibrosis of the papillary dermis, exocytosis, acanthosis, hyperkeratosis, parakeratosis, clubbing of the rete ridges, elongation of the rete ridges, thinning of the suprapapillary epidermis, spongiform pustule, munro microabcess, focal hypergranulosis.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 366,
+"feature_count": 34,
+"features": [
+"erythema",
+"scaling",
+"definite_borders",
+"itching",
+"koebner_phenomenon",
+"polygonal_papules",
+"follicular_papules",
+"oral_mucosal_involvement",
+"knee_and_elbow_involvement",
+"scalp_involvement",
+"family_history",
+"melanin_incontinence",
+"eosinophils_in_the_infiltrate",
+"PNL_infiltrate",
+"fibrosis_of_the_papillary_dermis",
+"exocytosis",
+"acanthosis",
+"hyperkeratosis",
+"parakeratosis",
+"clubbing_of_the_rete_ridges",
+"elongation_of_the_rete_ridges",
+"thinning_of_the_suprapapillary_epidermis",
+"spongiform_pustule",
+"munro_microabcess",
+"focal_hypergranulosis",
+"disappearance_of_the_granular_layer",
+"vacuolisation_and_damage_of_basal_layer",
+"spongiosis",
+"saw-tooth_appearance_of_retes",
+"follicular_horn_plug",
+"perifollicular_parakeratosis",
+"inflammatory_monoluclear_inflitrate",
+"band-like_infiltrate",
+"Age"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/dermatology",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/dermatology/dermatology.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/dna",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "DNA splice junctions",
+"description": "Splice-junction sequences and intron-exon boundaries; 60 total nucleotides, each encoded in a set of 3 binary indicator values; 180 total features (i.e. each group of (A0-A2), (A3-A5), etc. encodes a single nucleotide); A = 1 0 0, C = 0 1 0, G = 0 0 1, T = 0 0 0. Target: Exon/intron boundary type.",
+"tags": [
+"genetics",
+"genomics",
+"sequences"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 3186,
+"feature_count": 180,
+"features": [
+"A0",
+"A1",
+"A2",
+"A3",
+"A4",
+"A5",
+"A6",
+"A7",
+"A8",
+"A9",
+"A10",
+"A11",
+"A12",
+"A13",
+"A14",
+"A15",
+"A16",
+"A17",
+"A18",
+"A19",
+"A20",
+"A21",
+"A22",
+"A23",
+"A24",
+"A25",
+"A26",
+"A27",
+"A28",
+"A29",
+"A30",
+"A31",
+"A32",
+"A33",
+"A34",
+"A35",
+"A36",
+"A37",
+"A38",
+"A39",
+"A40",
+"A41",
+"A42",
+"A43",
+"A44",
+"A45",
+"A46",
+"A47",
+"A48",
+"A49",
+"A50",
+"A51",
+"A52",
+"A53",
+"A54",
+"A55",
+"A56",
+"A57",
+"A58",
+"A59"
+],
+"target": "target",
+"citation": "None.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/dna",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/dna/dna.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/fars",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Fatal traffic accidents (FARS)",
+"description": "Columns: CASE STATE, AGE, SEX, PERSON TYPE, SEATING POSITION, RESTRAINT SYSTEM-USE, AIR BAG AVAILABILITY/DEPLOYMENT, EJECTION, EJECTION PATH, EXTRICATION, NON MOTORIST LOCATION, POLICE REPORTED ALCOHOL INVOLVEMENT, METHOD ALCOHOL DETERMINATION, ALCOHOL TEST TYPE, ALCOHOL TEST RESULT, POLICE-REPORTED DRUG INVOLVEMENT, METHOD OF DRUG DETERMINATION, DRUG TEST TYPE, DRUG TEST RESULTS (1 of 3), DRUG TEST TYPE (2 of 3), DRUG TEST RESULTS (2 of 3), DRUG TEST TYPE (3 of 3), DRUG TEST RESULTS (3 of 3), HISPANIC ORIGIN, TAKEN TO HOSPITAL.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 100968,
+"feature_count": 29,
+"features": [
+"CASE_STATE",
+"AGE",
+"SEX",
+"PERSON_TYPE",
+"SEATING_POSITION",
+"RESTRAINT_SYSTEM-USE",
+"AIR_BAG_AVAILABILITY/DEPLOYMENT",
+"EJECTION",
+"EJECTION_PATH",
+"EXTRICATION",
+"NON_MOTORIST_LOCATION",
+"POLICE_REPORTED_ALCOHOL_INVOLVEMENT",
+"METHOD_ALCOHOL_DETERMINATION",
+"ALCOHOL_TEST_TYPE",
+"ALCOHOL_TEST_RESULT",
+"POLICE-REPORTED_DRUG_INVOLVEMENT",
+"METHOD_OF_DRUG_DETERMINATION",
+"DRUG_TEST_TYPE",
+"DRUG_TEST_RESULTS_(1_of_3)",
+"DRUG_TEST_TYPE_(2_of_3)",
+"DRUG_TEST_RESULTS_(2_of_3)",
+"DRUG_TEST_TYPE_(3_of_3)",
+"DRUG_TEST_RESULTS_(3_of_3)",
+"HISPANIC_ORIGIN",
+"TAKEN_TO_HOSPITAL",
+"RELATED_FACTOR_(1)-PERSON_LEVEL",
+"RELATED_FACTOR_(2)-PERSON_LEVEL",
+"RELATED_FACTOR_(3)-PERSON_LEVEL",
+"RACE"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/fars",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/fars/fars.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/haberman",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Haberman surgery survival",
+"description": "Columns: Age of patient at time of operation, Patients year of operation, Number of positive axillary nodes detected.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 306,
+"feature_count": 3,
+"features": [
+"Age_of_patient_at_time_of_operation",
+"Patients_year_of_operation",
+"Number_of_positive_axillary_nodes_detected"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/haberman",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/haberman/haberman.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/heart_disease_cleveland",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Heart disease (Cleveland)",
+"description": "The diagnosis of heart disease relies upon a combination of clinical signs and test results. For a long time, invasive coronary angiography has been a gold standard for diagnosing heart disease. However, angiography is relatively complicated, costly and not without risk to the patient. Each instance represents a patient with suspected heart disease that underwent clinical tests and angiography. The task is to predict the presence or absence of heart disease based on clinical signs and test results. This dataset comes from a well-known collection of heart disease datasets. Of these datasets the Cleveland dataset (from the Cleveland Clinic Foundation) is the most well-known and complete. The other datasets can be found under heart_disease_hungarian, heart_disease_zurich, and heart_disease_va_long_beach. Target: Presence or absence of coronary heart disease, in particular coronary insufficiency, as indicated by angiographic measurements of the arterial diameter of major vessels. A decrease in diameter of >50% in any major vessel is used to indicate the presence of heart disease.",
+"tags": [
+"medicine",
+"cardiology",
+"health"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 303,
+"feature_count": 13,
+"features": [
+"age",
+"gender",
+"chest_pain_type",
+"resting_blood_pressure",
+"serum_cholesterol",
+"high_fasting_blood_sugar",
+"resting_ecg_results",
+"maximum_exercise_heart_rate",
+"exercise_induced_angina",
+"exercise_st_depression",
+"exercise_st_slope",
+"fluoroscopy_vessels",
+"thallium_stress_test"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/heart_disease_cleveland",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/heart_disease_cleveland/heart_disease_cleveland.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/heart_disease_hungarian",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Heart disease (Hungary)",
+"description": "The diagnosis of heart disease relies upon a combination of clinical signs and test results. For a long time, invasive coronary angiography has been a gold standard for diagnosing heart disease. However, angiography is relatively complicated, costly and not without risk to the patient. Each instance represents a patient with suspected heart disease that underwent clinical tests and angiography. The task is to predict the presence or absence of heart disease based on clinical signs and test results. This dataset comes from a well-known collection of heart disease datasets. Of these datasets the Cleveland dataset (from the Cleveland Clinic Foundation) is the most well-known and complete. The current dataset, from the Hungarian Institute of Cardiology in Budapest, has more missing values, notably for the exercise_st_depression, exercise_st_slope, fluoroscopy_vessels and thallium_stress_test features. The other datasets can be found under heart_disease_cleveland, heart_disease_zurich, and heart_disease_va_long_beach. Target: Presence or absence of coronary heart disease, in particular coronary insufficiency, as indicated by angiographic measurements of the arterial diameter of major vessels. A decrease in diameter of >50% in any major vessel is used to indicate the presence of heart disease.",
+"tags": [
+"medicine",
+"cardiology",
+"health"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 294,
+"feature_count": 13,
+"features": [
+"age",
+"gender",
+"chest_pain_type",
+"resting_blood_pressure",
+"serum_cholesterol",
+"high_fasting_blood_sugar",
+"resting_ecg_results",
+"maximum_exercise_heart_rate",
+"exercise_induced_angina",
+"exercise_st_depression",
+"exercise_st_slope",
+"fluoroscopy_vessels",
+"thallium_stress_test"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/heart_disease_hungarian",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/heart_disease_hungarian/heart_disease_hungarian.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/heart_disease_va_long_beach",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Heart disease (VA Long Beach)",
+"description": "The diagnosis of heart disease relies upon a combination of clinical signs and test results. For a long time, invasive coronary angiography has been a gold standard for diagnosing heart disease. However, angiography is relatively complicated, costly and not without risk to the patient. Each instance represents a patient with suspected heart disease that underwent clinical tests and angiography. The task is to predict the presence or absence of heart disease based on clinical signs and test results. This dataset comes from a well-known collection of heart disease datasets. Of these datasets the Cleveland dataset (from the Cleveland Clinic Foundation) is the most well-known and complete. The current dataset, from the (then) Veterans Administration medical center in Long Beach, has more missing values, notably for the fluoroscopy_vessels and thallium_stress_test features. The other datasets can be found under heart_disease_cleveland, heart_disease_hungarian and heart_disease_zurich. Target: Presence or absence of coronary heart disease, in particular coronary insufficiency, as indicated by angiographic measurements of the arterial diameter of major vessels. A decrease in diameter of >50% in any major vessel is used to indicate the presence of heart disease.",
+"tags": [
+"medicine",
+"cardiology",
+"health"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 200,
+"feature_count": 13,
+"features": [
+"age",
+"gender",
+"chest_pain_type",
+"resting_blood_pressure",
+"serum_cholesterol",
+"high_fasting_blood_sugar",
+"resting_ecg_results",
+"maximum_exercise_heart_rate",
+"exercise_induced_angina",
+"exercise_st_depression",
+"exercise_st_slope",
+"fluoroscopy_vessels",
+"thallium_stress_test"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/heart_disease_va_long_beach",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/heart_disease_va_long_beach/heart_disease_va_long_beach.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/heart_disease_zurich",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Heart disease (Zurich)",
+"description": "The diagnosis of heart disease relies upon a combination of clinical signs and test results. For a long time, invasive coronary angiography has been a gold standard for diagnosing heart disease. However, angiography is relatively complicated, costly and not without risk to the patient. Each instance represents a patient with suspected heart disease that underwent clinical tests and angiography. The task is to predict the presence or absence of heart disease based on clinical signs and test results. This dataset comes from a well-known collection of heart disease datasets. Of these datasets the Cleveland dataset (from the Cleveland Clinic Foundation) is the most well-known and complete. The current dataset, from the University Hospital in Zurich, Switzerland, has more missing values, notably for the serum_cholesterol, high_fasting_blood_sugar and fluoroscopy_vessels features. Serum cholesterol was not recorded, and was dropped from the data altogether. Also note that the current dataset is highly imbalanced.The other datasets can be found under heart_disease_cleveland, heart_disease_hungarian, and heart_disease_va_long_beach. Target: Presence or absence of coronary heart disease, in particular coronary insufficiency, as indicated by angiographic measurements of the arterial diameter of major vessels. A decrease in diameter of >50% in any major vessel is used to indicate the presence of heart disease.",
+"tags": [
+"medicine",
+"cardiology",
+"health",
+"imbalanced"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 123,
+"feature_count": 12,
+"features": [
+"age",
+"gender",
+"chest_pain_type",
+"resting_blood_pressure",
+"high_fasting_blood_sugar",
+"resting_ecg_results",
+"maximum_exercise_heart_rate",
+"exercise_induced_angina",
+"exercise_st_depression",
+"exercise_st_slope",
+"fluoroscopy_vessels",
+"thallium_stress_test"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/heart_disease_zurich",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/heart_disease_zurich/heart_disease_zurich.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/hepatitis",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Hepatitis survival",
+"description": "Columns: AGE, SEX, STEROID, ANTIVIRALS, FATIGUE, MALAISE, ANOREXIA, LIVER BIG, LIVER FIRM, SPLEEN PALPABLE, SPIDERS, ASCITES, VARICES, BILIRUBIN, ALK PHOSPHATE, SGOT, ALBUMIN, PROTIME, HISTOLOGY.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 155,
+"feature_count": 19,
+"features": [
+"AGE",
+"SEX",
+"STEROID",
+"ANTIVIRALS",
+"FATIGUE",
+"MALAISE",
+"ANOREXIA",
+"LIVER BIG",
+"LIVER FIRM",
+"SPLEEN PALPABLE",
+"SPIDERS",
+"ASCITES",
+"VARICES",
+"BILIRUBIN",
+"ALK PHOSPHATE",
+"SGOT",
+"ALBUMIN",
+"PROTIME",
+"HISTOLOGY"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/hepatitis",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/hepatitis/hepatitis.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/horse_colic_outcome",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Horse colic outcome",
+"description": "Horses may experience abdominal pain (colic) for various reasons. Some of these reasons are life-threatening and require surgery, whereas others are related to problems that are inconvenient, but harmless. Wikipedia has a thorough introduction, which can be perused for additional information: https://en.wikipedia.org/wiki/Horse_colic The data underlying this dataset is used in several tasks, notably to predict whether surgery is actually necessary (horse_colic_surgery), to prognosticate the outcome (horse_colic_outcome), and to predict the type of lesion (horse_colic_lesion_type) that is causing the problem. Target: Colic is a symptom of a range of conditions ranging from innocuous to life-threatening. Here we try prognosticate the fate of the horse.",
+"tags": [
+"medicine",
+"veterinary"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 366,
+"feature_count": 21,
+"features": [
+"received_surgery",
+"age_category",
+"rectal_temperature",
+"heart_rate",
+"respiratory_rate",
+"extremity_temperature",
+"peripheral_pulse",
+"mucous_membrane_appearance",
+"capillary_refill_time",
+"pain",
+"peristalsis",
+"abdominal_distension",
+"nasogastric_tube_stomach_gas",
+"nasogastric_tube_reflux_volume",
+"nasogastric_tube_reflux_ph",
+"rectal_feces_presence",
+"rectal_examination",
+"red_blood_cell_count",
+"blood_protein",
+"abdominocentesis_appearance",
+"abdominocentesis_protein"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/horse_colic_outcome",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/horse_colic_outcome/horse_colic_outcome.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/horse_colic_surgery",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Horse colic surgery",
+"description": "Horses may experience abdominal pain (colic) for various reasons. Some of these reasons are life-threatening and require surgery, whereas others are related to problems that are inconvenient, but harmless. Wikipedia has a thorough introduction, which can be perused for additional information: https://en.wikipedia.org/wiki/Horse_colic The data underlying this dataset is used in several tasks, notably to predict whether surgery is actually necessary (horse_colic_surgery), to prognosticate the outcome (horse_colic_outcome), and to predict the type of lesion (horse_colic_lesion_type) that is causing the problem. Compared to the full dataset, the received_surgery feature was removed, because of its relationship to the target. Target: Colic is a symptom of a range of conditions ranging from innocuous to life-threatening. Some conditions, but not all, require surgery. Here we attempt to predict whether the horse should have underwent surgery to resolve the colic.",
+"tags": [
+"medicine",
+"veterinary"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 368,
+"feature_count": 20,
+"features": [
+"age_category",
+"rectal_temperature",
+"heart_rate",
+"respiratory_rate",
+"extremity_temperature",
+"peripheral_pulse",
+"mucous_membrane_appearance",
+"capillary_refill_time",
+"pain",
+"peristalsis",
+"abdominal_distension",
+"nasogastric_tube_stomach_gas",
+"nasogastric_tube_reflux_volume",
+"nasogastric_tube_reflux_ph",
+"rectal_feces_presence",
+"rectal_examination",
+"red_blood_cell_count",
+"blood_protein",
+"abdominocentesis_appearance",
+"abdominocentesis_protein"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/horse_colic_surgery",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/horse_colic_surgery/horse_colic_surgery.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/irish",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Irish educational transitions",
+"description": "Educational transitions of Irish schoolchildren, aged 11 in 1967. Columns: Sex, DVRT, Educational level, Prestige score, Type school. Target: Leaving certificate taken.",
+"tags": [
+"education",
+"ses"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 500,
+"feature_count": 5,
+"features": [
+"Sex",
+"DVRT",
+"Educational_level",
+"Prestige_score",
+"Type_school"
+],
+"target": "target",
+"citation": "Monitoring the Learning Outcomes of Education Systems by Vincent Greaney and Thomas Kelleghan",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/irish",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/irish/irish.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/labor",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Labour contract negotiations",
+"description": "Columns: duration, wage increase first year, wage increase second year, wage increase third year, cost of living adjustment, working hours, pension, standby pay, shift differential, education allowance, statutory holidays, vacation, longterm disability assistance, contribution to dental plan, bereavement assistance, contribution to health plan.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 57,
+"feature_count": 16,
+"features": [
+"duration",
+"wage increase first year",
+"wage increase second year",
+"wage increase third year",
+"cost of living adjustment",
+"working hours",
+"pension",
+"standby pay",
+"shift differential",
+"education allowance",
+"statutory holidays",
+"vacation",
+"longterm disability assistance",
+"contribution to dental plan",
+"bereavement assistance",
+"contribution to health plan"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/labor",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/labor/labor.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/letter",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Letter recognition",
+"description": "Features include 16 statistics that describe intentionally warped images of typed capital letters. The images are not included. Columns: x-box, y-box, width, high, onpix, x-bar, y-bar, x2bar, y2bar, xybar, x2ybr, xy2br, x-ege, xegvy, y-ege, yegvx. Target: the identity of the letter.",
+"tags": [
+"engineered features",
+"alphabet"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 20000,
+"feature_count": 16,
+"features": [
+"x-box",
+"y-box",
+"width",
+"high",
+"onpix",
+"x-bar",
+"y-bar",
+"x2bar",
+"y2bar",
+"xybar",
+"x2ybr",
+"xy2br",
+"x-ege",
+"xegvy",
+"y-ege",
+"yegvx"
+],
+"target": "target",
+"citation": "P. W. Frey and D. J. Slate. \"Letter Recognition Using Holland-style Adaptive Classifiers\". (Machine Learning Vol 6",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/letter",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/letter/letter.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/lupus",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Lupus nephritis survival",
+"description": "A small dataset meant to compare the time from getting lupus to diagnosis against the time from diagnosis to death. Columns: TIME, DURATION, LOG(1+DURATION). Target: alive or dead.",
+"tags": [
+"survival analysis",
+"medical"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 87,
+"feature_count": 3,
+"features": [
+"TIME",
+"DURATION",
+"LOG(1+DURATION)"
+],
+"target": "target",
+"citation": "Abrahamowicz M, MacKenzie T, Esdaile JM. 'Time-dependent hazard ratio: modeling and hypothesis testing with application in lupus nephritis.' 'J Am Stat Assoc 1996;91:1432–9.'",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/lupus",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/lupus/lupus.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/lymphography",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Lymphography diagnosis",
+"description": "used to predict correct diagnosis from categorical anatomical features Columns: Lymphatics, Block of affere, Bl of lymph c, Bl of lymph s, By pass, Extravasates, Regeneration of, Early uptake in, Lym nodes dimin, Lym nodes enlar, Changes in lym, Defect in node, Changes in node, Changes in stru, Special forms, Dislocation of, Exclusion of no, No of nodes in. Target: outcome (normal find, metastases, malign lymph, fibrosis).",
+"tags": [
+"biomedical",
+"cancer"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 148,
+"feature_count": 18,
+"features": [
+"Lymphatics",
+"Block_of_affere",
+"Bl_of_lymph_c",
+"Bl_of_lymph_s",
+"By_pass",
+"Extravasates",
+"Regeneration_of",
+"Early_uptake_in",
+"Lym_nodes_dimin",
+"Lym_nodes_enlar",
+"Changes_in_lym",
+"Defect_in_node",
+"Changes_in_node",
+"Changes_in_stru",
+"Special_forms",
+"Dislocation_of",
+"Exclusion_of_no",
+"No_of_nodes_in"
+],
+"target": "target",
+"citation": "Cestnik, G., Konenenko, I, & Bratko, I 'A Knowledge-Elicitation Tool for Sophisticated Users' 'In I.Bratko & N.Lavrac (Eds.) Progress in Machine Learning, 31-45, Sigma Press.'",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/lymphography",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/lymphography/lymphography.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/magic",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "MAGIC gamma telescope",
+"description": "particle shower measurements used to classify which type of radiation caused the particle shower. Columns: FLength, FWidth, FSize, FConc, FConc1, FAsym, FM3Long, FM3Trans, FAlpha, FDist. Target: particle burst type (gamma (signal) or hadron (background)).",
+"tags": [
+"astrophysics",
+"Experimental physics"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 19020,
+"feature_count": 10,
+"features": [
+"FLength",
+"FWidth",
+"FSize",
+"FConc",
+"FConc1",
+"FAsym",
+"FM3Long",
+"FM3Trans",
+"FAlpha",
+"FDist"
+],
+"target": "target",
+"citation": "Bock, R.K., Chilingarian, A., Gaug, M., Hakl, F., Hengstebeck, T., Jirina, M., Klaschka, J., Kotrc, E., Savicky, P., Towers, S., Vaicilius, A., Wittek W. (2004). 'Methods for multidimensional event classification: a case study using images from a Cherenkov gamma-ray telescope.' Nucl.Instr.Meth. A, 516, pp. 511-528.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/magic",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/magic/magic.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/mfeat_pixel",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Handwritten numerals (pixel averages)",
+"description": "240 pixel averages in 2 x 3 windows of images of characters 0-9. Each feature below is one of 240 pixel averages in 2 x 3 windows of an image. Columns: attribute 0, attribute 1, attribute 2, attribute 3, attribute 4, attribute 5, attribute 6, attribute 7, attribute 8, attribute 9, attribute 10, attribute 11, attribute 12, attribute 13, attribute 14, attribute 15, attribute 16, attribute 17, attribute 18, attribute 19, attribute 20, attribute 21, attribute 22, attribute 23, attribute 24. Target: the characters 0-9.",
+"tags": [
+"character recognition",
+"feature engineering"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 2000,
+"feature_count": 240,
+"features": [
+"attribute_0",
+"attribute_1",
+"attribute_2",
+"attribute_3",
+"attribute_4",
+"attribute_5",
+"attribute_6",
+"attribute_7",
+"attribute_8",
+"attribute_9",
+"attribute_10",
+"attribute_11",
+"attribute_12",
+"attribute_13",
+"attribute_14",
+"attribute_15",
+"attribute_16",
+"attribute_17",
+"attribute_18",
+"attribute_19",
+"attribute_20",
+"attribute_21",
+"attribute_22",
+"attribute_23",
+"attribute_24",
+"attribute_25",
+"attribute_26",
+"attribute_27",
+"attribute_28",
+"attribute_29",
+"attribute_30",
+"attribute_31",
+"attribute_32",
+"attribute_33",
+"attribute_34",
+"attribute_35",
+"attribute_36",
+"attribute_37",
+"attribute_38",
+"attribute_39",
+"attribute_40",
+"attribute_41",
+"attribute_42",
+"attribute_43",
+"attribute_44",
+"attribute_45",
+"attribute_46",
+"attribute_47",
+"attribute_48",
+"attribute_49",
+"attribute_50",
+"attribute_51",
+"attribute_52",
+"attribute_53",
+"attribute_54",
+"attribute_55",
+"attribute_56",
+"attribute_57",
+"attribute_58",
+"attribute_59"
+],
+"target": "target",
+"citation": "M. van Breukelen, R.P.W. Duin, D.M.J. Tax, J.E. den Hartog 'Handwritten digit recognition by combined classifiers' 'Kybernetika, vol. 34, no. 4, 1998, 381-386.'",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/mfeat_pixel",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/mfeat_pixel/mfeat_pixel.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/molecular_biology_promoters",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "E. coli promoter gene sequences",
+"description": "Title of Database: E. coli promoter gene sequences (DNA) with associated imperfect domain theory Past Usage: (a) biological: -- Harley, C. and Reynolds, R. 1987. \"Analysis of E. Coli Promoter Sequences.\" Nucleic Acids Research, 15:2343-2361. machine learning: -- Towell, G., Shavlik, J. and Noordewier, M. 1990. \"Refinement of Approximate Domain Theories by Knowledge-Based Artificial Neural Networks.\" In Proceedings of the Eighth National Conference on Artificial Intelligence (AAAI-90). (b) attributes predicted: member/non-member of class of sequences with biological promoter activity (promoters initiate the process of gene expression). (c) Results of study indicated that machine learning techniques (neural networks, nearest neighbor, contributors' KBANN system) performed as well/better than classification based on canonical pattern matching (method used in biological literature). Relevant Information Paragraph: This dataset has been developed to help evaluate a \"hybrid\" learning algorithm (\"KBANN\") that uses examples to inductively refine preexisting knowledge. Using a \"leave-one-out\" methodology, the following errors were produced by various ML algorithms. (See Towell, Shavlik, & Noordewier, 1990, for details.) System Errors Comments KBANN 4/106 a hybrid ML system BP 8/106 std backprop with one hidden layer O'Neill 12/106 ad hoc technique from the bio. lit. Near-Neigh 13/106 a… Target: Positive class indicates a promoter.",
+"tags": [
+"biology",
+"genetics",
+"molecular biology"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 106,
+"feature_count": 57,
+"features": [
+"p-50",
+"p-49",
+"p-48",
+"p-47",
+"p-46",
+"p-45",
+"p-44",
+"p-43",
+"p-42",
+"p-41",
+"p-40",
+"p-39",
+"p-38",
+"p-37",
+"p-36",
+"p-35",
+"p-34",
+"p-33",
+"p-32",
+"p-31",
+"p-30",
+"p-29",
+"p-28",
+"p-27",
+"p-26",
+"p-25",
+"p-24",
+"p-23",
+"p-22",
+"p-21",
+"p-20",
+"p-19",
+"p-18",
+"p-17",
+"p-16",
+"p-15",
+"p-14",
+"p-13",
+"p-12",
+"p-11",
+"p-10",
+"p-9",
+"p-8",
+"p-7",
+"p-6",
+"p-5",
+"p-4",
+"p-3",
+"p-2",
+"p-1",
+"p1",
+"p2",
+"p3",
+"p4",
+"p5",
+"p6",
+"p7"
+],
+"target": "target",
+"citation": "Harley, C. and Reynolds, R. 1987. \"Analysis of E. Coli Promoter Sequences.\" Nucleic Acids Research, 15:2343-2361. Towell, G., Shavlik, J. and Noordewier, M. 1990. \"Refinement of Approximate Domain Theories by Knowledge-Based Artificial Neural Networks.\" In Proceedings of the Eighth National Conference on Artificial Intelligence (AAAI-90).",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/molecular_biology_promoters",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/molecular_biology_promoters/molecular_biology_promoters.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/movement_libras",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Libras hand movements (Brazilian sign language)",
+"description": "LIBRAS is an acronym of the Portuguese name \"LIngua BRAsileira de Sinais\", the official brazilian sign language. Each class is a different hand movement. The hand movement is represented as a bidimensional curve performed by the hand in a period of time. Each feature is derived from a frame from a video of someone doing a hand movement (class). See the source (openML link) for more information about how the curves were obtained and how the features were derived. Target: Which hand movement is represented by the features.",
+"tags": [
+"sign language",
+"video",
+"image",
+"curve"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 360,
+"feature_count": 90,
+"features": [
+"1st_coordinate_abcissa",
+"1st_coordinate_ordinate",
+"2st_coordinate_abcissa",
+"2st_coordinate_ordinate",
+"3st_coordinate_abcissa",
+"3st_coordinate_ordinate",
+"4st_coordinate_abcissa",
+"4st_coordinate_ordinate",
+"5st_coordinate_abcissa",
+"5st_coordinate_ordinate",
+"6st_coordinate_abcissa",
+"6st_coordinate_ordinate",
+"7st_coordinate_abcissa",
+"7st_coordinate_ordinate",
+"8st_coordinate_abcissa",
+"8st_coordinate_ordinate",
+"9st_coordinate_abcissa",
+"9st_coordinate_ordinate",
+"10st_coordinate_abcissa",
+"10st_coordinate_ordinate",
+"11st_coordinate_abcissa",
+"11st_coordinate_ordinate",
+"12st_coordinate_abcissa",
+"12st_coordinate_ordinate",
+"13st_coordinate_abcissa",
+"13st_coordinate_ordinate",
+"14st_coordinate_abcissa",
+"14st_coordinate_ordinate",
+"15st_coordinate_abcissa",
+"15st_coordinate_ordinate",
+"16st_coordinate_abcissa",
+"16st_coordinate_ordinate",
+"17st_coordinate_abcissa",
+"17st_coordinate_ordinate",
+"18st_coordinate_abcissa",
+"18st_coordinate_ordinate",
+"19st_coordinate_abcissa",
+"19st_coordinate_ordinate",
+"20st_coordinate_abcissa",
+"20st_coordinate_ordinate",
+"21st_coordinate_abcissa",
+"21st_coordinate_ordinate",
+"22st_coordinate_abcissa",
+"22st_coordinate_ordinate",
+"23st_coordinate_abcissa",
+"23st_coordinate_ordinate",
+"24st_coordinate_abcissa",
+"24st_coordinate_ordinate",
+"25st_coordinate_abcissa",
+"25st_coordinate_ordinate",
+"26st_coordinate_abcissa",
+"26st_coordinate_ordinate",
+"27st_coordinate_abcissa",
+"27st_coordinate_ordinate",
+"28st_coordinate_abcissa",
+"28st_coordinate_ordinate",
+"29st_coordinate_abcissa",
+"29st_coordinate_ordinate",
+"30st_coordinate_abcissa",
+"30st_coordinate_ordinate"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/movement_libras",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/movement_libras/movement_libras.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/mushroom",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Mushroom edibility",
+"description": "Mushroom records drawn from The Audubon Society Field Guide to North American Mushrooms. Columns: cap-shape, cap-surface, cap-color, bruises?, odor, gill-attachment, gill-spacing, gill-size, gill-color, stalk-shape, stalk-root, stalk-surface-above-ring, stalk-surface-below-ring, stalk-color-above-ring, stalk-color-below-ring, veil-type, veil-color, ring-number, ring-type, spore-print-color, population, habitat. Target: Whether a mushroom is poisonous or edible.",
+"tags": [
+"mushroom",
+"biology",
+"toxicology"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 8124,
+"feature_count": 22,
+"features": [
+"cap-shape",
+"cap-surface",
+"cap-color",
+"bruises?",
+"odor",
+"gill-attachment",
+"gill-spacing",
+"gill-size",
+"gill-color",
+"stalk-shape",
+"stalk-root",
+"stalk-surface-above-ring",
+"stalk-surface-below-ring",
+"stalk-color-above-ring",
+"stalk-color-below-ring",
+"veil-type",
+"veil-color",
+"ring-number",
+"ring-type",
+"spore-print-color",
+"population",
+"habitat"
+],
+"target": "target",
+"citation": "Alfred A. Knopf. The Audubon Society Field Guide to North American Mushrooms (1981). G. H. Lincoff (Pres.), New York. doi:10.2307/3792705",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/mushroom",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/mushroom/mushroom.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/nursery",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Nursery school applications",
+"description": "Columns: parents, has nurs, form, children, housing, finance, social, health.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 12958,
+"feature_count": 8,
+"features": [
+"parents",
+"has_nurs",
+"form",
+"children",
+"housing",
+"finance",
+"social",
+"health"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/nursery",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/nursery/nursery.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/penguins",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Palmer penguins",
+"description": "Data on three Palmer Archipelago (Antarctica) penguin species collected and made available by Dr. Kristen Gorman and the Palmer Station, Antarctica LTER, a member of the Long Term Ecological Research Network.",
+"tags": [
+"antarctic penguins",
+"ecological",
+"animal",
+"environmental"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 344,
+"feature_count": 7,
+"features": [
+"island",
+"bill_length_mm",
+"bill_depth_mm",
+"flipper_length_mm",
+"body_mass_g",
+"sex",
+"year"
+],
+"target": "target",
+"citation": "Gorman KB, Williams TD, Fraser WR (2014). Ecological Sexual Dimorphism and Environmental Variability within a Community of Antarctic Penguins (Genus Pygoscelis). PLoS ONE 9(3): e90081. doi:10.1371/journal.pone.0090081",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/penguins",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/penguins/penguins.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/poker",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Poker hands",
+"description": "List of possible poker hands (combinations of five playing cards from a standard deck with significance given to the order). Classifies which, if any, sort of poker hand results (two pair, straight flush, etc). Note that the dataset contains over 2000 duplicated rows. Target: Type of poker hand.",
+"tags": [
+"poker",
+"game",
+"cards",
+"chance",
+"probability"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 1025010,
+"feature_count": 10,
+"features": [
+"S1",
+"C1",
+"S2",
+"C2",
+"S3",
+"C3",
+"S4",
+"C4",
+"S5",
+"C5"
+],
+"target": "target",
+"citation": "Cattral R, Oppacher F, Deugo D. Evolutionary data mining with automatic rule generalization. Recent Advances in Computers, Computing and Communications. 2002;1(1):296-300. https://www.researchgate.net/publication/255579999_Evolutionary_Data_Mining_With_Automatic_Rule_Generalization",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/poker",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/poker/poker.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/postoperative_patient_data",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Postoperative patient discharge",
+"description": "Columns: L-CORE, L-SURF, L-O2, L-BP, SURF-STBL, CORE-STBL, BP-STBL, COMFORT.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 88,
+"feature_count": 8,
+"features": [
+"L-CORE",
+"L-SURF",
+"L-O2",
+"L-BP",
+"SURF-STBL",
+"CORE-STBL",
+"BP-STBL",
+"COMFORT"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/postoperative_patient_data",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/postoperative_patient_data/postoperative_patient_data.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/saheart",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "South African heart disease",
+"description": "A retrospective sample of males in a heart-disease high-risk region of the Western Cape. Columns: Sbp, Tobacco, Ldl, Adiposity, Famhist, Typea, Obesity, Alcohol, Age. Target: status of coronary heart disease (CHD).",
+"tags": [
+"heart disease",
+"coronary artery",
+"alcohol",
+"smoking"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 462,
+"feature_count": 9,
+"features": [
+"Sbp",
+"Tobacco",
+"Ldl",
+"Adiposity",
+"Famhist",
+"Typea",
+"Obesity",
+"Alcohol",
+"Age"
+],
+"target": "target",
+"citation": "Rousseauw, J., du Plessis, J., Benade, A., Jordaan, P., Kotze, J. and Ferreira, J. (1983). Coronary risk factor screening in three rural communities. South African Medical Journal 64: 430-436. pmid:6623218",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/saheart",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/saheart/saheart.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/solar_flare",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Solar flares",
+"description": "Solar flares are large eruptions on the surface of the sun. Though the mechanisms are not fully understood, flares typically occur in regions with complex magnetic field line arrangements such as those around sunspots. Minor sun flares are relatively common and their high-energy radiation and particle streams have little to no effect on Earth. Extreme sun flares are more rare, but considerably more disruptive to communications. This dataset consist of descriptions of regions with sunspots recorded in 1978, together with the number of flares originating from these reasons. Note that we here focus on predicting C-class flares, as M- and X-class flares are considerably more rare, and the number of instances would make it impossible to predict such flares. Target: Number of minor C-class solar flares detected.",
+"tags": [
+"astronomy"
+],
+"tasks": [
+"regression"
+],
+"modalities": [
+"tabular"
+],
+"rows": 1066,
+"feature_count": 10,
+"features": [
+"sunspot_group_configuration",
+"sunspot_largest_spot",
+"sunspot_distribution",
+"sunspot_activity",
+"sunspot_evolution",
+"recent_flare_activity",
+"historically_complex_region",
+"historically_complex_region_recent",
+"region_area",
+"largest_spot_area"
+],
+"target": "target",
+"citation": "Dua D, Graff C. UCI Machine Learning Repository. University of California, Irvine, School of Information and Computer Sciences; 2019. http://archive.ics.uci.edu/ml",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/solar_flare",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/solar_flare/solar_flare.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/soybean",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Soybean plant disease",
+"description": "This is the large soybean database from the UCI repository, with its training and test database combined into a single file. There are 19 classes, only the first 15 of which have been used in prior work. The folklore seems to be that the last four classes are unjustified by the data since they have so few examples. There are 35 categorical attributes, some nominal and some ordered. The value 'dna' means does not apply. The values for attributes are encoded numerically, with the first value encoded as \"0\" the second as \"1\" and so forth. An unknown value is encoded as \"?\". Target: type of plant disease.",
+"tags": [
+"soybean",
+"plant",
+"biology"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 675,
+"feature_count": 35,
+"features": [
+"date",
+"plant-stand",
+"precip",
+"temp",
+"hail",
+"crop-hist",
+"area-damaged",
+"severity",
+"seed-tmt",
+"germination",
+"plant-growth",
+"leaves",
+"leafspots-halo",
+"leafspots-marg",
+"leafspot-size",
+"leaf-shread",
+"leaf-malf",
+"leaf-mild",
+"stem",
+"lodging",
+"stem-cankers",
+"canker-lesion",
+"fruiting-bodies",
+"external-decay",
+"mycelium",
+"int-discolor",
+"sclerotia",
+"fruit-pods",
+"fruit-spots",
+"seed",
+"mold-growth",
+"seed-discolor",
+"seed-size",
+"shriveling",
+"roots"
+],
+"target": "target",
+"citation": "R.S. Michalski and R.L. Chilausky \"Learning by Being Told and Learning from Examples: An Experimental Comparison of the Two Methods of Knowledge Acquisition in the Context of Developing an Expert System for Soybean Disease Diagnosis\", International Journal of Policy Analysis and Information Systems, Vol. 4, No. 2, 1980.",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/soybean",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/soybean/soybean.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/tae",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Teaching assistant evaluation",
+"description": "Columns: Whether of not the TA is a native English speaker, Course instructor, Course, Summer or regular semester, Class size.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 151,
+"feature_count": 5,
+"features": [
+"Whether_of_not_the_TA_is_a_native_English_speaker",
+"Course_instructor",
+"Course",
+"Summer_or_regular_semester",
+"Class_size"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/tae",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/tae/tae.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/titanic",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Titanic passenger survival",
+"description": "On the 10th of April 1912, the largest passenger liner of its time left Southampton on its maiden voyage to New York. This destination was never reached, as the Titanic struck an iceberg while crossing the Atlantic Ocean. Many people did not survive this disaster. The dataset contains characteristics of most of the passengers and crew on board the Titanic, as well as a survival indicator. Name and ticket number columns were dropped from the original dataset. Target: Indicator for surviving the Titanic disaster.",
+"tags": [
+"history",
+"transport safety"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 2207,
+"feature_count": 8,
+"features": [
+"gender",
+"age",
+"class",
+"embarked",
+"country",
+"fare",
+"sibsp",
+"parch"
+],
+"target": "target",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/titanic",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/titanic/titanic.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/wine_quality_red",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "Red wine quality",
+"description": "The dataset is related to the red variant of the Portuguese \"Vinho Verde\" wine. For more details, consult: http://www.vinhoverde.pt/en/ or the reference (Cortez et al., 2009). Due to privacy and logistic issues, only physicochemical (inputs) and sensory (the output) variables are available (e.g. there is no data about grape types, wine brand, wine selling price, etc.). The inputs include objective tests (e.g. pH values) and the output is sensory data (median of at least 3 evaluations made by wine experts). Target: Wine quality score based on sensory data, median of at least 3 evaluations made by wine experts.",
+"tags": [
+"wine",
+"alcoholic drink"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 1599,
+"feature_count": 11,
+"features": [
+"fixed acidity",
+"volatile acidity",
+"citric acid",
+"residual sugar",
+"chlorides",
+"free sulfur dioxide",
+"total sulfur dioxide",
+"density",
+"pH",
+"sulphates",
+"alcohol"
+],
+"target": "target",
+"citation": "P. Cortez, A. Cerdeira, F. Almeida, T. Matos and J. Reis. Modeling wine preferences by data mining from physicochemical properties. In Decision Support Systems, Elsevier, 47(4):547-553. ISSN: 0167-9236. doi:10.1016/j.dss.2009.05.016",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/wine_quality_red",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/wine_quality_red/wine_quality_red.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "pmlb/wine_quality_white",
+"origin": "Penn Machine Learning Benchmarks",
+"name": "White wine quality",
+"description": "The dataset is related to the white variant of the Portuguese \"Vinho Verde\" wine. For more details, consult: http://www.vinhoverde.pt/en/ or the reference (Cortez et al., 2009). Due to privacy and logistic issues, only physicochemical (inputs) and sensory (the output) variables are available (e.g. there is no data about grape types, wine brand, wine selling price, etc.). The inputs include objective tests (e.g. pH values) and the output is sensory data (median of at least 3 evaluations made by wine experts). Target: Wine quality score based on sensory data, median of at least 3 evaluations made by wine experts.",
+"tags": [
+"wine",
+"alcoholic drink"
+],
+"tasks": [
+"classification"
+],
+"modalities": [
+"tabular"
+],
+"rows": 4898,
+"feature_count": 11,
+"features": [
+"fixed acidity",
+"volatile acidity",
+"citric acid",
+"residual sugar",
+"chlorides",
+"free sulfur dioxide",
+"total sulfur dioxide",
+"density",
+"pH",
+"sulphates",
+"alcohol"
+],
+"target": "target",
+"citation": "P. Cortez, A. Cerdeira, F. Almeida, T. Matos and J. Reis. Modeling wine preferences by data mining from physicochemical properties. In Decision Support Systems, Elsevier, 47(4):547-553. ISSN: 0167-9236. doi:10.1016/j.dss.2009.05.016",
+"url": "https://github.com/EpistasisLab/pmlb/tree/master/datasets/wine_quality_white",
+"file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/datasets/wine_quality_white/wine_quality_white.tsv.gz",
+"note": "PMLB stores categories as numbers. The meaning of each code is on the source page."
+},
+{
+"id": "torchvision/CarlaStereo",
+"origin": "torchvision",
+"name": "CarlaStereo",
+"description": "Carla simulator data linked in the CREStereo github repo.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CarlaStereo.html"
+},
+{
+"id": "torchvision/CelebA",
+"origin": "torchvision",
+"name": "CelebA",
+"description": "Large-scale CelebFaces Attributes (CelebA) Dataset Dataset.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CelebA.html",
+"call": "CelebA(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/CIFAR100",
+"origin": "torchvision",
+"name": "CIFAR100",
+"description": "CIFAR100 Dataset. This is a subclass of the CIFAR10 Dataset.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CIFAR100.html",
+"call": "CIFAR100(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/CLEVRClassification",
+"origin": "torchvision",
+"name": "CLEVRClassification",
+"description": "CLEVR classification dataset. The number of objects in a scene are used as label.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CLEVRClassification.html",
+"call": "CLEVRClassification(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/Country211",
+"origin": "torchvision",
+"name": "Country211",
+"description": "The Country211 Data Set from OpenAI. This dataset was built by filtering the images from the YFCC100m dataset that have GPS coordinate corresponding to a ISO-3166 country code. The dataset is balanced by sampling 150 train images, 50 validation images, and 100 test images for each country.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Country211.html",
+"call": "Country211(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/CREStereo",
+"origin": "torchvision",
+"name": "CREStereo",
+"description": "Synthetic dataset used in training the CREStereo architecture. Dataset details on the official paper repo.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CREStereo.html"
+},
+{
+"id": "torchvision/EuroSAT",
+"origin": "torchvision",
+"name": "EuroSAT",
+"description": "RGB version of the EuroSAT Dataset. For the MS version of the dataset, see TorchGeo.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.EuroSAT.html",
+"call": "EuroSAT(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/FGVCAircraft",
+"origin": "torchvision",
+"name": "FGVCAircraft",
+"description": "FGVC Aircraft Dataset. The dataset contains 10,000 images of aircraft, with 100 images for each of 100 different aircraft model variants, most of which are airplanes. Aircraft models are organized in a three-levels hierarchy. The three levels, from finer to coarser, are: - variant, e.g. Boeing 737-700. A variant collapses all the models that are visually indistinguishable into one class. The dataset comprises 100 different variants. - family, e.g. Boeing 737. The dataset comprises 70 different families. - manufacturer, e.g. Boeing. The dataset comprises 30 different manufacturers.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.FGVCAircraft.html",
+"call": "FGVCAircraft(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/FlyingChairs",
+"origin": "torchvision",
+"name": "FlyingChairs",
+"description": "FlyingChairs Dataset for optical flow. You will also need to download the FlyingChairs_train_val.txt file from the dataset page.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.FlyingChairs.html"
+},
+{
+"id": "torchvision/Food101",
+"origin": "torchvision",
+"name": "Food101",
+"description": "The Food-101 Data Set. The Food-101 is a challenging data set of 101 food categories with 101,000 images. For each class, 250 manually reviewed test images are provided as well as 750 training images. On purpose, the training images were not cleaned, and thus still contain some amount of noise. This comes mostly in the form of intense colors and sometimes wrong labels. All images were rescaled to have a maximum side length of 512 pixels.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Food101.html",
+"call": "Food101(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/GTSRB",
+"origin": "torchvision",
+"name": "GTSRB",
+"description": "German Traffic Sign Recognition Benchmark (GTSRB) Dataset.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.GTSRB.html",
+"call": "GTSRB(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/HMDB51",
+"origin": "torchvision",
+"name": "HMDB51",
+"description": "HMDB51 dataset. HMDB51 is an action recognition video dataset. This dataset consider every video as a collection of video clips of fixed size, specified by frames_per_clip, where the step in frames between each clip is given by step_between_clips. To give an example, for 2 videos with 10 and 15 frames respectively, if frames_per_clip=5 and step_between_clips=5, the dataset size will be (2 + 3) = 5, where the first two elements will come from video 1, and the next three elements from video 2. Note that we drop clips which do not have exactly frames_per_clip elements, so not all frames in a video might be present. Internally, it uses a VideoClips object to handle clip creation.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"video"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.HMDB51.html"
+},
+{
+"id": "torchvision/Kinetics",
+"origin": "torchvision",
+"name": "Kinetics",
+"description": "Generic Kinetics dataset. Kinetics-400/600/700 are action recognition video datasets. This dataset consider every video as a collection of video clips of fixed size, specified by frames_per_clip, where the step in frames between each clip is given by step_between_clips. To give an example, for 2 videos with 10 and 15 frames respectively, if frames_per_clip=5 and step_between_clips=5, the dataset size will be (2 + 3) = 5, where the first two elements will come from video 1, and the next three elements from video 2. Note that we drop clips which do not have exactly frames_per_clip elements, so not all frames in a video might be present.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"video"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Kinetics.html"
+},
+{
+"id": "torchvision/Kitti",
+"origin": "torchvision",
+"name": "Kitti",
+"description": "KITTI Dataset. It corresponds to the \"left color images of object\" dataset, for object detection.",
+"tasks": [
+"object_detection"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Kitti.html",
+"call": "Kitti(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/Kitti2012Stereo",
+"origin": "torchvision",
+"name": "Kitti2012Stereo",
+"description": "KITTI dataset from the 2012 stereo evaluation benchmark. Uses the RGB images for consistency with KITTI 2015.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Kitti2012Stereo.html"
+},
+{
+"id": "torchvision/Kitti2015Stereo",
+"origin": "torchvision",
+"name": "Kitti2015Stereo",
+"description": "KITTI dataset from the 2015 stereo evaluation benchmark.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Kitti2015Stereo.html"
+},
+{
+"id": "torchvision/Middlebury2014Stereo",
+"origin": "torchvision",
+"name": "Middlebury2014Stereo",
+"description": "Publicly available scenes from the Middlebury dataset 2014 version. The dataset mostly follows the original format, without containing the ambient subdirectories. : :: root Middlebury2014 train scene1-{perfect,imperfect} calib.txt im{0,1}.png im1E.png im1L.png disp{0,1}.pfm disp{0,1}-n.png disp{0,1}-sd.pfm disp{0,1}y.pfm scene2-{perfect,imperfect} calib.txt im{0,1}.png im1E.png im1L.png disp{0,1}.pfm disp{0,1}-n.png disp{0,1}-sd.pfm disp{0,1}y.pfm... additional scene1-{perfect,imperfect} calib.txt im{0,1}.png im1E.png im1L.png disp{0,1}.pfm disp{0,1}-n.png disp{0,1}-sd.pfm disp{0,1}y.pfm... test scene1 calib.txt im{0,1}.png scene2 calib.txt im{0,1}.png...",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Middlebury2014Stereo.html",
+"call": "Middlebury2014Stereo(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/PCAM",
+"origin": "torchvision",
+"name": "PCAM",
+"description": "PCAM Dataset. The PatchCamelyon dataset is a binary classification dataset with 327,680 color images (96px x 96px), extracted from histopathologic scans of lymph node sections. Each image is annotated with a binary label indicating presence of metastatic tissue. This dataset requires the h5py package which you can install with pip install h5py.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.PCAM.html",
+"call": "PCAM(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/RenderedSST2",
+"origin": "torchvision",
+"name": "RenderedSST2",
+"description": "The Rendered SST2 Dataset. Rendered SST2 is an image classification dataset used to evaluate the models capability on optical character recognition. This dataset was generated by rendering sentences in the Standford Sentiment Treebank v2 dataset. This dataset contains two classes (positive and negative) and is divided in three splits: a train split containing 6920 images (3610 positive and 3310 negative), a validation split containing 872 images (444 positive and 428 negative), and a test split containing 1821 images (909 positive and 912 negative).",
+"tasks": [
+"classification"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.RenderedSST2.html",
+"call": "RenderedSST2(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/SBDataset",
+"origin": "torchvision",
+"name": "SBDataset",
+"description": "Semantic Boundaries Dataset The SBD currently contains annotations from 11355 images taken from the PASCAL VOC 2011 dataset... note :: Please note that the train and val splits included with this dataset are different from the splits in the PASCAL VOC dataset. In particular some \"train\" images might be part of VOC2012 val. If you are interested in testing on VOC 2012 val, then use image_set='train_noval', which excludes all val images.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.SBDataset.html",
+"call": "SBDataset(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/SceneFlowStereo",
+"origin": "torchvision",
+"name": "SceneFlowStereo",
+"description": "Dataset interface for Scene Flow datasets. This interface provides access to the FlyingThings3D, Monkaa and Driving datasets.",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.SceneFlowStereo.html"
+},
+{
+"id": "torchvision/StanfordCars",
+"origin": "torchvision",
+"name": "StanfordCars",
+"description": "Stanford Cars Dataset The Cars dataset contains 16,185 images of 196 classes of cars. The data is split into 8,144 training images and 8,041 testing images, where each class has been split roughly in a 50-50 split The original URL is https://ai.stanford.edu/~jkrause/cars/car_dataset.html, the dataset isn't available online anymore.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.StanfordCars.html",
+"call": "StanfordCars(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/SUN397",
+"origin": "torchvision",
+"name": "SUN397",
+"description": "The SUN397 Data Set. The SUN397 or Scene UNderstanding (SUN) is a dataset for scene recognition consisting of 397 categories with 108'754 images.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.SUN397.html",
+"call": "SUN397(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/SVHN",
+"origin": "torchvision",
+"name": "SVHN",
+"description": "SVHN Dataset. Note: The SVHN dataset assigns the label 10 to the digit 0. However, in this Dataset, we assign the label 0 to the digit 0 to be compatible with PyTorch loss functions which expect the class labels to be in the range [0, C-1]",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.SVHN.html",
+"call": "SVHN(root=\"data\", download=True)"
+},
+{
+"id": "torchvision/UCF101",
+"origin": "torchvision",
+"name": "UCF101",
+"description": "UCF101 dataset. UCF101 is an action recognition video dataset. This dataset consider every video as a collection of video clips of fixed size, specified by frames_per_clip, where the step in frames between each clip is given by step_between_clips. The dataset itself can be downloaded from the dataset website; annotations that annotation_path should be pointing to can be downloaded from here. To give an example, for 2 videos with 10 and 15 frames respectively, if frames_per_clip=5 and step_between_clips=5, the dataset size will be (2 + 3) = 5, where the first two elements will come from video 1, and the next three elements from video 2. Note that we drop clips which do not have exactly frames_per_clip elements, so not all frames in a video might be present. Internally, it uses a VideoClips object to handle clip creation.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"video"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.UCF101.html"
+},
+{
+"id": "torchvision/USPS",
+"origin": "torchvision",
+"name": "USPS",
+"description": "USPS Dataset. The data-format is : [label [index:value ] 256 \\n] num_lines, where label lies in [1, 10]. The value for each pixel lies in [-1, 1]. Here we transform the label into [0, 9] and make pixel values in [0, 255].",
+"modalities": [
+"image"
+],
+"url": "https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.USPS.html",
+"call": "USPS(root=\"data\", download=True)"
+},
+{
+"id": "torchaudio/CMUDict",
+"origin": "torchaudio",
+"name": "CMUDict",
+"description": "CMU Pronouncing Dictionary (CMUDict) dataset.",
+"modalities": [
+"audio"
+],
+"url": "https://docs.pytorch.org/audio/stable/generated/torchaudio.datasets.CMUDict.html"
+},
+{
+"id": "torchaudio/DR_VCTK",
+"origin": "torchaudio",
+"name": "DR_VCTK",
+"description": "Device Recorded VCTK (Small subset version) dataset.",
+"modalities": [
+"audio"
+],
+"url": "https://docs.pytorch.org/audio/stable/generated/torchaudio.datasets.DR_VCTK.html"
+},
+{
+"id": "torchaudio/GTZAN",
+"origin": "torchaudio",
+"name": "GTZAN",
+"description": "GTZAN dataset. Note: Please see http://marsyas.info/downloads/datasets.html if you are planning to use this dataset to publish results. Note: As of October 2022, the download link is not currently working. Setting download=True in GTZAN dataset will result in a URL connection error.",
+"modalities": [
+"audio"
+],
+"url": "https://docs.pytorch.org/audio/stable/generated/torchaudio.datasets.GTZAN.html",
+"call": "GTZAN(root=\"data\", download=True)"
+},
+{
+"id": "torchaudio/LibriLightLimited",
+"origin": "torchaudio",
+"name": "LibriLightLimited",
+"description": "Subset of Libri-light dataset, which was used in HuBERT for supervised fine-tuning.",
+"modalities": [
+"audio"
+],
+"url": "https://docs.pytorch.org/audio/stable/generated/torchaudio.datasets.LibriLightLimited.html",
+"call": "LibriLightLimited(root=\"data\", download=True)"
+},
+{
+"id": "torchaudio/LibriSpeechBiasing",
+"origin": "torchaudio",
+"name": "LibriSpeechBiasing",
+"description": "LibriSpeech dataset with prefix-tree construction and biasing support.",
+"modalities": [
+"audio"
+],
+"url": "https://docs.pytorch.org/audio/stable/generated/torchaudio.datasets.LibriSpeechBiasing.html",
+"call": "LibriSpeechBiasing(root=\"data\", download=True)"
+},
+{
+"id": "torchaudio/VoxCeleb1Identification",
+"origin": "torchaudio",
+"name": "VoxCeleb1Identification",
+"description": "VoxCeleb1 dataset for speaker identification task. Each data sample contains the waveform, sample rate, speaker id, and the file id.",
+"modalities": [
+"audio"
+],
+"url": "https://docs.pytorch.org/audio/stable/generated/torchaudio.datasets.VoxCeleb1Identification.html",
+"call": "VoxCeleb1Identification(root=\"data\", download=True)"
+},
+{
+"id": "torchaudio/VoxCeleb1Verification",
+"origin": "torchaudio",
+"name": "VoxCeleb1Verification",
+"description": "VoxCeleb1 dataset for speaker verification task. Each data sample contains a pair of waveforms, sample rate, the label indicating if they are from the same speaker, and the file ids.",
+"modalities": [
+"audio"
+],
+"url": "https://docs.pytorch.org/audio/stable/generated/torchaudio.datasets.VoxCeleb1Verification.html",
+"call": "VoxCeleb1Verification(root=\"data\", download=True)"
+},
+{
+"id": "torch_geometric/Actor",
+"origin": "PyTorch Geometric",
+"name": "Actor",
+"description": "The actor-only induced subgraph of the film-director-actor-writer network used in the Geom-GCN: Geometric Graph Convolutional Networks paper. Each node corresponds to an actor, and the edge between two nodes denotes co-occurrence on the same Wikipedia page. Node features correspond to some keywords in the Wikipedia pages. The task is to classify the nodes into five categories in term of words of actor's Wikipedia.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Actor.html",
+"call": "Actor(root=\"data\")"
+},
+{
+"id": "torch_geometric/AirfRANS",
+"origin": "PyTorch Geometric",
+"name": "AirfRANS",
+"description": "The AirfRANS dataset from the AirfRANS: High Fidelity Computational Fluid Dynamics Dataset for Approximating Reynolds-Averaged Navier-Stokes Solutions paper, consisting of 1,000 simulations of steady-state aerodynamics over 2D airfoils in a subsonic flight regime. The different tasks (\"full\", \"scarce\", \"reynolds\", \"aoa\") define the utilized training and test splits. Each simulation is given as a point cloud defined as the nodes of the simulation mesh. Each point of a point cloud is described via 5 features: the inlet velocity (two components in meter per second), the distance to the airfoil (one component in meter), and the normals (two components in meter, set to 0 if the point is not on the airfoil). Each point is given a target of 4 components for the underlying regression task: the velocity (two components in meter per second), the pressure divided by the specific mass (one component in meter squared per second squared), the turbulent kinematic viscosity (one component in meter squared per second). Finally, a boolean is attached to each point to inform if this point lies on the airfoil or not. A library for manipulating simulations of the dataset is available here. The dataset is released under the ODbL v1.0 License.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.AirfRANS.html"
+},
+{
+"id": "torch_geometric/Airports",
+"origin": "PyTorch Geometric",
+"name": "Airports",
+"description": "The Airports dataset from the struc2vec: Learning Node Representations from Structural Identity paper, where nodes denote airports and labels correspond to activity levels. Features are given by one-hot encoded node identifiers, as described in the GraLSP: Graph Neural Networks with Local Structural Patterns paper.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Airports.html"
+},
+{
+"id": "torch_geometric/Amazon",
+"origin": "PyTorch Geometric",
+"name": "Amazon",
+"description": "The Amazon Computers and Amazon Photo networks from the Pitfalls of Graph Neural Network Evaluation paper. Nodes represent goods and edges represent that two goods are frequently bought together. Given product reviews as bag-of-words node features, the task is to map goods to their respective product category.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Amazon.html"
+},
+{
+"id": "torch_geometric/AmazonBook",
+"origin": "PyTorch Geometric",
+"name": "AmazonBook",
+"description": "A subset of the AmazonBook rating dataset from the LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation paper. This is a heterogeneous dataset consisting of 52,643 users and 91,599 books with approximately 2.9 million ratings between them. No labels or features are provided.",
+"tasks": [
+"classification",
+"recommendation"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.AmazonBook.html",
+"call": "AmazonBook(root=\"data\")"
+},
+{
+"id": "torch_geometric/AmazonProducts",
+"origin": "PyTorch Geometric",
+"name": "AmazonProducts",
+"description": "The Amazon dataset from the GraphSAINT: Graph Sampling Based Inductive Learning Method paper, containing products and its categories.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.AmazonProducts.html",
+"call": "AmazonProducts(root=\"data\")"
+},
+{
+"id": "torch_geometric/AMiner",
+"origin": "PyTorch Geometric",
+"name": "AMiner",
+"description": "The heterogeneous AMiner dataset from the metapath2vec: Scalable Representation Learning for Heterogeneous Networks paper, consisting of nodes from type \"paper\", \"author\" and \"venue\". Venue categories and author research interests are available as ground truth labels for a subset of nodes.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.AMiner.html",
+"call": "AMiner(root=\"data\")"
+},
+{
+"id": "torch_geometric/AQSOL",
+"origin": "PyTorch Geometric",
+"name": "AQSOL",
+"description": "The AQSOL dataset from the Benchmarking Graph Neural Networks paper based on AqSolDB, a standardized database of 9,982 molecular graphs with their aqueous solubility values, collected from 9 different data sources. The aqueous solubility targets are collected from experimental measurements and standardized to LogS units in AqSolDB. These final values denote the property to regress in the AQSOL dataset. After filtering out few graphs with no bonds/edges, the total number of molecular graphs is 9,833. For each molecular graph, the node features are the types of heavy atoms and the edge features are the types of bonds between them, similar as in the ZINC dataset.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.AQSOL.html",
+"call": "AQSOL(root=\"data\")"
+},
+{
+"id": "torch_geometric/AttributedGraphDataset",
+"origin": "PyTorch Geometric",
+"name": "AttributedGraph",
+"description": "A variety of attributed graph datasets from the Scaling Attributed Network Embedding to Massive Graphs paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.AttributedGraphDataset.html"
+},
+{
+"id": "torch_geometric/BitcoinOTC",
+"origin": "PyTorch Geometric",
+"name": "BitcoinOTC",
+"description": "The Bitcoin-OTC dataset from the EvolveGCN: Evolving Graph Convolutional Networks for Dynamic Graphs paper, consisting of 138 who-trusts-whom networks of sequential time steps.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.BitcoinOTC.html",
+"call": "BitcoinOTC(root=\"data\")"
+},
+{
+"id": "torch_geometric/BrcaTcga",
+"origin": "PyTorch Geometric",
+"name": "BrcaTcga",
+"description": "The breast cancer (BRCA TCGA Pan-Cancer Atlas) dataset consisting of patients with survival information and gene expression data from cBioPortal and a network of biological interactions between those nodes from Pathway Commons. The dataset contains the gene features of 1,082 patients, and the overall survival time (in months) of each patient as label. Pre-processing and example model codes on how to use this dataset can be found here.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.BrcaTcga.html",
+"call": "BrcaTcga(root=\"data\")"
+},
+{
+"id": "torch_geometric/CitationFull",
+"origin": "PyTorch Geometric",
+"name": "CitationFull",
+"description": "The full citation network datasets from the Deep Gaussian Embedding of Graphs: Unsupervised Inductive Learning via Ranking paper. Nodes represent documents and edges represent citation links. Datasets include \"Cora\", \"Cora_ML\", \"CiteSeer\", \"DBLP\", \"PubMed\".",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.CitationFull.html"
+},
+{
+"id": "torch_geometric/CityNetwork",
+"origin": "PyTorch Geometric",
+"name": "CityNetwork",
+"description": "The City-Networks are introduced in Towards Quantifying Long-Range Interactions in Graph Machine Learning: a Large Graph Dataset and a Measurement paper. The dataset contains four city networks: paris, shanghai, la, and london, where nodes represent junctions and edges represent undirected road segments. The task is to predict each node's eccentricity score, which is approximated based on its 16-hop neighborhood and naturally requires long-range information. The score indicates how accessible one node is in the network, and is mapped to 10 quantiles for transductive classification. See the original source code for more details on the individual networks.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.CityNetwork.html"
+},
+{
+"id": "torch_geometric/Coauthor",
+"origin": "PyTorch Geometric",
+"name": "Coauthor",
+"description": "The Coauthor CS and Coauthor Physics networks from the Pitfalls of Graph Neural Network Evaluation paper. Nodes represent authors that are connected by an edge if they co-authored a paper. Given paper keywords for each author's papers, the task is to map authors to their respective field of study.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Coauthor.html"
+},
+{
+"id": "torch_geometric/CoMA",
+"origin": "PyTorch Geometric",
+"name": "CoMA",
+"description": "The CoMA 3D faces dataset from the Generating 3D faces using Convolutional Mesh Autoencoders paper, containing 20,466 meshes of extreme expressions captured over 12 different subjects.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.CoMA.html",
+"call": "CoMA(root=\"data\")"
+},
+{
+"id": "torch_geometric/CornellTemporalHyperGraphDataset",
+"origin": "PyTorch Geometric",
+"name": "CornellTemporalHyperGraph",
+"description": "A collection of temporal higher-order network datasets from the Simplicial Closure and higher-order link prediction paper. Each of the datasets is a timestamped sequence of simplices, where a simplex is a set of k nodes. See the original datasets page for more details about individual datasets.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.CornellTemporalHyperGraphDataset.html"
+},
+{
+"id": "torch_geometric/CWQDataset",
+"origin": "PyTorch Geometric",
+"name": "CWQDataset",
+"description": "The ComplexWebQuestions (CWQ) dataset of the The Web as a Knowledge-base forAnswering Complex Questions paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.CWQDataset.html",
+"call": "CWQDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/DBLP",
+"origin": "PyTorch Geometric",
+"name": "DBLP",
+"description": "A subset of the DBLP computer science bibliography website, as collected in the MAGNN: Metapath Aggregated Graph Neural Network for Heterogeneous Graph Embedding paper. DBLP is a heterogeneous graph containing four types of entities - authors (4,057 nodes), papers (14,328 nodes), terms (7,723 nodes), and conferences (20 nodes). The authors are divided into four research areas (database, data mining, artificial intelligence, information retrieval). Each author is described by a bag-of-words representation of their paper keywords.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.DBLP.html",
+"call": "DBLP(root=\"data\")"
+},
+{
+"id": "torch_geometric/DBP15K",
+"origin": "PyTorch Geometric",
+"name": "DBP15K",
+"description": "The DBP15K dataset from the Cross-lingual Entity Alignment via Joint Attribute-Preserving Embedding paper, where Chinese, Japanese and French versions of DBpedia were linked to its English version. Node features are given by pre-trained and aligned monolingual word embeddings from the Cross-lingual Knowledge Graph Alignment via Graph Matching Neural Network paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.DBP15K.html"
+},
+{
+"id": "torch_geometric/DeezerEurope",
+"origin": "PyTorch Geometric",
+"name": "DeezerEurope",
+"description": "The Deezer Europe dataset introduced in the Characteristic Functions on Graphs: Birds of a Feather, from Statistical Descriptors to Parametric Models paper. Nodes represent European users of Deezer and edges are mutual follower relationships. It contains 28,281 nodes, 185,504 edges, 128 node features and 2 classes.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.DeezerEurope.html",
+"call": "DeezerEurope(root=\"data\")"
+},
+{
+"id": "torch_geometric/DGraphFin",
+"origin": "PyTorch Geometric",
+"name": "DGraphFin",
+"description": "The DGraphFin networks from the DGraph: A Large-Scale Financial Dataset for Graph Anomaly Detection paper. It is a directed, unweighted dynamic graph consisting of millions of nodes and edges, representing a realistic user-to-user social network in financial industry. Node represents a Finvolution user, and an edge from one user to another means that the user regards the other user as the emergency contact person. Each edge is associated with a timestamp ranging from 1 to 821 and a type of emergency contact ranging from 0 to 11.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.DGraphFin.html",
+"call": "DGraphFin(root=\"data\")"
+},
+{
+"id": "torch_geometric/DynamicFAUST",
+"origin": "PyTorch Geometric",
+"name": "DynamicFAUST",
+"description": "The dynamic FAUST humans dataset from the Dynamic FAUST: Registering Human Bodies in Motion paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.DynamicFAUST.html",
+"call": "DynamicFAUST(root=\"data\")"
+},
+{
+"id": "torch_geometric/EllipticBitcoinDataset",
+"origin": "PyTorch Geometric",
+"name": "EllipticBitcoin",
+"description": "The Elliptic Bitcoin dataset of Bitcoin transactions from the Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics paper. EllipticBitcoinDataset maps Bitcoin transactions to real entities belonging to licit categories (exchanges, wallet providers, miners, licit services, etc.) versus illicit ones (scams, malware, terrorist organizations, ransomware, Ponzi schemes, etc.) There exists 203,769 node transactions and 234,355 directed edge payments flows, with two percent of nodes (4,545) labelled as illicit, and twenty-one percent of nodes (42,019) labelled as licit. The remaining transactions are unknown.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.EllipticBitcoinDataset.html",
+"call": "EllipticBitcoinDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/EllipticBitcoinTemporalDataset",
+"origin": "PyTorch Geometric",
+"name": "EllipticBitcoinTemporal",
+"description": "The time-step aware Elliptic Bitcoin dataset of Bitcoin transactions from the Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics paper. EllipticBitcoinTemporalDataset maps Bitcoin transactions to real entities belonging to licit categories (exchanges, wallet providers, miners, licit services, etc.) versus illicit ones (scams, malware, terrorist organizations, ransomware, Ponzi schemes, etc.) There exists 203,769 node transactions and 234,355 directed edge payments flows, with two percent of nodes (4,545) labelled as illicit, and twenty-one percent of nodes (42,019) labelled as licit. The remaining transactions are unknown.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.EllipticBitcoinTemporalDataset.html"
+},
+{
+"id": "torch_geometric/EmailEUCore",
+"origin": "PyTorch Geometric",
+"name": "EmailEUCore",
+"description": "An e-mail communication network of a large European research institution, taken from the Local Higher-order Graph Clustering paper. Nodes indicate members of the institution. An edge between a pair of members indicates that they exchanged at least one email. Node labels indicate membership to one of the 42 departments.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.EmailEUCore.html",
+"call": "EmailEUCore(root=\"data\")"
+},
+{
+"id": "torch_geometric/Entities",
+"origin": "PyTorch Geometric",
+"name": "Entities",
+"description": "The relational entities networks \"AIFB\", \"MUTAG\", \"BGS\" and \"AM\" from the Modeling Relational Data with Graph Convolutional Networks paper. Training and test splits are given by node indices.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Entities.html"
+},
+{
+"id": "torch_geometric/FacebookPagePage",
+"origin": "PyTorch Geometric",
+"name": "FacebookPagePage",
+"description": "The Facebook Page-Page network dataset introduced in the Multi-scale Attributed Node Embedding paper. Nodes represent verified pages on Facebook and edges are mutual likes. It contains 22,470 nodes, 342,004 edges, 128 node features and 4 classes.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.FacebookPagePage.html",
+"call": "FacebookPagePage(root=\"data\")"
+},
+{
+"id": "torch_geometric/FAUST",
+"origin": "PyTorch Geometric",
+"name": "FAUST",
+"description": "The FAUST humans dataset from the FAUST: Dataset and Evaluation for 3D Mesh Registration paper, containing 100 watertight meshes representing 10 different poses for 10 different subjects.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.FAUST.html",
+"call": "FAUST(root=\"data\")"
+},
+{
+"id": "torch_geometric/FB15k_237",
+"origin": "PyTorch Geometric",
+"name": "FB15k_237",
+"description": "The FB15K237 dataset from the Translating Embeddings for Modeling Multi-Relational Data paper, containing 14,541 entities, 237 relations and 310,116 fact triples.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.FB15k_237.html",
+"call": "FB15k_237(root=\"data\")"
+},
+{
+"id": "torch_geometric/Flickr",
+"origin": "PyTorch Geometric",
+"name": "Flickr",
+"description": "The Flickr dataset from the GraphSAINT: Graph Sampling Based Inductive Learning Method paper, containing descriptions and common properties of images.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Flickr.html",
+"call": "Flickr(root=\"data\")"
+},
+{
+"id": "torch_geometric/GDELT",
+"origin": "PyTorch Geometric",
+"name": "GDELT",
+"description": "The Global Database of Events, Language, and Tone (GDELT) dataset used in the, e.g., Recurrent Event Network for Reasoning over Temporal Knowledge Graphs paper, consisting of events collected from 1/1/2018 to 1/31/2018 (15 minutes time granularity).",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GDELT.html",
+"call": "GDELT(root=\"data\")"
+},
+{
+"id": "torch_geometric/GDELTLite",
+"origin": "PyTorch Geometric",
+"name": "GDELTLite",
+"description": "The (reduced) version of the Global Database of Events, Language, and Tone (GDELT) dataset used in the Do We Really Need Complicated Model Architectures for Temporal Networks? paper, consisting of events collected from 2016 to 2020. Each node (actor) holds a 413-dimensional multi-hot feature vector that represents CAMEO codes attached to the corresponding actor to server. Each edge (event) holds a timestamp and a 186-dimensional multi-hot vector representing CAMEO codes attached to the corresponding event to server.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GDELTLite.html",
+"call": "GDELTLite(root=\"data\")"
+},
+{
+"id": "torch_geometric/GEDDataset",
+"origin": "PyTorch Geometric",
+"name": "GEDDataset",
+"description": "The GED datasets from the Graph Edit Distance Computation via Graph Neural Networks paper. GEDs can be accessed via the global attributes ged and norm_ged for all train/train graph pairs and all train/test graph pairs:.. code-block:: python dataset = GEDDataset(root, name=\"LINUX\") data1, data2 = dataset, dataset ged = dataset.ged[data1.i, data2.i] # GED between data1 and data2. Note that GEDs are not available if both graphs are from the test set. For evaluation, it is recommended to pair up each graph from the test set with each graph in the training set.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GEDDataset.html"
+},
+{
+"id": "torch_geometric/GemsecDeezer",
+"origin": "PyTorch Geometric",
+"name": "GemsecDeezer",
+"description": "The Deezer User Network datasets introduced in the GEMSEC: Graph Embedding with Self Clustering paper. Nodes represent Deezer user and edges are mutual friendships. The task is multi-label multi-class node classification about the genres liked by the users.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GemsecDeezer.html"
+},
+{
+"id": "torch_geometric/GitHub",
+"origin": "PyTorch Geometric",
+"name": "GitHub",
+"description": "The GitHub Web and ML Developers dataset introduced in the Multi-scale Attributed Node Embedding paper. Nodes represent developers on github:GitHub and edges are mutual follower relationships. It contains 37,300 nodes, 578,006 edges, 128 node features and 2 classes.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GitHub.html",
+"call": "GitHub(root=\"data\")"
+},
+{
+"id": "torch_geometric/GitMolDataset",
+"origin": "PyTorch Geometric",
+"name": "GitMol",
+"description": "The dataset from the GIT-Mol: A Multi-modal Large Language Model for Molecular Science with Graph, Image, and Text paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GitMolDataset.html",
+"call": "GitMolDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/GNNBenchmarkDataset",
+"origin": "PyTorch Geometric",
+"name": "GNNBenchmark",
+"description": "A variety of artificially and semi-artificially generated graph datasets from the Benchmarking Graph Neural Networks paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GNNBenchmarkDataset.html"
+},
+{
+"id": "torch_geometric/GraphLandDataset",
+"origin": "PyTorch Geometric",
+"name": "GraphLand",
+"description": "The graph datasets from the GraphLand: Evaluating Graph Machine Learning Models on Diverse Industrial Data paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.GraphLandDataset.html"
+},
+{
+"id": "torch_geometric/HeterophilousGraphDataset",
+"origin": "PyTorch Geometric",
+"name": "HeterophilousGraph",
+"description": "The heterophilous graphs \"Roman-empire\", \"Amazon-ratings\", \"Minesweeper\", \"Tolokers\" and \"Questions\" from the A Critical Look at the Evaluation of GNNs under Heterophily: Are We Really Making Progress? paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.HeterophilousGraphDataset.html"
+},
+{
+"id": "torch_geometric/HM",
+"origin": "PyTorch Geometric",
+"name": "HM",
+"description": "The heterogeneous H&M dataset from the Kaggle H&M Personalized Fashion Recommendations challenge. The task is to develop product recommendations based on data from previous transactions, as well as from customer and product meta data.",
+"tasks": [
+"recommendation"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.HM.html",
+"call": "HM(root=\"data\")"
+},
+{
+"id": "torch_geometric/HydroNet",
+"origin": "PyTorch Geometric",
+"name": "HydroNet",
+"description": "The HydroNet dataest from the HydroNet: Benchmark Tasks for Preserving Intermolecular Interactions and Structural Motifs in Predictive and Generative Models for Molecular Data paper, consisting of 5 million water clusters held together by hydrogen bonding networks. This dataset provides atomic coordinates and total energy in kcal/mol for the cluster.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.HydroNet.html",
+"call": "HydroNet(root=\"data\")"
+},
+{
+"id": "torch_geometric/ICEWS18",
+"origin": "PyTorch Geometric",
+"name": "ICEWS18",
+"description": "The Integrated Crisis Early Warning System (ICEWS) dataset used in the, e.g., Recurrent Event Network for Reasoning over Temporal Knowledge Graphs paper, consisting of events collected from 1/1/2018 to 10/31/2018 (24 hours time granularity).",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.ICEWS18.html",
+"call": "ICEWS18(root=\"data\")"
+},
+{
+"id": "torch_geometric/IGMCDataset",
+"origin": "PyTorch Geometric",
+"name": "IGMCDataset",
+"description": "The user-item heterogeneous rating datasets \"Douban\", \"Flixster\" and \"Yahoo-Music\" from the Inductive Matrix Completion Based on Graph Neural Networks paper. Nodes represent users and items. Edges and features between users and items represent a (training) rating of the item given by the user.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.IGMCDataset.html"
+},
+{
+"id": "torch_geometric/IMDB",
+"origin": "PyTorch Geometric",
+"name": "IMDB",
+"description": "A subset of the Internet Movie Database (IMDB), as collected in the MAGNN: Metapath Aggregated Graph Neural Network for Heterogeneous Graph Embedding paper. IMDB is a heterogeneous graph containing three types of entities - movies (4,278 nodes), actors (5,257 nodes), and directors (2,081 nodes). The movies are divided into three classes (action, comedy, drama) according to their genre. Movie features correspond to elements of a bag-of-words representation of its plot keywords.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.IMDB.html",
+"call": "IMDB(root=\"data\")"
+},
+{
+"id": "torch_geometric/InstructMolDataset",
+"origin": "PyTorch Geometric",
+"name": "InstructMol",
+"description": "The dataset from the InstructMol: Multi-Modal Integration for Building a Versatile and Reliable Molecular Assistant in Drug Discovery paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.InstructMolDataset.html",
+"call": "InstructMolDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/JODIEDataset",
+"origin": "PyTorch Geometric",
+"name": "JODIEDataset",
+"description": "The temporal graph datasets from the JODIE: Predicting Dynamic Embedding Trajectory in Temporal Interaction Networks paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.JODIEDataset.html"
+},
+{
+"id": "torch_geometric/KarateClub",
+"origin": "PyTorch Geometric",
+"name": "KarateClub",
+"description": "Zachary's karate club network from the An Information Flow Model for Conflict and Fission in Small Groups paper, containing 34 nodes, connected by 156 (undirected and unweighted) edges. Every node is labeled by one of four classes obtained via modularity-based clustering, following the Semi-supervised Classification with Graph Convolutional Networks paper. Training is based on a single labeled example per class, i.e. a total number of 4 labeled nodes.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.KarateClub.html"
+},
+{
+"id": "torch_geometric/LastFM",
+"origin": "PyTorch Geometric",
+"name": "LastFM",
+"description": "A subset of the last.fm music website keeping track of users' listining information from various sources, as collected in the MAGNN: Metapath Aggregated Graph Neural Network for Heterogeneous Graph Embedding paper. last.fm is a heterogeneous graph containing three types of entities - users (1,892 nodes), artists (17,632 nodes), and artist tags (1,088 nodes). This dataset can be used for link prediction, and no labels or features are provided.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.LastFM.html",
+"call": "LastFM(root=\"data\")"
+},
+{
+"id": "torch_geometric/LastFMAsia",
+"origin": "PyTorch Geometric",
+"name": "LastFMAsia",
+"description": "The LastFM Asia Network dataset introduced in the Characteristic Functions on Graphs: Birds of a Feather, from Statistical Descriptors to Parametric Models paper. Nodes represent LastFM users from Asia and edges are friendships. It contains 7,624 nodes, 55,612 edges, 128 node features and 18 classes.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.LastFMAsia.html",
+"call": "LastFMAsia(root=\"data\")"
+},
+{
+"id": "torch_geometric/LINKXDataset",
+"origin": "PyTorch Geometric",
+"name": "LINKXDataset",
+"description": "A variety of non-homophilous graph datasets from the Large Scale Learning on Non-Homophilous Graphs: New Benchmarks and Strong Simple Methods paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.LINKXDataset.html"
+},
+{
+"id": "torch_geometric/LRGBDataset",
+"origin": "PyTorch Geometric",
+"name": "LRGBDataset",
+"description": "The Long Range Graph Benchmark (LRGB) datasets which is a collection of 5 graph learning datasets with tasks that are based on long-range dependencies in graphs. See the original source code for more details on the individual datasets. + + + + | Dataset | Domain | Task | + + + + | PascalVOC-SP | Computer Vision | Node Classification | + + + + | COCO-SP | Computer Vision | Node Classification | + + + + | PCQM-Contact | Quantum Chemistry | Link Prediction | + + + + | Peptides-func | Chemistry | Graph Classification | + + + + | Peptides-struct | Chemistry | Graph Regression | + + + +",
+"tasks": [
+"classification",
+"regression"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.LRGBDataset.html"
+},
+{
+"id": "torch_geometric/MalNetTiny",
+"origin": "PyTorch Geometric",
+"name": "MalNetTiny",
+"description": "The MalNet Tiny dataset from the A Large-Scale Database for Graph Representation Learning paper. MalNetTiny contains 5,000 malicious and benign software function call graphs across 5 different types. Each graph contains at most 5k nodes.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MalNetTiny.html",
+"call": "MalNetTiny(root=\"data\")"
+},
+{
+"id": "torch_geometric/MD17",
+"origin": "PyTorch Geometric",
+"name": "MD17",
+"description": "A variety of ab-initio molecular dynamics trajectories from the authors of sGDML. This class provides access to the original MD17 datasets, their revised versions, and the CCSD(T) trajectories. For every trajectory, the dataset contains the Cartesian positions of atoms (in Angstrom), their atomic numbers, as well as the total energy (in kcal/mol) and forces (kcal/mol/Angstrom) on each atom. The latter two are the regression targets for this collection.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MD17.html"
+},
+{
+"id": "torch_geometric/MedShapeNet",
+"origin": "PyTorch Geometric",
+"name": "MedShapeNet",
+"description": "The MedShapeNet datasets from the MedShapeNet -- A Large-Scale Dataset of 3D Medical Shapes for Computer Vision paper, containing 8 different type of structures (classes).",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MedShapeNet.html",
+"call": "MedShapeNet(root=\"data\")"
+},
+{
+"id": "torch_geometric/MNISTSuperpixels",
+"origin": "PyTorch Geometric",
+"name": "MNISTSuperpixels",
+"description": "MNIST superpixels dataset from the Geometric Deep Learning on Graphs and Manifolds Using Mixture Model CNNs paper, containing 70,000 graphs with 75 nodes each. Every graph is labeled by one of 10 classes.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MNISTSuperpixels.html",
+"call": "MNISTSuperpixels(root=\"data\")"
+},
+{
+"id": "torch_geometric/ModelNet",
+"origin": "PyTorch Geometric",
+"name": "ModelNet",
+"description": "The ModelNet10/40 datasets from the 3D ShapeNets: A Deep Representation for Volumetric Shapes paper, containing CAD models of 10 and 40 categories, respectively.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.ModelNet.html",
+"call": "ModelNet(root=\"data\")"
+},
+{
+"id": "torch_geometric/MoleculeGPTDataset",
+"origin": "PyTorch Geometric",
+"name": "MoleculeGPTDataset",
+"description": "The dataset from the MoleculeGPT: Instruction Following Large Language Models for Molecular Property Prediction paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MoleculeGPTDataset.html",
+"call": "MoleculeGPTDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/MoleculeNet",
+"origin": "PyTorch Geometric",
+"name": "MoleculeNet",
+"description": "The MoleculeNet benchmark collection from the MoleculeNet: A Benchmark for Molecular Machine Learning paper, containing datasets from physical chemistry, biophysics and physiology. All datasets come with the additional node and edge features introduced by the null Open Graph Benchmark.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MoleculeNet.html"
+},
+{
+"id": "torch_geometric/MovieLens",
+"origin": "PyTorch Geometric",
+"name": "MovieLens",
+"description": "A heterogeneous rating dataset, assembled by GroupLens Research from the MovieLens web site, consisting of nodes of type \"movie\" and \"user\". User ratings for movies are available as ground truth labels for the edges between the users and the movies (\"user\", \"rates\", \"movie\").",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MovieLens.html",
+"call": "MovieLens(root=\"data\")"
+},
+{
+"id": "torch_geometric/MovieLens100K",
+"origin": "PyTorch Geometric",
+"name": "MovieLens100K",
+"description": "The MovieLens 100K heterogeneous rating dataset, assembled by GroupLens Research from the MovieLens web site, consisting of movies (1,682 nodes) and users (943 nodes) with 100K ratings between them. User ratings for movies are available as ground truth labels. Features of users and movies are encoded according to the Inductive Matrix Completion Based on Graph Neural Networks paper.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MovieLens100K.html",
+"call": "MovieLens100K(root=\"data\")"
+},
+{
+"id": "torch_geometric/MovieLens1M",
+"origin": "PyTorch Geometric",
+"name": "MovieLens1M",
+"description": "The MovieLens 1M heterogeneous rating dataset, assembled by GroupLens Research from the MovieLens web site, consisting of movies (3,883 nodes) and users (6,040 nodes) with approximately 1 million ratings between them. User ratings for movies are available as ground truth labels. Features of users and movies are encoded according to the Inductive Matrix Completion Based on Graph Neural Networks paper.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MovieLens1M.html",
+"call": "MovieLens1M(root=\"data\")"
+},
+{
+"id": "torch_geometric/MyketDataset",
+"origin": "PyTorch Geometric",
+"name": "Myket",
+"description": "The Myket Android Application Install dataset from the Effect of Choosing Loss Function when Using T-Batching for Representation Learning on Dynamic Networks paper. The dataset contains a temporal graph of application install interactions in an Android application market.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.MyketDataset.html",
+"call": "MyketDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/NELL",
+"origin": "PyTorch Geometric",
+"name": "NELL",
+"description": "The NELL dataset, a knowledge graph from the Toward an Architecture for Never-Ending Language Learning paper. The dataset is processed as in the Revisiting Semi-Supervised Learning with Graph Embeddings paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.NELL.html",
+"call": "NELL(root=\"data\")"
+},
+{
+"id": "torch_geometric/NeuroGraphDataset",
+"origin": "PyTorch Geometric",
+"name": "NeuroGraph",
+"description": "The NeuroGraph benchmark datasets from the NeuroGraph: Benchmarks for Graph Machine Learning in Brain Connectomics paper. NeuroGraphDataset holds a collection of five neuroimaging graph learning datasets that span multiple categories of demographics, mental states, and cognitive traits. See the documentation and the Github for more details. + + + + | Dataset | #Graphs | Task | + + + + | HCPTask | 7,443 | Graph Classification | + + + + | HCPGender | 1,078 | Graph Classification | + + + + | HCPAge | 1,065 | Graph Classification | + + + + | HCPFI | 1,071 | Graph Regression | + + + + | HCPWM | 1,078 | Graph Regression | + + + +",
+"tasks": [
+"classification",
+"regression"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.NeuroGraphDataset.html"
+},
+{
+"id": "torch_geometric/OGB_MAG",
+"origin": "PyTorch Geometric",
+"name": "OGB_MAG",
+"description": "The ogbn-mag dataset from the Open Graph Benchmark: Datasets for Machine Learning on Graphs paper. ogbn-mag is a heterogeneous graph composed of a subset of the Microsoft Academic Graph (MAG). It contains four types of entities — papers (736,389 nodes), authors (1,134,649 nodes), institutions (8,740 nodes), and fields of study (59,965 nodes) — as well as four types of directed relations connecting two types of entities. Each paper is associated with a 128-dimensional word2vec feature vector, while all other node types are not associated with any input features. The task is to predict the venue (conference or journal) of each paper. In total, there are 349 different venues.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.OGB_MAG.html",
+"call": "OGB_MAG(root=\"data\")"
+},
+{
+"id": "torch_geometric/OMDB",
+"origin": "PyTorch Geometric",
+"name": "OMDB",
+"description": "The Organic Materials Database (OMDB) of bulk organic crystals.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.OMDB.html",
+"call": "OMDB(root=\"data\")"
+},
+{
+"id": "torch_geometric/OPFDataset",
+"origin": "PyTorch Geometric",
+"name": "OPFDataset",
+"description": "The heterogeneous OPF data from the Large-scale Datasets for AC Optimal Power Flow with Topological Perturbations paper. OPFDataset is a large-scale dataset of solved optimal power flow problems, derived from the pglib-opf dataset. The physical topology of the grid is represented by the \"bus\" node type, and the connecting AC lines and transformers. Additionally, \"generator\", \"load\", and \"shunt\" nodes are connected to \"bus\" nodes using a dedicated edge type each, e.g., \"generator_link\". Edge direction corresponds to the properties of the line, e.g., b_fr is the line charging susceptance at the from (source/sender) bus.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.OPFDataset.html",
+"call": "OPFDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/PascalPF",
+"origin": "PyTorch Geometric",
+"name": "PascalPF",
+"description": "The Pascal-PF dataset from the Proposal Flow paper, containing 4 to 16 keypoints per example over 20 categories.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.PascalPF.html"
+},
+{
+"id": "torch_geometric/PascalVOCKeypoints",
+"origin": "PyTorch Geometric",
+"name": "PascalVOCKeypoints",
+"description": "The Pascal VOC 2011 dataset with Berkely annotations of keypoints from the Poselets: Body Part Detectors Trained Using 3D Human Pose Annotations paper, containing 0 to 23 keypoints per example over 20 categories. The dataset is pre-filtered to exclude difficult, occluded and truncated objects. The keypoints contain interpolated features from a pre-trained VGG16 model on ImageNet (relu4_2 and relu5_1).",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.PascalVOCKeypoints.html"
+},
+{
+"id": "torch_geometric/PCPNetDataset",
+"origin": "PyTorch Geometric",
+"name": "PCPNet",
+"description": "The PCPNet dataset from the PCPNet: Learning Local Shape Properties from Raw Point Clouds paper, consisting of 30 shapes, each given as a point cloud, densely sampled with 100k points. For each shape, surface normals and local curvatures are given as node features.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.PCPNetDataset.html"
+},
+{
+"id": "torch_geometric/PCQM4Mv2",
+"origin": "PyTorch Geometric",
+"name": "PCQM4Mv2",
+"description": "The PCQM4Mv2 dataset from the OGB-LSC: A Large-Scale Challenge for Machine Learning on Graphs paper. PCQM4Mv2 is a quantum chemistry dataset originally curated under the PubChemQC project. The task is to predict the DFT-calculated HOMO-LUMO energy gap of molecules given their 2D molecular graphs.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.PCQM4Mv2.html",
+"call": "PCQM4Mv2(root=\"data\")"
+},
+{
+"id": "torch_geometric/Planetoid",
+"origin": "PyTorch Geometric",
+"name": "Planetoid",
+"description": "The citation network datasets \"Cora\", \"CiteSeer\" and \"PubMed\" from the Revisiting Semi-Supervised Learning with Graph Embeddings paper. Nodes represent documents and edges represent citation links. Training, validation and test splits are given by binary masks.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Planetoid.html"
+},
+{
+"id": "torch_geometric/PolBlogs",
+"origin": "PyTorch Geometric",
+"name": "PolBlogs",
+"description": "The Political Blogs dataset from the The Political Blogosphere and the 2004 US Election: Divided they Blog paper. Polblogs is a graph with 1,490 vertices (representing political blogs) and 19,025 edges (links between blogs). The links are automatically extracted from a crawl of the front page of the blog. Each vertex receives a label indicating the political leaning of the blog: liberal or conservative.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.PolBlogs.html",
+"call": "PolBlogs(root=\"data\")"
+},
+{
+"id": "torch_geometric/PPI",
+"origin": "PyTorch Geometric",
+"name": "PPI",
+"description": "The protein-protein interaction networks from the Predicting Multicellular Function through Multi-layer Tissue Networks paper, containing positional gene sets, motif gene sets and immunological signatures as features (50 in total) and gene ontology sets as labels (121 in total).",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.PPI.html",
+"call": "PPI(root=\"data\")"
+},
+{
+"id": "torch_geometric/ProteinMPNNDataset",
+"origin": "PyTorch Geometric",
+"name": "ProteinMPNNDataset",
+"description": "The ProteinMPNN dataset from the Robust deep learning based protein sequence design using ProteinMPNN paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.ProteinMPNNDataset.html",
+"call": "ProteinMPNNDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/QM7b",
+"origin": "PyTorch Geometric",
+"name": "QM7b",
+"description": "The QM7b dataset from the MoleculeNet: A Benchmark for Molecular Machine Learning paper, consisting of 7,211 molecules with 14 regression targets.",
+"tasks": [
+"regression"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.QM7b.html",
+"call": "QM7b(root=\"data\")"
+},
+{
+"id": "torch_geometric/QM9",
+"origin": "PyTorch Geometric",
+"name": "QM9",
+"description": "The QM9 dataset from the MoleculeNet: A Benchmark for Molecular Machine Learning paper, consisting of about 130,000 molecules with 19 regression targets. Each molecule includes complete spatial information for the single low energy conformation of the atoms in the molecule. In addition, we provide the atom features from the Neural Message Passing for Quantum Chemistry paper. + + + + + | Target | Property | Description | Unit | + + + + + | 0 | \\mu | Dipole moment | \\textrm{D} | + + + + + | 1 | \\alpha | Isotropic polarizability | {a_0}^3 | + + + + + | 2 | \\epsilon_{\\textrm{HOMO}} | Highest occupied molecular orbital energy | \\textrm{eV} | + + + + + | 3 | \\epsilon_{\\textrm{LUMO}} | Lowest unoccupied molecular orbital energy | \\textrm{eV} | + + + + + | 4 | \\Delta \\epsilon | Gap between \\epsilon_{\\textrm{HOMO}} and \\epsilon_{\\textrm{LUMO}} | \\textrm{eV} | + + + + + | 5 | \\langle R^2 \\rangle | Electronic spatial extent | {a_0}^2 | + + + + + | 6 | \\textrm{ZPVE} | Zero point vibrational energy | \\textrm{eV} | + + + + + | 7 | U_0 | Internal energy at 0K | \\textrm{eV} | + + + + + | 8 | U | Internal energy at 298.15K | \\textrm{eV} | + + + + + | 9 | H | Enthalpy at 298.15K | \\textrm{eV} | + + + + + | 10 | G | Free energy at 298.15K | \\textrm{eV} | + + + + + | 11 | c_{\\textrm{v}} | Heat capavity at 298.15K | \\frac{\\textrm{cal}}{\\textrm{mol K}} | + + + + + | 12 | U_0^{\\textrm{ATOM}} |…",
+"tasks": [
+"regression"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.QM9.html",
+"call": "QM9(root=\"data\")"
+},
+{
+"id": "torch_geometric/RCDD",
+"origin": "PyTorch Geometric",
+"name": "RCDD",
+"description": "The risk commodity detection dataset (RCDD) from the Datasets and Interfaces for Benchmarking Heterogeneous Graph Neural Networks paper. RCDD is an industrial-scale heterogeneous graph dataset based on a real risk detection scenario from Alibaba's e-commerce platform. It consists of 13,806,619 nodes and 157,814,864 edges across 7 node types and 7 edge types, respectively.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.RCDD.html",
+"call": "RCDD(root=\"data\")"
+},
+{
+"id": "torch_geometric/Reddit",
+"origin": "PyTorch Geometric",
+"name": "Reddit",
+"description": "The Reddit dataset from the Inductive Representation Learning on Large Graphs paper, containing Reddit posts belonging to different communities.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Reddit.html",
+"call": "Reddit(root=\"data\")"
+},
+{
+"id": "torch_geometric/Reddit2",
+"origin": "PyTorch Geometric",
+"name": "Reddit2",
+"description": "The Reddit dataset from the GraphSAINT: Graph Sampling Based Inductive Learning Method paper, containing Reddit posts belonging to different communities.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Reddit2.html",
+"call": "Reddit2(root=\"data\")"
+},
+{
+"id": "torch_geometric/RelLinkPredDataset",
+"origin": "PyTorch Geometric",
+"name": "RelLinkPred",
+"description": "The relational link prediction datasets from the Modeling Relational Data with Graph Convolutional Networks paper. Training and test splits are given by sets of triplets.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.RelLinkPredDataset.html"
+},
+{
+"id": "torch_geometric/S3DIS",
+"origin": "PyTorch Geometric",
+"name": "S3DIS",
+"description": "The (pre-processed) Stanford Large-Scale 3D Indoor Spaces dataset from the 3D Semantic Parsing of Large-Scale Indoor Spaces paper, containing point clouds of six large-scale indoor parts in three buildings with 12 semantic elements (and one clutter class).",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.S3DIS.html",
+"call": "S3DIS(root=\"data\")"
+},
+{
+"id": "torch_geometric/ShapeNet",
+"origin": "PyTorch Geometric",
+"name": "ShapeNet",
+"description": "The ShapeNet part level segmentation dataset from the A Scalable Active Framework for Region Annotation in 3D Shape Collections paper, containing about 17,000 3D shape point clouds from 16 shape categories. Each category is annotated with 2 to 6 parts.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.ShapeNet.html",
+"call": "ShapeNet(root=\"data\")"
+},
+{
+"id": "torch_geometric/SHREC2016",
+"origin": "PyTorch Geometric",
+"name": "SHREC2016",
+"description": "The SHREC 2016 partial matching dataset from the SHREC'16: Partial Matching of Deformable Shapes paper. The reference shape can be referenced via dataset.ref.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.SHREC2016.html"
+},
+{
+"id": "torch_geometric/TAGDataset",
+"origin": "PyTorch Geometric",
+"name": "TAGDataset",
+"description": "The Text Attributed Graph datasets from the Learning on Large-scale Text-attributed Graphs via Variational Inference paper and Harnessing Explanations: LLM-to-LM Interpreter for Enhanced Text-Attributed Graph Representation Learning paper. This dataset is aiming on transform ogbn products, ogbn arxiv into Text Attributed Graph that each node in graph is associate with a raw text, LLM prediction and explanation, that dataset can be adapt to DataLoader (for LM training) and NeighborLoader(for GNN training). In addition, this class can be use as a wrapper class by convert a InMemoryDataset with Tokenizer and text into Text Attributed Graph.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.TAGDataset.html"
+},
+{
+"id": "torch_geometric/Taobao",
+"origin": "PyTorch Geometric",
+"name": "Taobao",
+"description": "Taobao is a dataset of user behaviors from Taobao offered by Alibaba, provided by the Tianchi Alicloud platform. Taobao is a heterogeneous graph for recommendation. Nodes represent users with user IDs, items with item IDs, and categories with category ID. Edges between users and items represent different types of user behaviors towards items (alongside with timestamps). Edges between items and categories assign each item to its set of categories.",
+"tasks": [
+"recommendation"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Taobao.html",
+"call": "Taobao(root=\"data\")"
+},
+{
+"id": "torch_geometric/Teeth3DS",
+"origin": "PyTorch Geometric",
+"name": "Teeth3DS",
+"description": "The Teeth3DS+ dataset from the An Extended Benchmark for Intra-oral 3D Scans Analysis paper. This dataset is the first comprehensive public benchmark designed to advance the field of intra-oral 3D scan analysis developed as part of the 3DTeethSeg 2022 and 3DTeethLand 2024 MICCAI challenges, aiming to drive research in teeth identification, segmentation, labeling, 3D modeling, and dental landmark identification. The dataset includes at least 1,800 intra-oral scans (containing 23,999 annotated teeth) collected from 900 patients, covering both upper and lower jaws separately.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Teeth3DS.html",
+"call": "Teeth3DS(root=\"data\")"
+},
+{
+"id": "torch_geometric/TOSCA",
+"origin": "PyTorch Geometric",
+"name": "TOSCA",
+"description": "The TOSCA dataset from the Numerical Geometry of Non-Ridig Shapes book, containing 80 meshes. Meshes within the same category have the same triangulation and an equal number of vertices numbered in a compatible way.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.TOSCA.html",
+"call": "TOSCA(root=\"data\")"
+},
+{
+"id": "torch_geometric/TUDataset",
+"origin": "PyTorch Geometric",
+"name": "TUDataset",
+"description": "A variety of graph kernel benchmark datasets,.e.g., \"IMDB-BINARY\", \"REDDIT-BINARY\" or \"PROTEINS\", collected from the TU Dortmund University. In addition, this dataset wrapper provides cleaned dataset versions as motivated by the Understanding Isomorphism Bias in Graph Data Sets paper, containing only non-isomorphic graphs.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.TUDataset.html"
+},
+{
+"id": "torch_geometric/Twitch",
+"origin": "PyTorch Geometric",
+"name": "Twitch",
+"description": "The Twitch Gamer networks introduced in the Multi-scale Attributed Node Embedding paper. Nodes represent gamers on Twitch and edges are followerships between them. Node features represent embeddings of games played by the Twitch users. The task is to predict whether a user streams mature content.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Twitch.html"
+},
+{
+"id": "torch_geometric/UPFD",
+"origin": "PyTorch Geometric",
+"name": "UPFD",
+"description": "The tree-structured fake news propagation graph classification dataset from the User Preference-aware Fake News Detection paper. It includes two sets of tree-structured fake & real news propagation graphs extracted from Twitter. For a single graph, the root node represents the source news, and leaf nodes represent Twitter users who retweeted the same root news. A user node has an edge to the news node if and only if the user retweeted the root news directly. Two user nodes have an edge if and only if one user retweeted the root news from the other user. Four different node features are encoded using different encoders. Please refer to GNN-FakeNews repo for more details.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.UPFD.html"
+},
+{
+"id": "torch_geometric/WebKB",
+"origin": "PyTorch Geometric",
+"name": "WebKB",
+"description": "The WebKB datasets used in the Geom-GCN: Geometric Graph Convolutional Networks paper. Nodes represent web pages and edges represent hyperlinks between them. Node features are the bag-of-words representation of web pages. The task is to classify the nodes into one of the five categories, student, project, course, staff, and faculty.",
+"tasks": [
+"classification"
+],
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.WebKB.html"
+},
+{
+"id": "torch_geometric/WebQSPDataset",
+"origin": "PyTorch Geometric",
+"name": "WebQSPDataset",
+"description": "The WebQuestionsSP dataset of the The Value of Semantic Parse Labeling for Knowledge Base Question Answering paper.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.WebQSPDataset.html",
+"call": "WebQSPDataset(root=\"data\")"
+},
+{
+"id": "torch_geometric/WikiCS",
+"origin": "PyTorch Geometric",
+"name": "WikiCS",
+"description": "The semi-supervised Wikipedia-based dataset from the Wiki-CS: A Wikipedia-Based Benchmark for Graph Neural Networks paper, containing 11,701 nodes, 216,123 edges, 10 classes and 20 different training splits.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.WikiCS.html",
+"call": "WikiCS(root=\"data\")"
+},
+{
+"id": "torch_geometric/Wikidata5M",
+"origin": "PyTorch Geometric",
+"name": "Wikidata5M",
+"description": "The Wikidata-5M dataset from the KEPLER: A Unified Model for Knowledge Embedding and Pre-trained Language Representation paper, containing 4,594,485 entities, 822 relations, 20,614,279 train triples, 5,163 validation triples, and 5,133 test triples. Wikidata-5M is a large-scale knowledge graph dataset with aligned corpus extracted form Wikidata.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Wikidata5M.html",
+"call": "Wikidata5M(root=\"data\")"
+},
+{
+"id": "torch_geometric/WikipediaNetwork",
+"origin": "PyTorch Geometric",
+"name": "WikipediaNetwork",
+"description": "The Wikipedia networks introduced in the Multi-scale Attributed Node Embedding paper. Nodes represent web pages and edges represent hyperlinks between them. Node features represent several informative nouns in the Wikipedia pages. The task is to predict the average daily traffic of the web page.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.WikipediaNetwork.html"
+},
+{
+"id": "torch_geometric/WILLOWObjectClass",
+"origin": "PyTorch Geometric",
+"name": "WILLOWObjectClass",
+"description": "The WILLOW-ObjectClass dataset from the Learning Graphs to Match paper, containing 10 equal keypoints of at least 40 images in each category. The keypoints contain interpolated features from a pre-trained VGG16 model on ImageNet (relu4_2 and relu5_1).",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.WILLOWObjectClass.html"
+},
+{
+"id": "torch_geometric/WordNet18",
+"origin": "PyTorch Geometric",
+"name": "WordNet18",
+"description": "The WordNet18 dataset from the Translating Embeddings for Modeling Multi-Relational Data paper, containing 40,943 entities, 18 relations and 151,442 fact triplets, e.g., furniture includes bed.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.WordNet18.html",
+"call": "WordNet18(root=\"data\")"
+},
+{
+"id": "torch_geometric/WordNet18RR",
+"origin": "PyTorch Geometric",
+"name": "WordNet18RR",
+"description": "The WordNet18RR dataset from the Convolutional 2D Knowledge Graph Embeddings paper, containing 40,943 entities, 11 relations and 93,003 fact triplets.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.WordNet18RR.html",
+"call": "WordNet18RR(root=\"data\")"
+},
+{
+"id": "torch_geometric/Yelp",
+"origin": "PyTorch Geometric",
+"name": "Yelp",
+"description": "The Yelp dataset from the GraphSAINT: Graph Sampling Based Inductive Learning Method paper, containing customer reviewers and their friendship.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.Yelp.html",
+"call": "Yelp(root=\"data\")"
+},
+{
+"id": "torch_geometric/ZINC",
+"origin": "PyTorch Geometric",
+"name": "ZINC",
+"description": "The ZINC dataset from the ZINC database and the Automatic Chemical Design Using a Data-Driven Continuous Representation of Molecules paper, containing about 250,000 molecular graphs with up to 38 heavy atoms. The task is to regress the penalized logP (also called constrained solubility in some works), given by y = logP - SAS - cycles, where logP is the water-octanol partition coefficient, SAS is the synthetic accessibility score, and cycles denotes the number of cycles with more than six atoms. Penalized logP is a score commonly used for training molecular generation models, see, e.g., the Junction Tree Variational Autoencoder for Molecular Graph Generation and Grammar Variational Autoencoder papers.",
+"modalities": [
+"graph"
+],
+"url": "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.datasets.ZINC.html",
+"call": "ZINC(root=\"data\")"
 }
 ]
 }

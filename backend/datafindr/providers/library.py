@@ -1,8 +1,8 @@
 """Open Library Catalogs: real dataset documentation bundled with the app.
 
 Built by scripts/build_library_index.py from the metadata that ships with TensorFlow Datasets,
-scikit-learn, statsmodels and vega_datasets. It needs no network, so results stay available when
-every remote provider is down.
+scikit-learn, statsmodels, vega_datasets, PMLB, torchvision, torchaudio and PyTorch Geometric. It needs
+no network, so results stay available when every remote provider is down.
 """
 
 import json
@@ -25,6 +25,7 @@ def load_library() -> tuple[DatasetRecord, ...]:
 def parse(entry: dict) -> DatasetRecord:
     file = entry.get("file")
     kind = format_from_name(file) if file else None
+    target = entry.get("target")
     return DatasetRecord(
         provider="library",
         external_id=entry["id"],
@@ -37,7 +38,9 @@ def parse(entry: dict) -> DatasetRecord:
         modalities=entry.get("modalities", []),
         rows=entry.get("rows"),
         feature_count=entry.get("feature_count"),
-        features=[Feature(name=name) for name in entry.get("features", [])],
+        features=[Feature(name=name) for name in entry.get("features", [])]
+        + ([Feature(name=target, role="target")] if target else []),
+        target=target,
         license=parse_license(entry.get("license")),
         citation=entry.get("citation"),
         has_missing_values=entry.get("has_missing_values"),
@@ -45,8 +48,8 @@ def parse(entry: dict) -> DatasetRecord:
         formats=[kind] if kind else [],
         files=[DatasetFile(name=file.rsplit("/", 1)[-1], url=file, format=kind)] if file else [],
         access="direct" if file else "metadata_only",
-        access_note=None if file else f"Load it with the {entry['origin']} package.",
-        raw={"id": entry["id"], "origin": entry["origin"]},
+        access_note=entry.get("note") or (None if file else f"Load it with the {entry['origin']} package."),
+        raw={key: entry[key] for key in ("id", "origin", "call") if key in entry},
     )
 
 
@@ -61,7 +64,8 @@ class Library(Provider):
     homepage = "https://www.tensorflow.org/datasets/catalog/overview"
     docs = "https://github.com/tensorflow/datasets"
     description = (
-        "Bundled index of datasets documented by TensorFlow Datasets, scikit-learn, statsmodels and Vega."
+        "Bundled index of datasets documented by TensorFlow Datasets, PMLB, PyTorch Geometric, torchvision, "
+        "torchaudio, scikit-learn, statsmodels and Vega."
     )
     bundled = True
     max_queries = 6
