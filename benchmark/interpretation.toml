@@ -1,0 +1,1064 @@
+# Labelled project titles for testing the interpretation step on its own.
+#
+# A label may allow several answers, for example "forecasting" or "regression" for a price. An empty
+# list means the title does not settle the question, so it is not scored. `place = "none"` means that
+# no place may be reported.
+#
+# "dev" titles were looked at while improving the rules. "test" titles were written and labelled
+# before those changes and were not used to choose them. One person wrote and labelled all of them.
+
+[[title]]
+split = "dev"
+text = "Heart Disease Prediction using Logistic Regression"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Time Series Classification of ECG Signals"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Sentiment Classification with Language Models"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Crop Recommendation System using Machine Learning"
+domain = ["Agriculture"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Air Quality Analysis in Indian Cities"
+domain = ["Climate and environment"]
+task = []
+modality = ["time_series"]
+place = "India"
+
+[[title]]
+split = "dev"
+text = "Traffic Accident Analysis in the US"
+domain = ["Transportation"]
+task = []
+modality = []
+place = "United States"
+
+[[title]]
+split = "dev"
+text = "Traffic Accident Analysis in the UK"
+domain = ["Transportation"]
+task = []
+modality = []
+place = "United Kingdom"
+
+[[title]]
+split = "dev"
+text = "Bank Customer Churn Prediction"
+domain = ["Business", "Finance and economics"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Brain Tumor Segmentation from MRI"
+domain = ["Healthcare"]
+task = ["image_segmentation"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Turkey Breed Identification from Images"
+domain = ["Agriculture", "Computer vision", "Climate and environment"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Predicting Employee Attrition"
+domain = ["Business"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Weather Forecasting for Tamil Nadu"
+domain = ["Climate and environment"]
+task = ["forecasting"]
+modality = ["time_series"]
+place = "Tamil Nadu"
+
+[[title]]
+split = "dev"
+text = "Fake News Detection"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Sign Language Recognition"
+domain = ["Computer vision"]
+task = ["classification"]
+modality = ["image", "video"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Fruit Classification using CNN"
+domain = ["Agriculture", "Computer vision", "Food science"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Road Pothole Detection using YOLO"
+domain = ["Transportation", "Computer vision"]
+task = ["object_detection"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Energy Consumption Forecasting in Smart Buildings"
+domain = ["Energy"]
+task = ["forecasting"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Medical Image Segmentation with U-Net"
+domain = ["Healthcare"]
+task = ["image_segmentation"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Text to Speech for Tamil"
+domain = ["Speech and audio"]
+task = []
+modality = ["audio"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Loan Approval Prediction"
+domain = ["Finance and economics"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Predicting Hospital Readmission"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Email Spam Classification"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Anomaly Detection in Network Traffic"
+domain = ["Cybersecurity"]
+task = ["anomaly_detection"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Customer Lifetime Value Prediction"
+domain = ["Business"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Driver Drowsiness Detection"
+domain = ["Transportation", "Computer vision"]
+task = ["classification"]
+modality = ["image", "video"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Parkinson's Disease Detection from Voice"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["audio"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Named Entity Recognition in Biomedical Text"
+domain = ["Healthcare", "Biomedical research", "Natural language processing"]
+task = ["named_entity_recognition"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Handwritten Tamil Character Recognition"
+domain = ["Computer vision"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Kidney Stone Detection from CT scans"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Predicting Student Dropout in Online Courses"
+domain = ["Education"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Rainfall Prediction in Kerala from 1990 to 2020"
+domain = ["Climate and environment"]
+task = ["forecasting", "regression"]
+modality = ["time_series"]
+place = "Kerala"
+
+[[title]]
+split = "dev"
+text = "Chatbot for College Enquiry"
+domain = ["Natural language processing", "Education"]
+task = ["question_answering"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Lung Cancer Detection using CT Scan Images"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Credit Card Fraud Detection"
+domain = ["Finance and economics"]
+task = ["anomaly_detection", "classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Forest Cover Type Prediction"
+domain = ["Climate and environment", "Earth observation"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Flight Delay Prediction"
+domain = ["Transportation"]
+task = ["classification", "regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Used Car Price Prediction"
+domain = ["Transportation"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Ambulance Demand in New York"
+domain = ["Healthcare", "Transportation"]
+task = []
+modality = []
+place = "New York"
+
+[[title]]
+split = "dev"
+text = "Laptop Price Prediction"
+domain = ["Business"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Waste Classification for Recycling"
+domain = ["Climate and environment", "Computer vision"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Predicting Poverty from Satellite Images"
+domain = ["Earth observation", "Social sciences"]
+task = []
+modality = ["image", "geospatial"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Bird Sound Classification"
+domain = ["Climate and environment", "Speech and audio"]
+task = ["classification"]
+modality = ["audio"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Speech Emotion Recognition"
+domain = ["Speech and audio"]
+task = ["classification"]
+modality = ["audio"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Potato Leaf Disease Detection"
+domain = ["Agriculture"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Stroke Prediction"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Water Potability Prediction"
+domain = ["Climate and environment"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Mental Health Detection from Reddit Posts"
+domain = ["Healthcare", "Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Graph Neural Networks for Citation Networks"
+domain = ["Research"]
+task = []
+modality = ["graph"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Music Recommendation System"
+domain = ["Recommender systems", "Speech and audio"]
+task = ["recommendation"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Skin Lesion Classification"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Predicting Song Popularity"
+domain = ["Speech and audio"]
+task = ["regression", "classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "dev"
+text = "Bitcoin Price Prediction using LSTM"
+domain = ["Finance and economics"]
+task = ["forecasting", "regression"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Early Detection of Alzheimer's Disease from Brain MRI Scans"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Rice Yield in Bangladesh Using Climate Variables"
+domain = ["Agriculture"]
+task = ["regression"]
+modality = ["tabular"]
+place = "Bangladesh"
+
+[[title]]
+split = "test"
+text = "Hate Speech Detection in Hindi Tweets"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Gold Price Forecasting with ARIMA and Random Forest"
+domain = ["Finance and economics"]
+task = ["forecasting", "regression"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Vehicle License Plate Detection with Deep Learning"
+domain = ["Transportation", "Computer vision"]
+task = ["object_detection"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Chronic Kidney Disease Prediction using Support Vector Machines"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Resume Screening with NLP"
+domain = ["Business", "Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Detecting Phishing Websites with Machine Learning"
+domain = ["Cybersecurity"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "House Rent Prediction in Bangalore"
+domain = ["Real estate"]
+task = ["regression"]
+modality = ["tabular"]
+place = "Bangalore"
+
+[[title]]
+split = "test"
+text = "Automatic Essay Scoring using Transformers"
+domain = ["Education", "Natural language processing"]
+task = ["regression", "classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Bike Sharing Demand in London"
+domain = ["Transportation", "Business"]
+task = ["forecasting", "regression"]
+modality = ["tabular", "time_series"]
+place = "London"
+
+[[title]]
+split = "test"
+text = "Tomato Disease Recognition with Convolutional Neural Networks"
+domain = ["Agriculture"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Ransomware Detection using System Call Logs"
+domain = ["Cybersecurity"]
+task = ["classification"]
+modality = ["tabular", "text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Liver Disease Classification from Blood Test Results"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Traffic Sign Recognition for Self-Driving Cars"
+domain = ["Transportation", "Robotics", "Computer vision"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Forecasting Electricity Demand in Germany"
+domain = ["Energy"]
+task = ["forecasting"]
+modality = ["time_series"]
+place = "Germany"
+
+[[title]]
+split = "test"
+text = "Book Recommendation Engine"
+domain = ["Recommender systems"]
+task = ["recommendation"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting the Outcome of Cricket Matches"
+domain = ["Sports"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Legal Judgment Prediction from Court Documents"
+domain = ["Law"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Wildfire Detection from Satellite Imagery"
+domain = ["Climate and environment", "Earth observation"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Autism Spectrum Disorder Screening in Toddlers"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Taxi Trip Duration in New York City"
+domain = ["Transportation"]
+task = ["regression"]
+modality = ["tabular"]
+place = "New York"
+
+[[title]]
+split = "test"
+text = "Emotion Detection from Text Messages"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Solar Power Generation Forecasting using LSTM"
+domain = ["Energy"]
+task = ["forecasting"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Gender Classification from Voice Recordings"
+domain = ["Speech and audio"]
+task = ["classification"]
+modality = ["audio"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Pest Detection in Cotton Crops using YOLOv8"
+domain = ["Agriculture"]
+task = ["object_detection"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Clustering Countries by Socioeconomic Indicators"
+domain = ["Social sciences", "Finance and economics"]
+task = ["clustering"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Bone Fracture Detection in X-ray Images"
+domain = ["Healthcare"]
+task = ["classification", "object_detection"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Machine Learning for Predicting Concrete Compressive Strength"
+domain = ["Engineering"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Detecting Deepfake Videos"
+domain = ["Computer vision"]
+task = ["classification"]
+modality = ["video"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "News Article Topic Classification"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Preterm Birth from Maternal Health Records"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Groundwater Level Prediction in Punjab"
+domain = ["Climate and environment"]
+task = ["forecasting", "regression"]
+modality = ["time_series", "tabular"]
+place = "Punjab"
+
+[[title]]
+split = "test"
+text = "Sarcasm Detection in Social Media Comments"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Fault Diagnosis of Rotating Machinery from Vibration Signals"
+domain = ["Engineering"]
+task = ["classification"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "English to Tamil Machine Translation"
+domain = ["Natural language processing"]
+task = ["translation"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Airline Passenger Satisfaction"
+domain = ["Transportation"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Vegetable Image Classification"
+domain = ["Agriculture", "Food science", "Computer vision"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Air Pollution Forecasting in Delhi"
+domain = ["Climate and environment"]
+task = ["forecasting"]
+modality = ["time_series"]
+place = "Delhi"
+
+[[title]]
+split = "test"
+text = "Insurance Premium Prediction"
+domain = ["Finance and economics"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Heart Sound Classification for Murmur Detection"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["audio"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Customer Purchase Behaviour from Clickstream Data"
+domain = ["Business"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Text Summarization of Legal Documents"
+domain = ["Law", "Natural language processing"]
+task = ["summarization"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Landslide Susceptibility Mapping in Nepal"
+domain = ["Climate and environment"]
+task = ["classification"]
+modality = ["tabular", "geospatial", "image"]
+place = "Nepal"
+
+[[title]]
+split = "test"
+text = "Object Detection in Drone Images"
+domain = ["Computer vision"]
+task = ["object_detection"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Wine Quality with Decision Trees"
+domain = ["Food science"]
+task = ["regression", "classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Unemployment Rate Analysis in India"
+domain = ["Finance and economics", "Social sciences"]
+task = []
+modality = ["time_series"]
+place = "India"
+
+[[title]]
+split = "test"
+text = "Breast Ultrasound Tumor Segmentation"
+domain = ["Healthcare"]
+task = ["image_segmentation"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Obesity Levels from Eating Habits"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Question Answering over Medical Literature"
+domain = ["Healthcare", "Biomedical research", "Natural language processing"]
+task = ["question_answering"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Malware Classification from Executable Files"
+domain = ["Cybersecurity"]
+task = ["classification"]
+modality = []
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Movie Box Office Revenue"
+domain = ["Business", "Recommender systems", "Social sciences"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Sleep Stage Classification using EEG"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Coral Reef Health Monitoring from Underwater Photos"
+domain = ["Climate and environment"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Smart Irrigation using Soil Moisture Sensors"
+domain = ["Agriculture"]
+task = []
+modality = ["time_series", "tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Hotel Booking Cancellation Prediction"
+domain = ["Business"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Speaker Diarization for Meeting Recordings"
+domain = ["Speech and audio"]
+task = []
+modality = ["audio"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Vehicle CO2 Emissions"
+domain = ["Transportation", "Climate and environment"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Crime Hotspot Prediction in Chicago"
+domain = ["Social sciences"]
+task = []
+modality = ["tabular"]
+place = "Chicago"
+
+[[title]]
+split = "test"
+text = "Facial Expression Recognition using CNN"
+domain = ["Computer vision"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Survival of Lung Cancer Patients"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Tweet Sentiment Analysis During Elections"
+domain = ["Natural language processing", "Social sciences"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Reinforcement Learning for Traffic Light Control"
+domain = ["Transportation"]
+task = ["reinforcement_learning"]
+modality = []
+place = "none"
+
+[[title]]
+split = "test"
+text = "Vietnamese Handwriting Recognition"
+domain = ["Computer vision"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Battery Remaining Useful Life"
+domain = ["Engineering", "Energy"]
+task = ["regression"]
+modality = ["time_series", "tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Mushroom Edibility Classification"
+domain = ["Climate and environment", "Food science"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Cyberbullying Detection on Instagram"
+domain = ["Natural language processing"]
+task = ["classification"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Retail Store Sales Forecasting"
+domain = ["Business"]
+task = ["forecasting"]
+modality = ["time_series"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Counting Wheat Heads in Field Images"
+domain = ["Agriculture"]
+task = ["object_detection", "regression"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Depression from Survey Responses"
+domain = ["Healthcare"]
+task = ["classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Code Generation with Large Language Models"
+domain = ["Natural language processing", "Software"]
+task = ["text_generation"]
+modality = ["text"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Earthquake Magnitude Prediction in Japan"
+domain = ["Climate and environment"]
+task = ["regression"]
+modality = ["tabular", "time_series"]
+place = "Japan"
+
+[[title]]
+split = "test"
+text = "Dengue Outbreak Forecasting in Sri Lanka"
+domain = ["Healthcare"]
+task = ["forecasting"]
+modality = ["time_series"]
+place = "Sri Lanka"
+
+[[title]]
+split = "test"
+text = "Garment Worker Productivity Prediction"
+domain = ["Business"]
+task = ["regression"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Steel Surface Defect Detection"
+domain = ["Engineering"]
+task = ["classification", "object_detection"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Graduate Admission Chances"
+domain = ["Education"]
+task = ["regression", "classification"]
+modality = ["tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Sales Prediction for an E-commerce Website"
+domain = ["Business"]
+task = ["forecasting", "regression"]
+modality = ["time_series", "tabular"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Drug Side Effect Prediction from Molecular Structure"
+domain = ["Biomedical research"]
+task = ["classification"]
+modality = ["graph"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Counterfeit Currency Detection using Image Processing"
+domain = ["Finance and economics", "Computer vision"]
+task = ["classification"]
+modality = ["image"]
+place = "none"
+
+[[title]]
+split = "test"
+text = "Predicting Water Consumption of Households"
+domain = ["Climate and environment", "Energy"]
+task = ["regression", "forecasting"]
+modality = ["time_series", "tabular"]
+place = "none"
