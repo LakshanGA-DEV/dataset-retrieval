@@ -67,6 +67,7 @@ TOPICS: tuple[Topic, ...] = (
     T("malaria", "Healthcare", "malaria, blood cell, blood smear", "malaria, blood smear, blood cells", "parasite, cell images", "", "infected", "image", "classification", HEALTH),
     T("disease", "Healthcare", "disease detection, disease prediction, disease, symptom, diagnosis, medical diagnosis, patient", "disease, medical diagnosis, clinical", "patients, symptoms, health", "age, symptoms, test results", "diagnosis, disease", None, "classification", HEALTH, broad=True),
     T("mental health", "Healthcare", "mental health, depression, stress detection, anxiety, suicide, autism", "mental health, depression, stress", "psychology, emotion", "", "condition", None, "classification", HEALTH),
+    T("health records", "Healthcare", "ehr, ehrs, electronic health record, electronic medical record, health record, health records, medical record, medical records, patient record, patient records", "electronic health records, medical records", "hospital, admissions, clinical", "age, diagnosis, medication", "", "tabular", None, HEALTH, broad=True),
     T("medical text", "Healthcare", "clinical notes, clinical text, biomedical text, medical question", "clinical text, biomedical, pubmed", "medical", "", "", "text", None, HEALTH),
     T("genomics", "Biomedical research", "genomics, gene expression, dna, genome, genetic, bacteria", "genomics, dna sequences, gene expression", "bacteria, sequence, bioinformatics", "", "", None, None, HEALTH),
     T("protein structure", "Biomedical research", "protein, protein structure, protein folding", "protein structure, proteins, amino acid", "pdb, casp, folding", "", "structure", None),
@@ -92,8 +93,10 @@ TOPICS: tuple[Topic, ...] = (
     T("building energy", "Energy", "smart building, smart buildings, hvac, building energy", "building energy, hvac, smart buildings", "energy efficiency, heating", "temperature, occupancy", "energy use", "time_series", "regression"),
     T("traffic", "Transportation", "traffic, traffic flow, congestion, accident, road accident, road accidents, traffic accident, transportation", "traffic, road traffic, traffic accidents", "vehicles, travel mode, driving", "time, location, volume", "traffic volume, severity", None, None),
     T("vehicles", "Transportation", "car price, vehicle, car, automobile, fuel efficiency", "cars, vehicles, automobile", "mpg, horsepower, fuel", "mileage, year, engine, brand", "price, mpg", None),
-    T("autonomous driving", "Robotics", "autonomous driving, self driving, self-driving, autonomous vehicle, lane detection, road scene", "autonomous driving, driving scenes, road scenes, urban street", "kitti, cityscapes, lidar, pedestrian", "", "", "image", "object_detection"),
+    T("autonomous driving", "Transportation", "autonomous driving, self driving, self-driving, autonomous vehicle, lane detection, road scene", "autonomous driving, driving scenes, road scenes, urban street", "kitti, cityscapes, lidar, pedestrian", "", "", "image", "object_detection"),
     T("flights", "Transportation", "flight delay, airline, aviation, airport, flight, aircraft", "flight delays, airline, airports", "air passengers", "carrier, origin, destination, time", "delay", "tabular"),
+    T("smart home", "Engineering", "smart home, smart homes, home automation, smart device, smart devices, household appliance", "smart home, household appliances, home energy", "iot, sensors, appliances", "device, power, time", "", "time_series", broad=True),
+    T("protective equipment", "Engineering", "ppe, personal protective equipment, protective equipment, hard hat, hard hats, safety helmet, safety vest", "protective equipment, hard hat, safety helmet", "construction site, workers, safety vest", "", "equipment", "image", "object_detection"),
     T("robot manipulation", "Robotics", "robot, robotic, robotics, manipulation, grasping, robot arm", "robot manipulation, robotic, robot", "grasping, pushing, arm, imitation learning", "", "", None, "reinforcement_learning"),
     T("predictive maintenance", "Engineering", "predictive maintenance, machine failure, remaining useful life, equipment failure, fault detection, bearing", "predictive maintenance, machine failure, fault diagnosis", "sensor, vibration, industrial", "temperature, vibration, pressure", "failure, remaining useful life", "time_series", "classification"),
     T("human activity", "Engineering", "human activity recognition, activity recognition, gesture, wearable, smartwatch, accelerometer", "human activity recognition, gestures, accelerometer, wearable", "smartwatch, sensor, motion", "acceleration, gyroscope", "activity", "time_series", "classification", PEOPLE),
@@ -127,6 +130,8 @@ TOPICS: tuple[Topic, ...] = (
     T("travel and transit", "Transportation", "public transport, bus arrival, taxi, taxi trip, trip duration, bike sharing, ride sharing, transit, metro, train delay", "public transport, taxi trips, bike sharing", "passengers, route, arrival time", "time, distance, location", "duration, demand", "tabular", "regression"),
     T("driver behaviour", "Transportation", "drowsiness, driver drowsiness, distracted driver, driver behaviour, driver behavior, driver fatigue", "driver drowsiness, driver behaviour", "eyes, yawning, face", "", "state", "image", "classification", BIOMETRIC),
     T("malware", "Cybersecurity", "malware, ransomware, malicious software, computer virus", "malware, malicious software", "android, executable", "", "malware family", None, "classification"),
+    T("phishing email", "Cybersecurity", "phishing email, phishing emails, phishing mail, phishing message", "phishing email, spam email, phishing", "fraud, email", "text", "phishing", "text", "classification"),
+    T("web attacks", "Cybersecurity", "sql injection, cross-site scripting, xss, web attack, web attacks", "sql injection, cross-site scripting, web attack", "malicious query, http requests", "query, payload", "attack", "text", "classification"),
     T("phishing", "Cybersecurity", "phishing, phishing website, phishing websites, malicious url", "phishing, malicious websites", "url, domain", "url length, domain age", "phishing", "tabular", "classification"),
     T("customer value", "Business", "customer lifetime value, customer value, purchase behaviour, purchase behavior, purchase prediction, clickstream", "customer lifetime value, customer purchases, online shoppers", "retail customers, transactions", "purchases, spending, visits", "customer value, purchase", "tabular", None, PEOPLE),
     T("marketing", "Business", "marketing campaign, marketing, advertising, click-through rate, ad click", "marketing campaign, advertising", "customers, conversion", "age, channel, budget", "response", "tabular", "classification"),
@@ -154,14 +159,17 @@ TOPICS: tuple[Topic, ...] = (
     T("materials", "Engineering", "concrete, compressive strength, material strength, steel, alloy", "concrete strength, materials", "cement, mixture", "cement, water, age", "strength", "tabular", "regression"),
     T("batteries", "Energy", "battery, batteries, state of charge", "battery, lithium-ion", "charge, capacity, cycle", "voltage, current, temperature, cycle", "remaining useful life, capacity", "time_series", "regression"),
     T("citation networks", "Research", "citation network, citation networks, citation graph, co-author network", "citation network, citation graph", "academic, authors", "", "topic", "graph", "classification"),
+    T("fake accounts", "Social sciences", "bot account, bot accounts, fake account, fake accounts, fake profile, fake profiles, social bot, social bots", "fake accounts, social bots, bot detection", "twitter, instagram, followers", "followers, posts, account age", "bot or human", "tabular", "classification", PEOPLE),
     T("social networks", "Social sciences", "social network, community detection, friendship, influencer", "social network, communities, friendships", "users, graph", "", "community", "graph", None, PEOPLE),
     T("university admission", "Education", "graduate admission, college admission, university admission, admission", "admission, university applicants", "test scores, students", "test scores, grades, research", "chance of admission", "tabular", None, PEOPLE),
     # Language
     T("sentiment", "Natural language processing", "sentiment, sentiment analysis, opinion mining, movie review, movie reviews, product review, product reviews, reviews", "sentiment analysis, sentiment, reviews, opinion", "polarity, ratings, positive, negative, tweets", "text", "sentiment, polarity, rating", "text", "classification"),
     T("social media", "Natural language processing", "twitter, tweet, tweets, social media, reddit", "tweets, twitter, social media, reddit", "posts, comments", "text, user, date", "", "text", broad=True),
+    T("language modelling", "Natural language processing", "next-word, next word, word prediction, text prediction, autocomplete, text completion", "language model, text corpus", "wikipedia, books, sentences", "text", "next word", "text", "text_generation"),
+    T("meetings and lectures", "Natural language processing", "meeting transcript, lecture transcript, transcripts, meeting summary, meeting notes", "meeting transcripts, dialogue summarization, conversations", "lectures, meetings", "transcript", "summary", "text", "summarization"),
     T("fake news", "Natural language processing", "fake news, misinformation, disinformation, rumor, fact checking", "fake news, misinformation, fact verification", "news, claims, credibility", "text, source", "label", "text", "classification"),
     T("news", "Natural language processing", "news classification, news article, news, headlines, topic classification", "news articles, news", "headlines, journalism, topics", "text", "category", "text"),
-    T("spam", "Natural language processing", "spam, spam detection, email spam, phishing email", "spam, sms spam", "email", "text", "spam", "text", "classification"),
+    T("spam", "Natural language processing", "spam, spam detection, email spam", "spam, sms spam", "email", "text", "spam", "text", "classification"),
     T("toxic language", "Natural language processing", "hate speech, toxic comment, toxicity detection, offensive language, cyberbullying, abusive", "toxic comments, hate speech, offensive language, toxicity", "comments, moderation, bias", "text", "toxicity", "text", "classification", PEOPLE),
     T("summaries", "Natural language processing", "summarization, summarisation, text summarization, summarizing", "summarization, summaries, abstractive summarization", "articles, documents", "document", "summary", "text", "summarization", broad=True),
     T("translation", "Natural language processing", "translation, machine translation, translate, parallel corpus", "machine translation, parallel corpus, translation", "bilingual, multilingual", "source sentence", "target sentence", "text", "translation", broad=True),
@@ -172,7 +180,7 @@ TOPICS: tuple[Topic, ...] = (
     T("mathematical reasoning", "Education", "math word problem, math problem, mathematical reasoning, mathematics", "math problems, mathematical reasoning", "algebra, exam", "", "answer", "text", "question_answering"),
     # Vision, audio
     T("face recognition", "Computer vision", "face recognition, facial recognition, face detection, facial, face", "face recognition, faces, face images", "celebrity, facial landmarks, attributes", "", "identity", "image", "classification", BIOMETRIC),
-    T("facial emotion", "Computer vision", "facial expression, facial emotion, emotion recognition", "facial expression, emotion recognition", "faces, emotions", "", "emotion", None, "classification", BIOMETRIC),
+    T("facial emotion", "Computer vision", "facial expression, facial emotion, emotion recognition", "facial expression, emotion recognition", "faces, emotions", "", "emotion", "image", "classification", BIOMETRIC),
     T("handwritten digits", "Computer vision", "handwritten digit, handwritten digits, digit recognition, handwritten number", "handwritten digits, mnist, digits", "handwritten characters, ocr", "", "digit", "image", "classification"),
     T("handwriting", "Computer vision", "handwritten character, handwritten letter, handwritten text, handwriting, handwritten, character recognition, letter recognition, ocr", "handwritten characters, handwriting, handwritten letters, alphabets", "ocr, digits", "", "character", "image", "classification"),
     T("object detection", "Computer vision", "object detection, object recognition, bounding box", "object detection, bounding boxes", "coco, pascal voc, images", "", "bounding boxes", "image", "object_detection", broad=True),
@@ -191,7 +199,7 @@ TOPICS: tuple[Topic, ...] = (
     T("movie recommendation", "Recommender systems", "movie recommendation, movie rating, movie ratings, movie", "movie ratings, movielens, movies", "users, items, ratings, reviews", "user, item, timestamp", "rating", "tabular", "recommendation"),
     T("recommendation", "Recommender systems", "recommender system, recommendation system, recommendation engine, recommender, recommendation, collaborative filtering", "recommendation, recommender, user ratings", "users, items, ratings, purchases", "user, item, timestamp", "rating", "tabular", "recommendation", broad=True),
     T("sports", "Sports", "football, cricket, sports, basketball, baseball, soccer, match outcome, player performance", "sports, football, cricket, baseball, basketball", "players, matches, league", "team, player, score", "winner, score", "tabular"),
-    T("games", "Games", "game playing, atari, chess, starcraft", "games, atari, starcraft", "gameplay, reinforcement learning", "", "", None),
+    T("games", "Games", "game playing, video game, video games, computer game, computer games, atari, chess, starcraft", "games, video games, atari, starcraft", "gameplay, reinforcement learning", "", "", None),
     T("titanic survival", "Social sciences", "titanic, survival prediction", "titanic, passenger survival", "passengers", "age, sex, class, fare", "survived", "tabular", "classification"),
 )
 
@@ -199,9 +207,12 @@ DOMAIN_WORDS: dict[str, tuple[str, ...]] = {
     "Healthcare": (
         "medical", "clinical", "hospital", "health", "healthcare", "patients?", "surgery", "disease", "syndrome",
         "disorder", "symptoms?", "blood", "lungs?", "brain", "bones?", "drugs?", "nurs(?:e|ing)", "medicine",
-        "diagnosis", "surgical", "dental", "therapy", "vaccin\\w+", "virus", "infection", "ambulance",
+        "diagnosis", "surgical", "dental", "elderly", "fall detection", "therapy", "vaccin\\w+", "virus", "infection", "ambulance",
     ),
-    "Cybersecurity": ("cyber\\w*", "malicious", "intrusion", "ddos", "botnet", "hack\\w*", "attacks?"),
+    "Cybersecurity": (
+        "cyber\\w*", "malicious", "intrusion", "ddos", "botnet", "hack\\w*", "attacks?", "encrypt\\w*", "cryptograph\\w*",
+        "authentication", "vulnerabilit(?:y|ies)", "penetration testing", "steganograph\\w*",
+    ),
     "Agriculture": ("agricultur\\w*", "farm\\w*", "livestock", "crops?", "harvest", "plants?", "seeds?", "irrigation"),
     "Finance and economics": (
         "finance", "financial", "bank", "banking", "economic", "economics", "market", "investment", "currency",
@@ -221,12 +232,12 @@ DOMAIN_WORDS: dict[str, tuple[str, ...]] = {
         "sustainab\\w+", "pollution",
     ),
     "Energy": ("energy", "electric", "electricity", "power", "solar", "battery"),
-    "Engineering": ("industrial", "manufacturing", "machines?", "machinery", "equipment", "sensors?", "structural"),
+    "Engineering": ("industrial", "manufacturing", "machines?(?! (?:learning|translation|vision))", "machinery", "equipment", "sensors?", "structural"),
     "Software": ("software", "source code", "programming", "bugs?"),
     "Speech and audio": ("audio", "speech", "voice", "sounds?", "acoustic"),
     "Computer vision": ("images?", "visual", "photos?", "vision", "videos?", "camera", "footage", "cnn", "yolo\\w*"),
     "Natural language processing": (
-        "text", "language", "linguistic", "documents?", "nlp", "articles?", "chat ?bot", "comments?", "tweets?",
+        "text", "language", "linguistic", "grammar", "spelling", "documents?", "nlp", "articles?", "chat ?bot", "comments?", "tweets?",
     ),
     "Social sciences": ("social", "political", "survey", "society", "poverty", "countries"),
     "Robotics": ("robot", "robotic", "drones?", "uav"),
@@ -246,6 +257,7 @@ METHOD_PATTERNS: tuple[tuple[str, str | None, str | None], ...] = (
     (r"\b(?:s?arimax?|prophet)\b", "time_series", "forecasting"),
     (r"\b(?:bert|roberta|word2vec|tf-?idf|nlp|(?:large )?language models?|llms?)\b", "text", None),
     (r"\b(?:graph neural networks?|gnns?|graph convolutional(?: networks?)?|gcns?)\b", "graph", None),
+    (r"\b(?:deep )?(?:rl|q-?learning|q-?networks?)\b|\bdqn\b", None, "reinforcement_learning"),
     (r"\b(?:k-?means|dbscan|hierarchical clustering)\b", None, "clustering"),
     (
         r"\b(?:logistic regression|support vector (?:machines?|regression)|decision trees?|naive bayes|"
@@ -260,14 +272,22 @@ METHOD_PATTERNS: tuple[tuple[str, str | None, str | None], ...] = (
 TASK_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\bobject detection\b|\blane detection\b", "object_detection"),
     (r"(?<!customer )(?<!market )(?<!user )(?<!audience )\bsegmentation\b", "image_segmentation"),
-    (r"\b(?:customer|market|user|audience) segmentation\b|\bcluster(?:ing)?\b", "clustering"),
+    (
+        r"\b(?:customer|market|user|audience) segmentation\b|\bcluster(?:ing)?\b|"
+        r"\btopic (?:model(?:l?ing|s)?|extraction|discovery)\b",
+        "clustering",
+    ),
     (r"\bsummari[sz](?:ation|ing|e|er)\b", "summarization"),
     (r"\bmachine translation\b|\btranslat(?:e|ion|ing|or)\b", "translation"),
     (r"\bquestion[- ]answering\b|\breading comprehension\b|\bchat ?bots?\b|\bvirtual assistant\b", "question_answering"),
     (r"\bnamed[- ]entit(?:y|ies)\b|\bentity recognition\b", "named_entity_recognition"),
     (r"\bspeech recognition\b|\bspeech[- ]to[- ]text\b|\btranscription\b", "speech_recognition"),
     (r"\breinforcement learning\b", "reinforcement_learning"),
-    (r"\b(?:text|code|story|poem|caption|documentation) generat(?:ion|or)\b", "text_generation"),
+    (
+        r"\b(?:text|code|story|poem|caption|documentation) generat(?:ion|or)\b|\bparaphrasing\b|\brewriting\b|"
+        r"\bcaptioning\b|\b(?:grammar|grammatical|spelling)(?: and \w+)?(?: error)? correction\b",
+        "text_generation",
+    ),
     (r"\banomal(?:y|ies)\b|\boutlier detection\b|\bintrusion detection\b", "anomaly_detection"),
     (r"\bclassif(?:y|ication|ying|ier)\b|\bsentiment\b|\bdiagnos(?:is|e|ing)\b", "classification"),
     (r"\bforecast(?:ing|s)?\b", "forecasting"),
@@ -291,11 +311,11 @@ EVENT = (
 # Things that have a position in a picture, so "detecting" them usually means drawing a box.
 LOCATED = (
     r"\b(?:potholes?|plates?|pests?|weeds?|pedestrians?|vehicles?|helmets?|masks?|weapons?|defects?|cracks?|"
-    r"objects?|drones?|ships?|text)\b"
+    r"objects?|drones?|ships?|scene text|text(?= (?:detect|locali[sz]|spotting)\w*))\b"
 )
 
 MODALITY_PATTERNS: tuple[tuple[str, str], ...] = (
-    (r"\b(?:videos?|footage|surveillance|cctv)\b", "video"),
+    (r"\b(?:videos?(?! ?games?)|footage|surveillance|cctv)\b", "video"),
     (
         r"\b(?:images?|imagery|photos?|photographs?|pictures?|x-?rays?|mri|ct[- ]scans?|scans|radiographs?|"
         r"mammogra\w+|ultrasound|visual|vision|handwrit\w+|camera|microscop\w+|lesions?)\b",

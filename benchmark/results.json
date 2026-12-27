@@ -115,9 +115,9 @@
         "precision@5_ceiling": 0.6062,
         "recall@10": 0.7972,
         "mrr": 0.9792,
-        "ndcg@10": 0.8472,
+        "ndcg@10": 0.8473,
         "ndcg@10_ci95": [
-          0.7827,
+          0.7829,
           0.907
         ]
       }
@@ -1056,8 +1056,8 @@
         "tfds/clevr:2",
         "tfds/wit_kaggle:0",
         "tfds/gref:0",
-        "tfds/coco_captions:0",
-        "tfds/coco:0"
+        "tfds/trivia_qa:0",
+        "tfds/natural_questions:0"
       ],
       "retrieval_recall": 0.667,
       "retrieved": 66
@@ -1146,7 +1146,7 @@
       "bm25": 0.819,
       "relevance_without_lexicon": 0.819,
       "relevance": 0.642,
-      "suitability": 0.639,
+      "suitability": 0.642,
       "top": [
         "tfds/wit_kaggle:1",
         "tfds/gref:1",

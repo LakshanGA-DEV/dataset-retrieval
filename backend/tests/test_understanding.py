@@ -1,4 +1,5 @@
 import json
+import re
 
 import httpx
 import pytest
@@ -167,3 +168,33 @@ async def test_model_outage_falls_back_to_rules(settings):
     )
     project = await understand(SearchRequest(title="House Price Prediction"), broken)
     assert project.engine == "rules-v1" and project.domain.value == "Real estate"
+
+
+@pytest.mark.parametrize(
+    ("title", "field", "value"),
+    [
+        ("Deep RL for Stock Trading and Portfolio Optimization", "task", "reinforcement_learning"),
+        ("RL-Based Smart Irrigation System", "task", "reinforcement_learning"),
+        ("Deep Q-Network Based Game Playing Agent", "task", "reinforcement_learning"),
+        ("Medical Chatbot for Symptom Checking", "domain", "Healthcare"),
+        ("Medical Chatbot for Symptom Checking", "modality", "text"),
+        ("Phishing Email Detection", "domain", "Cybersecurity"),
+        ("Phishing Email Detection", "modality", "text"),
+        ("Phishing Website Detection", "modality", "tabular"),
+        ("Difficulty Adjustment for Video Games", "domain", "Games"),
+        ("Next-Word Prediction for Mobile Keyboards", "task", "text_generation"),
+        ("Sarcasm Detection in Social Media Text", "task", "classification"),
+        ("Scene Text Detection", "task", "object_detection"),
+        ("User Authentication using Machine Learning", "domain", "Cybersecurity"),
+        ("Machine Failure Prediction", "domain", "Engineering"),
+        ("Named Entity Recognition for Drug Extraction", "modality", "text"),
+        ("Image Captioning using CNN and Transformers", "task", "text_generation"),
+    ],
+)
+def test_titles_as_students_write_them(title, field, value):
+    assert getattr(rule_based(title), field).value == value
+
+
+def test_method_names_do_not_become_search_words():
+    names = {concept.name for concept in rule_based("Deep RL-Based Traffic Signal Control").concepts}
+    assert not any(re.search(r"\brl\b", name) for name in names)

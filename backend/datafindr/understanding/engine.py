@@ -41,6 +41,8 @@ SUPERVISED = {
     "speech_recognition",
     "question_answering",
 }
+# Named tasks that always work on written language, whatever the subject is.
+WRITTEN = {"named_entity_recognition", "summarization", "translation", "question_answering"}
 # Words that name the kind of data, not its subject.
 DATA_WORDS = {
     "image",
@@ -119,6 +121,15 @@ def _match_topics(words: list[str]) -> list[tuple[Topic, str, int]]:
     return sorted(chosen, key=lambda item: item[0].broad)
 
 
+def _named_domain(title: str) -> tuple[str, str] | None:
+    """The research area a word of the title belongs to, for subjects that match no specific topic."""
+    lowered = fold(title).lower()
+    for domain, cues in DOMAIN_WORDS.items():
+        if hit := re.search(rf"\b(?:{'|'.join(cues)})\b", lowered):
+            return domain, hit[0]
+    return None
+
+
 def rule_based(title: str, description: str | None = None) -> Understanding:
     text = f"{title}. {description or ''}".strip()
     lowered = fold(text).lower()
@@ -193,14 +204,9 @@ def rule_based(title: str, description: str | None = None) -> Understanding:
             result.sensitivity = Attribute(
                 value=main.sensitive, confidence="inferred", evidence=f"topic: {main.name}"
             )
-    else:
-        for domain, cues in DOMAIN_WORDS.items():
-            hit = re.search(rf"\b(?:{'|'.join(cues)})\b", fold(title).lower())
-            if hit:
-                result.domain = Attribute(
-                    value=domain, confidence="inferred", evidence=f"“{hit[0]}” in the title"
-                )
-                break
+    # "Medical chatbot" belongs to medicine: a chatbot only says what is built.
+    if (not main or main.broad) and (hit := _named_domain(title)):
+        result.domain = Attribute(value=hit[0], confidence="inferred", evidence=f"“{hit[1]}” in the title")
 
     plain = _without_methods(lowered)[0]
     _infer_task(result, subject.lower(), plain, topics, method_task)
@@ -348,6 +354,8 @@ def _infer_modality(
             return set_to(modality, "stated", f"“{match[0]}” in the {label}")
         if method_modality and method_modality != "text":
             return set_to(method_modality, "inferred", "implied by the method")
+        if result.task.value in WRITTEN and result.task.confidence == "stated":
+            return set_to("text", "inferred", "implied by task")
         if result.task.value == "recommendation":
             return set_to("tabular", "inferred", "recommendations are learned from ratings and purchases")
         if usual:
