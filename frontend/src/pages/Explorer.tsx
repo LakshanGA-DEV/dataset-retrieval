@@ -1,6 +1,6 @@
-import { Search as SearchIcon } from "lucide-react";
+import { FileCheck2, Search as SearchIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { Bars } from "../components/charts";
 import { DatasetCard, PickBox } from "../components/dataset";
@@ -36,7 +36,8 @@ export default function Explorer() {
     Object.entries(values).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, value]) => ({ label: label(k), value }));
   return (
     <div className="page">
-      <header className="page__head"><div><h1>Explorer</h1><p>Every dataset that searches on this server have discovered so far.</p></div></header>
+      <header className="page__head"><div><h1>Explorer</h1><p>Every dataset that searches on this server have discovered so far.</p></div>
+        <Link className="button button--quiet" to="/check"><FileCheck2 size={18} aria-hidden="true" />Check your own file</Link></header>
       <div className="split">
         <div>
           <div className="explorer-bar">

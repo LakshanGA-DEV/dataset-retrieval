@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { bytes, licenseLabel, number, plural } from "../format";
 import { Bars, Histogram } from "./charts";
+import { Relationships } from "./quality";
 import { Popover, ScoreRing } from "./ui";
+import type { Profile } from "../api";
 
 describe("ScoreRing", () => {
   it("names what it measures", () => {
@@ -40,6 +42,27 @@ describe("charts", () => {
   it("show counts and shares", () => {
     render(<Bars unit="Rows" total={200} data={[{ label: "yes", value: 50 }]} />);
     expect(screen.getByRole("row", { name: /yes.*50\s*25\.0%/ })).toBeInTheDocument();
+  });
+});
+
+describe("Relationships", () => {
+  const profile = (extra: object) => ({ sha256: "x", target_column: "survived", relations: { rows: 90, sampled: false, left_out: 1,
+    columns: ["age", "survived", "alive", "empty"], values: [[null, 0.2, 0.3, null], [0.2, null, 0.99, null], [0.3, 0.99, null, null], [null, null, null, null]] }, ...extra }) as unknown as Profile;
+  it("starts with the column to predict and warns about a column that repeats it", () => {
+    render(<Relationships profile={profile({})} />);
+    expect(screen.getByRole("combobox", { name: "Column (the one to predict)" })).toHaveValue("survived");
+    expect(screen.getByText(/alive almost repeats “survived”/)).toBeInTheDocument();
+    expect(screen.getByText(/One column is left out/)).toBeInTheDocument();
+  });
+  it("starts with the strongest relation when the target is unknown", async () => {
+    render(<Relationships profile={profile({ target_column: null })} />);
+    expect(screen.getByRole("combobox", { name: "Column" })).toHaveValue("survived");
+    await userEvent.selectOptions(screen.getByRole("combobox"), "empty");
+    expect(screen.getByText(/too few complete rows/)).toBeInTheDocument();
+  });
+  it("shows nothing for an inspection made before relations existed", () => {
+    const { container } = render(<Relationships profile={profile({ relations: undefined })} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
 

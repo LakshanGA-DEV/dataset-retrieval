@@ -1,13 +1,13 @@
-import { ArrowLeft, Download, ExternalLink, Microscope, Quote } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Microscope, Quote, Shapes } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { api, type Column, type DatasetView, type Job, type Profile } from "../api";
-import { Bars, Histogram } from "../components/charts";
+import { api, type DatasetView, type Job, type SimilarDataset } from "../api";
 import { LoadInPython } from "../components/code";
 import { DownloadButton, InspectedBadge, PickBox, Pills, SaveButton } from "../components/dataset";
 import { Artwork, ProviderMark } from "../components/marks";
+import { Quality } from "../components/quality";
 import { Choice, Meter, ScoreRing, State } from "../components/ui";
-import { bytes, date, dateTime, figure, licenseLabel, number, percent, title, words } from "../format";
+import { bytes, date, dateTime, licenseLabel, number, percent, title } from "../format";
 import { useLoad, useShared, useTitle } from "../state";
 
 const ACCESS: Record<string, string> = { direct: "Direct download", metadata_only: "Metadata only, files on the source page", auth_required: "Needs an account or accepted terms", restricted: "Restricted", unverified: "Download link not checked" };
@@ -50,48 +50,6 @@ function Suitability({ view }: { view: DatasetView }) {
   );
 }
 
-function ColumnCard({ column, rows }: { column: Column; rows: number }) {
-  const stats = column.stats;
-  return (
-    <article className="column"><header><h4>{column.name}</h4><span className="tag">{words(column.type)}</span></header>
-      <p className="muted">{column.missing ? `${number(column.missing)} missing (${percent(column.missing_share, 1)})` : "No missing values"}, {number(column.unique)} unique{column.outliers ? `, ${number(column.outliers)} outliers (IQR rule)` : ""}</p>
-      {column.histogram.length > 0 ? <Histogram data={column.histogram} name={column.name} />
-        : column.top_values.length > 0 ? <Bars unit="Rows" total={rows} data={column.top_values.slice(0, 5).map((v) => ({ label: String(v.value), value: v.count }))} /> : null}
-      {stats?.mean !== undefined && <p className="column__stats">mean {figure(stats.mean)}, median {figure(stats.median)}, sd {figure(stats.std)}</p>}
-      {column.issues.length > 0 && <p className="column__issues">{column.issues.map(words).join(", ")}</p>}
-    </article>
-  );
-}
-
-function Quality({ profile, provider, preprocessing }: { profile: Profile; provider: number | null; preprocessing: { step: string; why: string }[] }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? profile.columns : profile.columns.slice(0, 9);
-  const differs = provider !== null && profile.verified_rows !== null && provider !== profile.verified_rows;
-  return (
-    <>
-      <section className="panel panel--plain"><h2>Inspection</h2>
-        <p>{profile.level === "full" ? "The whole file was read." : "Only part of the data was read, so totals are not final."} {profile.file_name}{profile.member && `, ${profile.member}`}, {bytes(profile.file_bytes)}, {dateTime(profile.inspected_at)}.</p>
-        {profile.warnings.map((w) => <p className="note note--warn" key={w}>{w}</p>)}
-        {differs && <p className="note note--warn">The source states {number(provider)} records, but the file has {number(profile.verified_rows!)}.</p>}
-        <dl className="totals totals--four"><div><dt>{profile.format === "images" ? "Pictures" : profile.verified_rows === null ? "Rows read" : "Rows, verified"}</dt><dd>{number(profile.rows)}</dd></div><div><dt>Columns</dt><dd>{number(profile.column_count)}</dd></div>
-          <div><dt>Missing cells</dt><dd>{percent(profile.missing_cells / Math.max(1, profile.rows * profile.column_count), 1)}</dd></div><div><dt>Duplicate rows</dt><dd>{number(profile.duplicate_rows)}</dd></div></dl>
-        {profile.balance && <div className="balance"><h3>Class balance of “{profile.balance.column}”</h3><Bars unit="Rows" total={profile.rows} data={profile.balance.classes.map((c) => ({ label: String(c.value), value: c.count }))} />
-          <p className="muted">The largest class has {profile.balance.ratio.toFixed(1)} times as many rows as the smallest.</p></div>}
-        {profile.columns.some((c) => c.missing) && <div className="balance"><h3>Missing values by column</h3><Bars unit="Missing" total={profile.rows} tone="violet" data={profile.columns.filter((c) => c.missing).sort((a, b) => b.missing - a.missing).slice(0, 10).map((c) => ({ label: c.name, value: c.missing }))} /></div>}
-        <p className="fingerprint">SHA-256 <code>{profile.sha256}</code></p>
-      </section>
-      <section className="panel panel--plain"><h2>Preview</h2>
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be reachable by keyboard */}
-        <div className="table-wrap preview" tabIndex={0} role="region" aria-label="Sample rows"><table><thead><tr>{profile.preview.columns.map((c, i) => <th key={`${c}${i}`} scope="col">{c}</th>)}</tr></thead>
-          <tbody>{profile.preview.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c} className={cell === null ? "is-unknown" : typeof cell === "number" ? "is-number" : ""}>{cell === null ? "missing" : String(cell)}</td>)}</tr>)}</tbody></table></div>
-        <p className="muted">First {profile.preview.rows.length} rows of the file.</p></section>
-      <section className="panel panel--plain"><h2>Columns</h2><div className="column-grid">{shown.map((c, i) => <ColumnCard key={`${c.name}${i}`} column={c} rows={profile.rows} />)}</div>
-        {profile.columns.length > 9 && <button type="button" className="button button--quiet" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${profile.columns.length} columns`}</button>}</section>
-      {preprocessing.length > 0 && <section className="panel panel--plain"><h2>Suggested preparation</h2><ol className="steps">{preprocessing.map((s) => <li key={s.step}><strong>{s.step}</strong> {s.why}</li>)}</ol><p className="muted">These are suggestions. DataFindr never changes the data.</p></section>}
-    </>
-  );
-}
-
 function InspectPanel({ view, onDone }: { view: DatasetView; onDone: () => void }) {
   const { notify, bumpActivity } = useShared();
   const [job, setJob] = useState<Job | null>(view.job);
@@ -124,6 +82,17 @@ function InspectPanel({ view, onDone }: { view: DatasetView; onDone: () => void 
   );
 }
 
+function Similar({ datasets, searchId }: { datasets: SimilarDataset[]; searchId: string | null }) {
+  if (!datasets.length) return null;
+  return (
+    <section className="panel panel--plain" aria-labelledby="similar"><h2 id="similar"><Shapes size={23} aria-hidden="true" />Similar datasets</h2>
+      <ul className="similar">{datasets.map((d) => (
+        <li key={d.id}><ProviderMark id={d.provider} size={22} /><span><Link to={`/dataset/${d.id}${searchId ? `?search=${searchId}` : ""}`}>{d.name}</Link>
+          <small>{d.provider_label}{d.rows !== null && `, ${number(d.rows)} rows`}{d.modality && `, ${title(d.modality).toLowerCase()}`}</small></span></li>))}</ul>
+      <p className="muted">These share subject words with this dataset. They are not ranked for your project.</p></section>
+  );
+}
+
 export default function Dataset() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
@@ -145,13 +114,14 @@ export default function Dataset() {
         <div>
           <Suitability view={view} />
           {view.profile && <Quality profile={view.profile} provider={d.provider_rows} preprocessing={view.explanation?.preprocessing ?? []} />}
-          <LoadInPython examples={view.loading_code} />
+          <LoadInPython examples={view.loading_code} notebook={`/api/datasets/${d.id}/notebook${searchId ? `?search_id=${searchId}` : ""}`} />
           <section className="panel panel--plain"><h2>About this dataset</h2><p className="prose">{d.description ?? "The publisher gives no description."}</p>{d.tags.length > 0 && <p className="queries">{d.tags.slice(0, 14).map((t) => <code key={t}>{t}</code>)}</p>}</section>
           {!view.profile && d.features.length > 0 && <section className="panel panel--plain"><h2>Columns listed by the source</h2><div className="table-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Type</th><th>Description</th></tr></thead>
             <tbody>{d.features.slice(0, 60).map((f) => <tr key={f.name}><th scope="row">{f.name}</th><td>{f.role}</td><td>{f.type ?? ""}</td><td>{f.description ?? ""}</td></tr>)}</tbody></table></div></section>}
         </div>
         <aside className="side" aria-label="Dataset facts">
           <InspectPanel key={view.job?.id ?? "none"} view={view} onDone={reload} />
+          <Similar datasets={view.similar} searchId={searchId} />
           <section className="panel panel--plain"><h2>Licence and access</h2><Facts rows={[["Licence", link(d.license.url, licenseLabel(d.license)) ?? licenseLabel(d.license)], ["Access", ACCESS[d.access]], ["Files", d.files.length ? `${number(d.files.length)}, ${d.formats.map((f) => f.toUpperCase()).join(", ") || "format not stated"}` : null], ["Size", d.size_bytes ? bytes(d.size_bytes) : null]]} />
             <p className="muted">The licence belongs to the publisher. DataFindr links to the data and does not re-host it.</p></section>
           <section className="panel panel--plain"><h2>Metadata</h2><Facts rows={[["Tasks", d.tasks.map(title).join(", ")], ["Target", d.target], ["Domain", d.domain], ["Place", d.geography], ["Period", d.time_coverage], ["Published", d.published_at && date(d.published_at)], ["Updated", d.updated_at && date(d.updated_at)]]} /></section>

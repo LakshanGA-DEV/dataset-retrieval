@@ -11,6 +11,7 @@ const Collections = lazy(() => import("./pages/Collections"));
 const Compare = lazy(() => import("./pages/Compare"));
 const History = lazy(() => import("./pages/History"));
 const Dataset = lazy(() => import("./pages/Dataset"));
+const CheckFile = lazy(() => import("./pages/CheckFile"));
 
 function NotFound() {
   useTitle("Page not found");
@@ -41,6 +42,7 @@ export function App() {
               <Route path="/compare" element={<Compare />} />
               <Route path="/history" element={<History />} />
               <Route path="/dataset/:id" element={<Dataset />} />
+              <Route path="/check" element={<CheckFile />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

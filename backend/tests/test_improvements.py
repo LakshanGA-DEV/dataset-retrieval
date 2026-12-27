@@ -130,6 +130,15 @@ def test_a_curved_relation_counts_and_the_answer_is_flagged():
     assert "minutes and charge" in advice["Keep one of each repeated pair"]
 
 
+def test_number_codes_are_compared_as_categories_too():
+    rng = np.random.default_rng(5)
+    years = rng.integers(1, 17, 3000)
+    codes = rng.permutation(17)[years]
+    table = profile_frame(pd.DataFrame({"years": years, "code": codes, "other": rng.integers(0, 40, 3000)}))
+    assert strength(table["relations"], "years", "code") > 0.97
+    assert strength(table["relations"], "years", "other") < 0.15
+
+
 def test_relations_survive_odd_tables():
     assert relations(pd.DataFrame({"a": [1]}), [profile_column("a", pd.Series([1]))]) is None
     odd = pd.DataFrame(
@@ -310,3 +319,55 @@ def test_the_number_of_strong_matches_follows_an_inspection(client, finished):
         search.insights = {**search.insights, "strong": 999}
         rescore_dataset(session, dataset)
         assert search.insights["strong"] < 999
+
+
+# ---------------------------------------------------------------- numbers written as text
+@pytest.mark.parametrize(
+    ("values", "expected", "issue"),
+    [
+        (["1,5", "2,25", "10,0"], [1.5, 2.25, 10.0], "decimal_comma"),
+        (["1,500", "2", "12,34,567"], [1500, 2, 1234567], "numbers_as_text"),
+        (["1,234,567.5", "3.5"], [1234567.5, 3.5], "numbers_as_text"),
+        (["-0,125", "1,500"], [-0.125, 1.5], "decimal_comma"),
+    ],
+)
+def test_commas_in_numbers(values, expected, issue):
+    column = profile_column("x", pd.Series(values * 5))
+    assert column["issues"] == [issue]
+    assert column["stats"]["max"] == max(expected) and column["stats"]["min"] == min(expected)
+
+
+def test_lists_of_numbers_are_not_numbers():
+    column = profile_column("tags", pd.Series(["1,2,3", "4,5", "1,2,3,4"] * 5))
+    assert column["type"] == "categorical"
+
+
+def test_european_file_from_end_to_end(client):
+    # The layout of the UCI air quality table: semicolons, decimal commas and -200 for "unknown".
+    lines = [
+        "CO;T;RH",
+        *(f"{i % 9},{i % 10};{10 + i % 20},5;{'-200' if i % 25 == 0 else 40 + i % 30}" for i in range(200)),
+    ]
+    answer = client.post("/api/check", files={"file": ("air.csv", "\n".join(lines))}).json()
+    co, _, humidity = answer["profile"]["columns"]
+    assert co["type"] == "float" and co["stats"]["max"] == 8.9
+    assert humidity["code_for_unknown"] == -200
+    assert "Read decimal commas as decimal points" in {step["step"] for step in answer["preprocessing"]}
+
+
+def test_a_letter_is_pointed_out(client):
+    answer = client.post(
+        "/api/check", files={"file": ("a.txt", "Dear all\nThis is a letter.\nIt ends here.\n")}
+    )
+    assert "Only one column" in answer.json()["profile"]["warnings"][0]
+
+
+def test_decimal_commas_in_a_notebook_are_converted():
+    frame = pd.DataFrame({"T": ["1,5", "2,5", "3,25"] * 20, "target": [0, 1, 1] * 20})
+    record = rec("Air", target="target", modalities=["tabular"])
+    record.files = [DatasetFile(name="t.csv", url="https://zenodo.org/t.csv", format="csv")]
+    record.access = "direct"
+    code = cells(starter_notebook(record, "Zenodo", None, profile_frame(frame)))
+    line = next(text for text in code if '.str.replace(",", ".")' in text)
+    exec(line, {"frame": frame, "pd": pd})
+    assert frame["T"].max() == 3.25

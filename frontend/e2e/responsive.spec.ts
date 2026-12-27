@@ -9,7 +9,7 @@ test("no page scrolls sideways and the main actions stay reachable", async ({ pa
   await expect(page.locator(".card--detailed").first()).toBeVisible();
   const results = page.url();
   const dataset = await page.locator(".card h3 a").first().getAttribute("href");
-  for (const url of [search, results, dataset!, "/explorer", "/collections", "/compare", "/history"]) {
+  for (const url of [search, results, dataset!, "/explorer", "/check", "/collections", "/compare", "/history"]) {
     await page.goto(url);
     await page.waitForTimeout(400);
     const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);

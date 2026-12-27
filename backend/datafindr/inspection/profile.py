@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .numbers import to_numbers
 from .readers import PLACEHOLDERS
 from .relations import relations
 
@@ -69,10 +70,10 @@ def _kind(series: pd.Series, present: pd.Series) -> tuple[str, pd.Series, list[s
     if not sample.map(lambda v: isinstance(v, (str, int, float, bool))).all():
         return "nested", present, issues
     text = present.astype(str).str.strip()
-    numbers = pd.to_numeric(text.str.replace(",", "", regex=False), errors="coerce")
+    numbers, decimal_comma = to_numbers(text)
     share = float(numbers.notna().mean())
     if share == 1:
-        issues.append("numbers_as_text")
+        issues.append("decimal_comma" if decimal_comma else "numbers_as_text")
         return "integer" if bool((numbers % 1 == 0).all()) else "float", numbers, issues
     if 0.5 <= share < 1:
         issues.append("mixed_types")
@@ -119,13 +120,15 @@ def _without_placeholders(series: pd.Series) -> tuple[pd.Series, dict[str, int]]
 
 def _sentinel(numbers: pd.Series) -> float | None:
     """A code such as -999 that stands for "unknown": repeated, extreme and far from everything else."""
-    for code in (-9999.0, -999.0, -99.0, 9999.0, 99999.0, 999999.0):
+    for code in (-9999.0, -999.0, -200.0, -99.0, 9999.0, 99999.0, 999999.0):
         hits = int((numbers == code).sum())
         rest = numbers[numbers != code]
         if hits < 2 or len(rest) < 10:
             continue
         low, high = float(rest.quantile(0.01)), float(rest.quantile(0.99))
         spread = max(high - low, 1.0)
+        if code < 0 <= float(rest.min()):
+            return code  # the only negative value of a column that is never negative otherwise
         if code < low - 3 * spread or code > high + 3 * spread:
             return code
     return None
@@ -200,6 +203,13 @@ def profile_column(name: str, series: pd.Series) -> dict[str, Any]:
         counts = present.astype(str).value_counts().head(10)
         out["top_values"] = [{"value": clean(v), "count": int(c)} for v, c in counts.items()]
     return out
+
+
+def one_text_column(columns: list[dict[str, Any]], kind: str) -> str | None:
+    """A letter or a program also reads as a table with one column, so say that something may be wrong."""
+    if kind != "csv" or len(columns) != 1 or columns[0]["type"] in {"integer", "float", "datetime"}:
+        return None
+    return "Only one column of text was found. Check that this is a table and how its columns are separated."
 
 
 def _relations(frame: pd.DataFrame, columns: list[dict[str, Any]]) -> dict[str, Any] | None:

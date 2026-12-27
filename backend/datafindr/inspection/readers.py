@@ -76,7 +76,7 @@ def sniff(head: bytes, name: str) -> str:
         head = head[: len(head) // 2 * 2].decode("utf-16", errors="replace").encode()
     text = head.lstrip(b"\xef\xbb\xbf \t\r\n")
     if re.match(rb"(?i)<(!doctype|html|\?xml)", text):
-        raise ReadError("The link returned a web page instead of a data file.")
+        raise ReadError("This is a web page, not a data file.")
     if b"\x00" in head:
         raise ReadError("This looks like a binary file that cannot be inspected.")
     lowered = name.lower()

@@ -87,8 +87,12 @@ def _cleaning(profile: dict[str, Any] | None) -> str:
             lines.append(
                 f"frame[{name}] = frame[{name}].mask(frame[{name}].astype(str).str.strip().isin({wanted}))"
             )
-            if column["type"] in {"integer", "float"}:
+            if column["type"] in {"integer", "float"} and "decimal_comma" not in column["issues"]:
                 lines.append(f'frame[{name}] = pd.to_numeric(frame[{name}], errors="coerce")')
+        if "decimal_comma" in column["issues"]:
+            lines.append(
+                f'frame[{name}] = pd.to_numeric(frame[{name}].astype(str).str.replace(",", "."), errors="coerce")'
+            )
         if (code := column.get("code_for_unknown")) is not None:
             lines.append(
                 f"# {name} repeats {code:g}, which may mean “unknown”. Check the documentation, then use:"

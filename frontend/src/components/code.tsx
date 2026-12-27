@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, NotebookPen } from "lucide-react";
 import { useState } from "react";
 import type { LoadingCode } from "../api";
 import { useShared } from "../state";
@@ -16,7 +16,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     {done ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}{done ? "Copied" : "Copy"}</button>;
 }
 
-export function LoadInPython({ examples }: { examples: LoadingCode[] }) {
+export function LoadInPython({ examples, notebook }: { examples: LoadingCode[]; notebook: string }) {
   const [index, setIndex] = useState(0);
   const chosen = examples[index] ?? examples[0];
   if (!chosen) return null;
@@ -29,6 +29,8 @@ export function LoadInPython({ examples }: { examples: LoadingCode[] }) {
       )}
       <div className="code"><header><span>Install</span><CopyButton text={chosen.install} label="Copy the install command" /></header><pre><code>{chosen.install}</code></pre></div>
       <div className="code"><header><span>{chosen.title}</span><CopyButton text={chosen.code} label="Copy the code" /></header><pre><code>{chosen.code}</code></pre></div>
+      <div className="starter"><a className="button button--quiet" href={notebook} download><NotebookPen size={17} aria-hidden="true" />Starter notebook</a>
+        <p className="muted">A Jupyter notebook that loads this data, checks it, splits it safely and trains a first baseline.</p></div>
       <p className="muted">The data comes from the library or its publisher, not from DataFindr. Check the licence before you reuse it.</p>
     </section>
   );

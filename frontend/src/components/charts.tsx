@@ -21,23 +21,48 @@ export function Histogram({ data, name }: { data: { from: number; to: number; co
   );
 }
 
-export function Bars({ data, unit, total, tone = "teal" }: {
-  data: { label: string; value: number }[]; unit: string; total?: number; tone?: "teal" | "violet";
+export function Bars({ data, unit, total, tone = "teal", show = number }: {
+  data: { label: string; value: number }[]; unit: string; total?: number; tone?: "teal" | "violet"; show?: (value: number) => string;
 }) {
   const top = Math.max(...data.map((row) => row.value), 1);
   return (
     <table className={`bars bars--${tone}`}>
-      <thead className="sr-only"><tr><th>Value</th><th>{unit}</th></tr></thead>
+      <colgroup><col className="bars__name" /><col /><col className="bars__number" /></colgroup>
+      <thead className="sr-only"><tr><th>Value</th><td /><th>{unit}</th></tr></thead>
       <tbody>
         {data.map((row) => (
           <tr key={row.label}>
             <th scope="row" title={row.label}>{row.label}</th>
             <td><span className="bars__track"><span style={{ width: `${(row.value / top) * 100}%` }} /></span></td>
-            <td className="bars__value">{number(row.value)}{total ? <small> {((row.value / total) * 100).toFixed(1)}%</small> : null}</td>
+            <td className="bars__value">{show(row.value)}{total ? <small> {((row.value / total) * 100).toFixed(1)}%</small> : null}</td>
           </tr>
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Strength of the relation between each pair of columns. Every cell holds its value as text. */
+export function RelationTable({ columns, values }: { columns: string[]; values: (number | null)[][] }) {
+  return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be reachable by keyboard
+    <div className="table-wrap relation-table" tabIndex={0} role="region" aria-label="Strength of the relation between all columns">
+      <table>
+        <thead><tr><td />{columns.map((name, i) => <th key={i} scope="col"><span title={name}>{name}</span></th>)}</tr></thead>
+        <tbody>
+          {columns.map((name, r) => (
+            <tr key={r}><th scope="row" title={name}>{name}</th>
+              {columns.map((other, c) => {
+                const value = values[r]?.[c] ?? null;
+                if (r === c) return <td key={c} className="relation-table__same"><span className="sr-only">same column</span></td>;
+                return <td key={c} title={`${name} and ${other}: ${value === null ? "cannot be compared" : value.toFixed(2)}`}
+                  style={value === null ? undefined : { background: `rgb(56 240 208 / ${(value * 46).toFixed(0)}%)` }}>{value === null ? "–" : value.toFixed(2)}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

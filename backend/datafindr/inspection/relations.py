@@ -5,6 +5,9 @@
 * two categories: Cramer's V with the usual correction for small samples.
 * a category and a number: the correlation ratio on ranks, corrected for the number of groups.
 
+Whole numbers with few different values are often codes, such as 9 for "bachelor". Their order may mean
+nothing, so they are compared both as numbers and as categories, and the stronger result counts.
+
 A strong relation is not a cause. Missing values are left out pair by pair.
 """
 
@@ -13,6 +16,8 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+
+from .numbers import to_numbers
 
 MAX_COLUMNS = 30
 MAX_ROWS = 20_000
@@ -80,15 +85,13 @@ def relations(frame: pd.DataFrame, columns: list[dict[str, Any]]) -> dict[str, A
             series = series.mask(text.isin([*marks, ""]))
         if column["type"] in {"integer", "float"}:
             if not pd.api.types.is_numeric_dtype(series):
-                series = pd.to_numeric(
-                    series.astype("string").str.replace(",", "", regex=False), errors="coerce"
-                )
+                series, _ = to_numbers(series)
             series = series.astype(float).replace([np.inf, -np.inf], np.nan)
             code = column.get("code_for_unknown")
             if code is not None:
                 series = series.mask(series == code)
-            # Two or three whole numbers are usually codes for classes, for which an order means little.
-            kind = "group" if column["type"] == "integer" and 2 < column["unique"] <= 10 else "number"
+            code_like = column["type"] == "integer" and 2 < column["unique"] <= MAX_GROUPS
+            kind = "either" if code_like else "number"
         elif column["type"] == "datetime":
             dates = pd.to_datetime(series.astype(str), errors="coerce", format="mixed", utc=True)
             series = dates.map(lambda value: value.timestamp() if pd.notna(value) else np.nan).astype(float)
@@ -109,14 +112,16 @@ def relations(frame: pd.DataFrame, columns: list[dict[str, Any]]) -> dict[str, A
             if both.sum() < MIN_PAIRS:
                 continue
             left, right = a[both], b[both]
-            if kind_a == kind_b == "number":
-                strength = _spearman(left.to_numpy(dtype=float), right.to_numpy(dtype=float))
-            elif kind_a == kind_b:
-                strength = _cramer(_codes(left), _codes(right))
-            elif kind_a == "group":
-                strength = _ratio(_codes(left), right.to_numpy(dtype=float))
-            else:
-                strength = _ratio(_codes(right), left.to_numpy(dtype=float))
+            found: list[float | None] = []
+            if kind_a != "group" and kind_b != "group":
+                found.append(_spearman(left.to_numpy(dtype=float), right.to_numpy(dtype=float)))
+            if kind_a != "number" and kind_b != "number":
+                found.append(_cramer(_codes(left), _codes(right)))
+            if kind_a != "number" and kind_b != "group":
+                found.append(_ratio(_codes(left), right.to_numpy(dtype=float)))
+            if kind_b != "number" and kind_a != "group":
+                found.append(_ratio(_codes(right), left.to_numpy(dtype=float)))
+            strength = max((value for value in found if value is not None), default=None)
             if strength is not None and math.isfinite(strength):
                 values[i][j] = values[j][i] = round(strength, 3)
     return {

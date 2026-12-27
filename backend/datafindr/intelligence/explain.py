@@ -130,6 +130,12 @@ def preprocessing(
             f"{listed}: this value repeats and lies far from all others.",
         )
 
+    commas = [c for c in columns if "decimal_comma" in c["issues"]]
+    if commas:
+        add(
+            "Read decimal commas as decimal points",
+            f'{names(commas)} write numbers like 1,5. With pandas, use decimal="," when you load the file.',
+        )
     if profile["duplicate_rows"]:
         add(
             "Review duplicate rows",

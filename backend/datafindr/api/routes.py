@@ -515,6 +515,7 @@ def read_dataset(
             {
                 "id": other.id,
                 "name": other.name,
+                "provider": other.provider,
                 "provider_label": app.registry.label(other.provider),
                 "rows": other.rows,
                 "modality": other.modality,
