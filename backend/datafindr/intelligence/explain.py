@@ -74,7 +74,7 @@ def explain(
         "weaknesses": weaknesses[:5],
         "limitations": list(dict.fromkeys(limits))[:6],
         "use_cases": use_cases(record),
-        "preprocessing": preprocessing(project, profile),
+        "preprocessing": preprocessing(project, profile, record.target),
         "models": model_candidates(project, record, profile),
         "assumptions": list(dict.fromkeys(a for d in evaluation.dimensions for a in d.assumptions)),
     }
@@ -89,7 +89,9 @@ def use_cases(record: DatasetRecord) -> list[str]:
     return cases[:5]
 
 
-def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> list[dict[str, str]]:
+def preprocessing(
+    project: Understanding | None, profile: dict[str, Any] | None, declared: str | None = None
+) -> list[dict[str, str]]:
     """Suggestions only; the app never changes data. Empty until a file has been inspected."""
     if not profile:
         return []
@@ -104,6 +106,29 @@ def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> lis
 
     def names(items: list[dict]) -> str:
         return ", ".join(c["name"] for c in items[:4]) + (" and others" if len(items) > 4 else "")
+
+    target = target_column(project, profile, declared)
+    suspects = [name for name, value in related_columns(profile, target or "") if value >= GIVES_AWAY]
+    if suspects:
+        add(
+            "Check columns that may give the answer away",
+            f"{', '.join(suspects[:4])} almost determines “{target}”. If it is only known afterwards, "
+            "leave it out, or the results will look far better than they are.",
+        )
+    hidden = [c for c in columns if c.get("placeholders")]
+    if hidden:
+        marks = sorted({mark for c in hidden for mark in c["placeholders"]})
+        add(
+            "Turn hidden gaps into missing values",
+            f"{names(hidden)} mark unknown values with {', '.join(f'“{mark}”' for mark in marks[:3])}.",
+        )
+    coded = [c for c in columns if c.get("code_for_unknown") is not None]
+    if coded:
+        listed = ", ".join(f"{c['name']} ({c['code_for_unknown']:g})" for c in coded[:4])
+        add(
+            "Check codes that may mean “unknown”",
+            f"{listed}: this value repeats and lies far from all others.",
+        )
 
     if profile["duplicate_rows"]:
         add(
@@ -132,6 +157,13 @@ def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> lis
     labels = [c for c in columns if c["type"] in {"categorical", "boolean"}]
     if labels:
         add("Encode categories", f"{names(labels)} are categorical.")
+    repeats = repeated_columns(profile, target)
+    if repeats:
+        shown = ", ".join(f"{a} and {b}" for a, b in repeats[:3])
+        add(
+            "Keep one of each repeated pair",
+            f"{shown} carry almost the same information, which makes linear models unstable.",
+        )
     ids = [c for c in columns if c["type"] == "identifier"]
     if ids:
         add("Exclude identifiers from the features", f"{names(ids)} are unique per row.")
@@ -143,14 +175,16 @@ def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> lis
             "Ranges differ by more than 100 times, which matters for linear "
             "models, SVMs, k-NN and neural networks.",
         )
-    balance = target_balance(project, profile)
+    balance = target_balance(project, profile, declared)
     if balance and balance["ratio"] > 3:
         add(
             "Handle class imbalance",
             f"The largest class of “{balance['column']}” is "
             f"{balance['ratio']:.1f} times the smallest. Use stratified splits and suitable metrics.",
         )
-    ordered = project.task.value == "forecasting" or any(c["type"] == "datetime" for c in columns)
+    ordered = (project and project.task.value == "forecasting") or any(
+        c["type"] == "datetime" for c in columns
+    )
     add(
         "Split before fitting",
         "Use a time-ordered split so the future never leaks into training."
@@ -160,7 +194,7 @@ def preprocessing(project: Understanding, profile: dict[str, Any] | None) -> lis
     return steps
 
 
-def _image_steps(project: Understanding, profile: dict[str, Any]) -> list[dict[str, str]]:
+def _image_steps(project: Understanding | None, profile: dict[str, Any]) -> list[dict[str, str]]:
     columns = {c["name"]: c for c in profile["columns"]}
     steps = []
     if profile["duplicate_rows"]:
@@ -178,6 +212,49 @@ def _image_steps(project: Understanding, profile: dict[str, Any]) -> list[dict[s
         steps.append({"step": "Handle class imbalance", "why": why})
     why = "Keep pictures of the same person, place or object in one split, so no near-copy leaks."
     return [*steps, {"step": "Split before training", "why": why}]
+
+
+def target_column(
+    project: Understanding | None, profile: dict[str, Any], declared: str | None = None
+) -> str | None:
+    """The column to predict: the declared target, or the one named like the project's target."""
+    from ..text import tokens
+
+    names = [column["name"] for column in profile["columns"]]
+    listed = {name.strip().lower() for name in (declared or "").split(",") if name.strip()}
+    if match := next((name for name in names if name.lower() in listed), None):
+        return match
+    wanted = set(tokens(str(project.target.value))) if project and project.target.value else set()
+    if not wanted:
+        return None
+    return next((name for name in names if wanted <= set(tokens(name.replace("_", " ")))), None)
+
+
+GIVES_AWAY = 0.97
+
+
+def related_columns(profile: dict[str, Any], name: str) -> list[tuple[str, float]]:
+    """Columns that go together with `name`, the strongest first."""
+    table = profile.get("relations")
+    if not table or name not in table["columns"]:
+        return []
+    row = table["values"][table["columns"].index(name)]
+    pairs = [(other, value) for other, value in zip(table["columns"], row, strict=True) if value is not None]
+    return sorted(pairs, key=lambda pair: -pair[1])
+
+
+def repeated_columns(profile: dict[str, Any], skip: str | None = None) -> list[tuple[str, str]]:
+    """Pairs of columns that carry almost the same information."""
+    table = profile.get("relations")
+    if not table:
+        return []
+    names = table["columns"]
+    return [
+        (names[j], names[i])
+        for i in range(len(names))
+        for j in range(i)
+        if (table["values"][i][j] or 0) >= GIVES_AWAY and skip not in (names[i], names[j])
+    ]
 
 
 def target_balance(

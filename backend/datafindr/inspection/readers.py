@@ -19,6 +19,10 @@ from typing import IO, Any
 import pandas as pd
 import pyarrow.parquet as pq
 
+# Marks that people type where a value is unknown. pandas already knows "", "NA", "N/A", "null" and similar.
+PLACEHOLDERS = frozenset(
+    {"", "?", "-", "--", ".", "..", "n.a.", "N.A.", "missing", "Missing", "not available"}
+)
 SUPPORTED = ("parquet", "csv", "jsonl", "json", "excel", "arff")
 
 
@@ -320,19 +324,35 @@ def _is_number(cell: str) -> bool:
     return True
 
 
-def _has_no_header(first: list[str]) -> bool:
+def _has_no_header(first: list[str], following: list[list[str]] | None = None) -> bool:
     """True when the first row already holds data, as in many classic ".data" files.
 
-    Column names that are years or running numbers (1960, 1961 ... or 0, 1, 2 ...) are names.
+    Column names that are years or running numbers (1960, 1961 ... or 0, 1, 2 ...) are names. In mixed
+    tables the rows below decide: a name rarely repeats as a value, and a name above numbers is text.
     """
     cells = [cell.strip() for cell in first]
     numbers = [float(cell) for cell in cells if _is_number(cell)]
-    if not numbers or len(numbers) * 2 < len(cells):
+    if not numbers and not following:
         return False
     whole = all(value.is_integer() for value in numbers)
-    years = whole and all(1700 <= value <= 2200 for value in numbers)
+    years = bool(numbers) and whole and all(1700 <= value <= 2200 for value in numbers)
     running = whole and len(numbers) > 1 and all(b - a == 1 for a, b in itertools.pairwise(numbers))
-    return not (years or running)
+    if len(numbers) * 2 >= len(cells):
+        return not (years or running)
+    rows = [row for row in following or [] if len(row) == len(cells)]
+    if len(rows) < 5 or years or running:
+        return False
+    names = values = 0
+    for cell, column in zip(cells, zip(*rows, strict=True), strict=True):
+        below = [value.strip() for value in column if value.strip() not in PLACEHOLDERS]
+        if not below or not cell:
+            continue
+        numeric = sum(map(_is_number, below)) > 0.8 * len(below)
+        if numeric and not _is_number(cell):
+            names += 1
+        elif numeric or below.count(cell) >= 2:
+            values += 1
+    return names == 0 and values * 2 >= len(cells)
 
 
 def _extra_columns(header: list[str], text: str, separator: str) -> list[str] | None:
@@ -367,8 +387,13 @@ def _csv(data: bytes, limits: Limits) -> Table:
             (i for i, line in enumerate(lines[:10]) if line.startswith('"Country Name"')), 0
         )
     else:
-        first = next(csv.reader(io.StringIO(text), delimiter=options["sep"]), [])
-        if _has_no_header(first):
+        start = list(
+            itertools.islice(
+                csv.reader(io.StringIO(text), delimiter=options["sep"], skipinitialspace=True), 200
+            )
+        )
+        first = start[0] if start else []
+        if _has_no_header(first, start[1:]):
             options |= {"header": None, "names": [f"column_{i + 1}" for i in range(len(first))]}
             warnings.append("The file has no column names, so the columns were numbered.")
         elif names := _extra_columns(first, text, options["sep"]):

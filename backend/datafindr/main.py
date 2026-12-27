@@ -222,7 +222,7 @@ def _too_large(request: Request, settings: Settings) -> bool:
     if not length.isdigit():
         # Bodies of unknown size are refused; browsers always send a length for these requests.
         return "transfer-encoding" in request.headers
-    upload = request.url.path == "/api/documents"
+    upload = request.url.path in {"/api/documents", "/api/check"}
     return int(length) > (settings.max_upload_bytes + 64 * 1024 if upload else 256 * 1024)
 
 

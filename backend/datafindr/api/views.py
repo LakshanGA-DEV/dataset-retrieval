@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..intelligence.explain import target_balance
+from ..intelligence.explain import target_balance, target_column
 from ..models import (
     Collection,
     CollectionItem,
@@ -103,6 +103,7 @@ def profile_view(
         "sha256": profile.sha256,
         "inspected_at": profile.created_at,
         "balance": target_balance(project, profile.profile, declared),
+        "target_column": target_column(project, profile.profile, declared),
     }
 
 

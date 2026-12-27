@@ -1,5 +1,7 @@
 """Chooses a file, downloads it safely, profiles it in isolation and cleans up."""
 
+import asyncio
+import hashlib
 import json
 import tempfile
 from collections.abc import Callable
@@ -96,6 +98,20 @@ async def run_worker(path: Path, name: str, truncated: bool, settings: Settings)
     if not result["ok"]:
         raise InspectionError(result["message"])
     return result["profile"]
+
+
+async def inspect_upload(name: str, data: bytes, settings: Settings) -> Inspection:
+    """Profiles a file the caller sent. It exists only in a temporary folder until this call ends."""
+    if not data:
+        raise InspectionError("The file is empty.")
+    clean = Path(name.replace("\\", "/")).name[-200:] or "file"
+    with tempfile.TemporaryDirectory(prefix="datafindr-") as folder:
+        path = Path(folder) / "source.bin"
+        await asyncio.to_thread(path.write_bytes, data)
+        profile = await run_worker(path, clean, False, settings)
+    profile["file_bytes"] = len(data)
+    digest = hashlib.sha256(data).hexdigest()
+    return Inspection(profile, DatasetFile(name=clean, url=""), digest, profile["level"])
 
 
 async def inspect_dataset(

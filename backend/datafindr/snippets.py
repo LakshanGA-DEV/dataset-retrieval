@@ -138,6 +138,8 @@ def _file(files: list[DatasetFile]) -> dict[str, str] | None:
         return None
     extra = {"parquet": " pyarrow", "excel": " openpyxl"}.get(file.format, "")
     call = _READERS[file.format].format(url="url")
+    if re.search(r"\.tsv(?:\.gz)?$", file.url.split("?")[0].lower()):
+        call = 'pd.read_csv(url, sep="\\t")'
     return {
         "title": "pandas",
         "install": f"pip install pandas{extra}",

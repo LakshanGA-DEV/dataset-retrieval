@@ -63,7 +63,7 @@ class Zenodo(Provider):
             name=clean_text(meta.get("title") or item.get("title"), 300) or number,
             url=(item.get("links") or {}).get("self_html") or f"https://zenodo.org/records/{number}",
             description=clean_text(meta.get("description"), 3000),
-            publisher=", ".join(c["name"] for c in (meta.get("creators") or [])[:3] if c.get("name")) or None,
+            publisher="; ".join(c["name"] for c in (meta.get("creators") or [])[:3] if c.get("name")) or None,
             tags=[str(word) for word in meta.get("keywords") or []][:20],
             formats=sorted({f.format for f in files if f.format}),
             license=parse_license(meta.get("license")),
