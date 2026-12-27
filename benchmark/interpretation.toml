@@ -5,7 +5,8 @@
 # no place may be reported.
 #
 # "dev" titles were looked at while improving the rules. "test" titles were written and labelled
-# before those changes and were not used to choose them. One person wrote and labelled all of them.
+# before those changes and were not used to choose them. Titles, labels and rules were made in the same
+# effort, and no independent person has checked the labels yet.
 
 [[title]]
 split = "dev"
