@@ -81,3 +81,18 @@ test("a dataset can be loaded, cited and exported", async ({ page, context }) =>
   await page.getByRole("link", { name: "Citations (BibTeX)" }).click();
   expect((await list).suggestedFilename()).toBe("datafindr-survey.bib");
 });
+
+test("a new title can be searched while another search is running", async ({ page }) => {
+  await page.goto("/");
+  const title = page.getByLabel("Research or project title");
+  let sent = 0;
+  page.on("request", (request) => { if (request.method() === "POST" && request.url().endsWith("/api/searches")) sent += 1; });
+  await title.fill("Disease Detection");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Searching for “Disease Detection”")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await title.fill("Crop Yield Analysis");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Top matches for “Crop Yield Analysis”")).toBeVisible({ timeout: 20_000 });
+  expect(sent).toBe(2);
+});

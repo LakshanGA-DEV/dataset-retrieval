@@ -15,7 +15,8 @@ const SAMPLES = [
   { text: "Disease Detection", Icon: Heart, tone: "pink" }, { text: "Sentiment Analysis", Icon: MessageSquareText, tone: "blue" },
 ];
 
-export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => void; busy: boolean }) {
+/** `running` is the title of a search that has not finished. Another title can be searched at any time. */
+export function SearchBar({ onStarted, running }: { onStarted: (search: Search) => void; running: string | null }) {
   const { config, notify, providers } = useShared();
   const [text, setText] = useState("");
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -48,6 +49,7 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
       input.current?.focus();
       return;
     }
+    if (clean === running && !about.trim() && !only) return; // the same search is already on its way
     if (only && !only.length) { setProblem("Choose at least one source."); return; }
     setProblem(null);
     setSending(true);
@@ -92,8 +94,8 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
         <button type="button" className="finder__tool" onClick={() => setShowDetails(!showDetails)} aria-expanded={showDetails}
           aria-controls="finder-details" aria-label="Add a project description or choose sources" title="Add a description or choose sources">
           <FileText size={26} strokeWidth={1.900} aria-hidden="true" /></button>
-        <button type="submit" className="finder__go" disabled={sending || busy} aria-label="Search for datasets">
-          {sending || busy ? <LoaderCircle className="spin" size={28} aria-hidden="true" /> : <SearchIcon size={29} strokeWidth={2.600} aria-hidden="true" />}</button>
+        <button type="submit" className="finder__go" disabled={sending} aria-label="Search for datasets">
+          {sending || running ? <LoaderCircle className="spin" size={28} aria-hidden="true" /> : <SearchIcon size={29} strokeWidth={2.600} aria-hidden="true" />}</button>
       </div>
       {problem && <p className="finder__problem" id="finder-problem" role="alert"><CircleAlert size={16} aria-hidden="true" />{problem}</p>}
       {warnings.map((text) => <p className="finder__hint" key={text}>{text}</p>)}
@@ -116,7 +118,7 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
       <div className="samples">
         <span>Try a sample</span>
         {SAMPLES.map(({ text: sample, Icon, tone }) => (
-          <button type="button" key={sample} className={`sample sample--${tone}`} disabled={sending || busy}
+          <button type="button" key={sample} className={`sample sample--${tone}`} disabled={sending}
             onClick={() => { setText(sample); setDescription(""); setSkipped([]); setShowDetails(false); setWarnings([]); void start(sample, "", undefined); }}><Icon size={20} aria-hidden="true" />{sample}</button>
         ))}
       </div>

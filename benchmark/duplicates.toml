@@ -231,3 +231,15 @@ label = "different"
 why = "red wines and red with white wines"
 left = "pmlb/wine_quality_red"
 right = "tfds/wine_quality"
+
+[[pair]]
+label = "same"
+why = "California housing under two names"
+left = "sklearn/california_housing"
+right = "pmlb/537_houses"
+
+[[pair]]
+label = "different"
+why = "two tables that happen to have 303 rows and 13 columns"
+left = "statsmodels/star98"
+right = "pmlb/heart_disease_cleveland"

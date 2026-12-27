@@ -45,7 +45,7 @@ export default function Explorer() {
             <Choice label="Source" value={query.provider ?? ""} onChange={(v) => set("provider", v)} options={facet(data?.facets.provider, "All sources", name)} />
             <Choice label="Data type" value={query.modality ?? ""} onChange={(v) => set("modality", v)} options={facet(data?.facets.modality, "All data types")} />
             <Choice label="Licence" value={query.license ?? ""} onChange={(v) => set("license", v)} options={facet(data?.facets.license, "All licences")} />
-            <Choice label="Sort" value={query.sort ?? "recent"} onChange={(v) => set("sort", v === "recent" ? "" : v)} options={[["recent", "Recently found"], ["name", "Name"], ["rows", "Most records"]]} />
+            <Choice label="Sort" value={query.sort ?? "recent"} onChange={(v) => set("sort", v === "recent" ? "" : v)} options={[["recent", "Newest"], ["name", "Name"], ["rows", "Most records"]]} />
             <label className="check"><input type="checkbox" checked={query.inspected === "true"} onChange={(e) => set("inspected", e.target.checked ? "true" : "")} />Inspected only</label>
           </div>
           {error && <State kind="error" title={error}><button type="button" className="button button--quiet" onClick={reload}>Try again</button></State>}

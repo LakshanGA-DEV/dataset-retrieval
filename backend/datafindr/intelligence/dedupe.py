@@ -1,7 +1,8 @@
 """Finds the same dataset on different providers without merging different versions.
 
 Two records are duplicates when they share a DOI, a source URL or a file hash, or when both the
-name and the content agree. Conflicting row counts, years, versions or places keep them apart.
+name and the content agree. On two sites, an unusual size with the same subject counts as well. Conflicting
+row counts, years, versions or places keep them apart.
 
 Libraries often package one dataset under the same short name with very different descriptions. For two
 copies on different sites a distinctive name such as "SUN397" is enough; an everyday word such as "Iris"
@@ -83,6 +84,19 @@ def _rare_overlap(left: DatasetRecord, right: DatasetRecord, name: set[str]) -> 
     return len(a & b) / min(len(a), len(b)) if min(len(a), len(b)) >= 3 else 0.0
 
 
+def _same_table(left: DatasetRecord, right: DatasetRecord) -> bool:
+    """One table under two names: an unusual number of rows, as many columns and the same subject words."""
+    if not left.rows or left.rows != right.rows or left.rows < 500 or left.rows % 100 == 0:
+        return False
+    if not left.feature_count or left.feature_count != right.feature_count:
+        return False
+    a, b = (
+        {w for w in content_tokens(f"{r.name.replace('_', ' ')} {r.description or ''}") if idf(w) > 2.5}
+        for r in (left, right)
+    )
+    return len(a & b) >= 3 and len(a & b) / min(len(a), len(b)) >= 0.4
+
+
 def _url(value: str) -> str:
     return re.sub(r"^https?://(www\.)?|[/#?]+$", "", value.strip().lower())
 
@@ -138,6 +152,8 @@ def duplicate_reason(
     # "Iris" and "Iris plants" agree, but "Wine quality red" is only a part of "Wine quality".
     if shared_subject >= (0.3 if same_name else 0.6) and (same_name or min(len(a), len(b)) == 1):
         return "same name and subject"
+    if apart and _same_table(left, right):
+        return "same size, columns and subject"
     only_left, only_right = set(a) - set(b), set(b) - set(a)
     # "x_mg" and "x_mh", or "x" and "x subset", are named apart on purpose.
     if (only_left and only_right) or (only_left | only_right) & VARIANT:
