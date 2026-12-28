@@ -24,6 +24,7 @@ Fixed: inspection
 - "1,5" was read as 15 in files with decimal commas, and "$1,200" or "45%" as text
 - The first record was still taken as column names in some files, such as the Adult census table
 - Dates written as 20240131 were treated as ordinary numbers
+- A stray line end in the first rows made a file unreadable
 
 Fixed: results
 - Loading code ignored the separator, encoding, missing header, archive member and even the file that had been inspected

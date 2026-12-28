@@ -62,8 +62,8 @@ The remaining pages use the same colours, type, artwork and components. They wer
 
 | Check | Result |
 | --- | --- |
-| Server tests on SQLite and PostgreSQL | 353 passed, 89% of the code covered |
-| Random damage: 1,200 dataset files and 250 uploads (version 0.2) | No crash left |
+| Server tests on SQLite and PostgreSQL | 354 passed, 89% of the code covered |
+| Random damage: 2,400 dataset files (this version) and 250 documents (version 0.2) | No crash left |
 | Interface unit tests | 14 passed |
 | Browser tests, desktop and phone, with WCAG A and AA scans | 18 passed |
 | Lint and types, server and interface | No findings |

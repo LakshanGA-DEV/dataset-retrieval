@@ -371,14 +371,26 @@ def _has_no_header(first: list[str], following: list[list[str]] | None = None) -
     return names == 0 and values * 2 >= len(cells)
 
 
+def _first_rows(text: str, separator: str, count: int) -> list[list[str]]:
+    """The first rows, for finding out whether there is a header. Stray line ends must not stop it."""
+    rows: list[list[str]] = []
+    try:
+        for row in csv.reader(text.splitlines(), delimiter=separator, skipinitialspace=True):
+            rows.append(row)
+            if len(rows) == count:
+                break
+    except csv.Error:
+        pass  # what was read so far is enough
+    return rows
+
+
 def _extra_columns(header: list[str], text: str, separator: str) -> list[str] | None:
     """Names for files whose rows have one value more than the header.
 
     R writes row names without a heading. Other programs end every row with a separator. pandas would
     silently use the first column as an index in both cases.
     """
-    rows = list(itertools.islice(csv.reader(io.StringIO(text), delimiter=separator), 1, 21))
-    rows = [row for row in rows if row]
+    rows = [row for row in _first_rows(text, separator, 21)[1:] if row]
     if not rows or any(len(row) != len(header) + 1 for row in rows):
         return None
     if all(not row[-1].strip() for row in rows):
@@ -404,11 +416,7 @@ def _csv(data: bytes, limits: Limits) -> Table:
             (i for i, line in enumerate(lines[:10]) if line.startswith('"Country Name"')), 0
         )
     else:
-        start = list(
-            itertools.islice(
-                csv.reader(io.StringIO(text), delimiter=options["sep"], skipinitialspace=True), 200
-            )
-        )
+        start = _first_rows(text, options["sep"], 200)
         first = start[0] if start else []
         if _has_no_header(first, start[1:]):
             options |= {"header": None, "names": [f"column_{i + 1}" for i in range(len(first))]}
