@@ -375,3 +375,9 @@ def test_decimal_commas_in_a_notebook_are_converted():
     line = next(text for text in code if '.str.replace(",", ".")' in text)
     exec(line, {"frame": frame, "pd": pd})
     assert frame["T"].max() == 3.25
+
+
+@pytest.mark.parametrize("path", ["datasets/cut-off", "searches/abc", "jobs/x"])
+def test_an_incomplete_link_gets_a_readable_answer(client, path):
+    answer = client.get(f"/api/{path}")
+    assert answer.status_code == 404 and "link may be incomplete" in answer.json()["detail"]

@@ -15,7 +15,7 @@ const CheckFile = lazy(() => import("./pages/CheckFile"));
 
 function NotFound() {
   useTitle("Page not found");
-  return <div className="page"><State kind="empty" title="This page does not exist"><Link to="/">Go to Discover</Link></State></div>;
+  return <div className="page"><State page kind="empty" title="This page does not exist"><Link to="/">Go to Discover</Link></State></div>;
 }
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -23,7 +23,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
     return this.state.failed
-      ? <div className="page"><State kind="error" title="This page stopped working"><a href="/">Reload DataFindr</a></State></div>
+      ? <div className="page"><State page kind="error" title="This page stopped working"><a href="/">Reload DataFindr</a></State></div>
       : this.props.children;
   }
 }

@@ -111,12 +111,13 @@ export function Popover({ label, className, trigger, children, onOpen }: {
   );
 }
 
-export function State({ kind, title, children }: { kind: "empty" | "error" | "loading" | "info"; title: string; children?: ReactNode }) {
+/** `page` marks a message that replaces the whole page, so its title becomes the main heading. */
+export function State({ kind, title, children, page = false }: { kind: "empty" | "error" | "loading" | "info"; title: string; children?: ReactNode; page?: boolean }) {
   const Icon = { empty: SearchX, error: AlertTriangle, loading: LoaderCircle, info: Info }[kind];
   return (
     <div className={`state state--${kind}`} role={kind === "error" ? "alert" : "status"}>
       <Icon size={30} strokeWidth={1.600} aria-hidden="true" />
-      <p className="state__title">{title}</p>
+      {page ? <h1 className="state__title">{title}</h1> : <p className="state__title">{title}</p>}
       {children && <div className="state__text">{children}</div>}
     </div>
   );

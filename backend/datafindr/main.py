@@ -137,6 +137,10 @@ def create_app(
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, error: RequestValidationError) -> JSONResponse:
         first = error.errors()[0]
+        if first["loc"] and first["loc"][0] == "path":
+            return JSONResponse(
+                {"detail": "Nothing was found at this address. The link may be incomplete."}, 404
+            )
         field = str(first["loc"][-1]).replace("_", " ") if first["loc"] else "request"
         message = str(first["msg"]).removeprefix("Value error, ")
         return JSONResponse({"detail": f"{field}: {message}"}, 422)

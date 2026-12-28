@@ -99,7 +99,7 @@ export default function Dataset() {
   const searchId = params.get("search");
   const { data: view, error, reload } = useLoad(() => api.dataset(id, searchId), `${id}|${searchId}`);
   useTitle(view?.dataset.name ?? "Dataset");
-  if (error) return <div className="page"><State kind="error" title={error}><button type="button" className="button button--quiet" onClick={reload}>Try again</button></State></div>;
+  if (error) return <div className="page"><State page kind="error" title={error}><button type="button" className="button button--quiet" onClick={reload}>Try again</button></State></div>;
   if (!view) return <div className="page"><State kind="loading" title="Loading the dataset" /></div>;
   const d = view.dataset;
   const link = (url: string | null, text?: string) => (url && /^https?:/.test(url) ? <a href={url} target="_blank" rel="noreferrer">{text ?? url}</a> : url);

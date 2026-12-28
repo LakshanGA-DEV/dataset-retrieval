@@ -102,3 +102,11 @@ test("a new title can be searched while another search is running", async ({ pag
   await expect(page.getByText("Top matches for “Crop Yield Analysis”")).toBeVisible({ timeout: 20_000 });
   expect(sent).toBe(2);
 });
+
+test("a broken link explains itself and leads back", async ({ page }) => {
+  for (const address of ["/dataset/cut-off", "/results/cut-off", "/nowhere"]) {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText("pattern");
+  }
+});

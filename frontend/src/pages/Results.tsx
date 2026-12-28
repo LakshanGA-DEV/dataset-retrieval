@@ -19,8 +19,8 @@ export default function Results() {
   const live = isLive(search);
   const started = (next: Search) => { setLatest(next.id); navigate(`/search/${next.id}`); };
   const act = (work: Promise<unknown>) => void work.then(reload, (e: Error) => notify("error", e.message));
-  if (missing) return <div className="page"><State kind="empty" title="This search does not exist">It may have been deleted, or it belongs to another browser.</State></div>;
-  if (!search) return <div className="page">{error ? <State kind="error" title={error} /> : <State kind="loading" title="Loading the search" />}</div>;
+  if (missing) return <div className="page"><State page kind="empty" title="This search does not exist">It may have been deleted, or it belongs to another browser.</State></div>;
+  if (!search) return <div className="page">{error ? <State page kind="error" title={error} /> : <State kind="loading" title="Loading the search" />}</div>;
   return (
     <div className="page">
       <header className="page__head">
