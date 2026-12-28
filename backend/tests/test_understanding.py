@@ -198,3 +198,27 @@ def test_titles_as_students_write_them(title, field, value):
 def test_method_names_do_not_become_search_words():
     names = {concept.name for concept in rule_based("Deep RL-Based Traffic Signal Control").concepts}
     assert not any(re.search(r"\brl\b", name) for name in names)
+
+
+@pytest.mark.parametrize(
+    ("title", "field", "value"),
+    [
+        ("Cost Prediction by Country", "task", "regression"),
+        ("Counting Vehicles in Parking Lots", "task", "object_detection"),
+        ("ICU Readmission Prediction", "domain", "Healthcare"),
+        ("Predicting the NBA Champion", "domain", "Sports"),
+        ("Food Insecurity in Rural Communities", "domain", "Social sciences"),
+        ("Food Recognition from Photos", "domain", "Computer vision"),
+        ("Algorithmic Trading Strategy", "domain", "Finance and economics"),
+        ("Fake News Detection for Nigerian Online Platforms", "geography", "Nigeria"),
+        ("Speech Recognition for Regional Indian Languages", "geography", None),
+        ("American Sign Language Recognition", "geography", None),
+        ("German to English Translation", "geography", None),
+        ("Indian News Classification", "geography", "India"),
+        ("Sentiment-Aware Book Recommendation System", "task", "recommendation"),
+        ("Crop Recommendation System", "task", "classification"),
+        ("Mental Health Classification Using Natural Language Processing", "modality", "text"),
+    ],
+)
+def test_subjects_and_places_from_real_project_lists(title, field, value):
+    assert getattr(rule_based(title), field).value == value

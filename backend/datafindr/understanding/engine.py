@@ -41,6 +41,12 @@ SUPERVISED = {
     "speech_recognition",
     "question_answering",
 }
+# "Counting cars" looks for things. "Country", "county" and "location" do not.
+SPOTTING = (
+    r"\b(?:(?:detect|recogni|identif)\w*|screen(?:s|ing)?|spot(?:s|ting)?|count(?:s|ing|er)?|"
+    r"locat(?:e|es|ing)|locali[sz]\w*|sort(?:s|ing)?)\b"
+)
+PREDICTING = r"\b(?:predict|estimat|assess|analy[sz]|scor|optimi[sz]|project(?=ing))\w*"
 # Named tasks that always work on written language, whatever the subject is.
 WRITTEN = {"named_entity_recognition", "summarization", "translation", "question_answering"}
 # Words that name the kind of data, not its subject.
@@ -261,13 +267,13 @@ def _infer_task(
     usual = next((t.task for t, _, _ in topics if t.task), None)
     topic = next((t.name for t, _, _ in topics if t.task), "")
     implied: list[tuple[str, str]] = []
-    if spotting := re.search(r"\b(?:detect|recogni|identif|screen|spot|count|locat|sort)\w*", title):
+    if spotting := re.search(SPOTTING, title):
         place = re.search(LOCATED, title)
         image = method_task == "object_detection" or not re.search(r"\bfrom (?:voice|audio|text)\b", title)
         if place and image:
             implied.append(("object_detection", place[0]))
         implied.append(("classification", spotting[0]))
-    if predicting := re.search(r"\b(?:predict|estimat|assess|analys|scor)\w*", title):
+    if predicting := re.search(PREDICTING, title):
         quantity, event = re.search(QUANTITY, title), re.search(EVENT, title)
         # In "stroke risk score" and "price", the last word names what comes out.
         if quantity and event:

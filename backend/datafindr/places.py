@@ -66,6 +66,13 @@ _LANGUAGE = re.compile(
     r"alphabet|dictionary|poetry|news|sentences?)\b",
     re.I,
 )
+# Nobody speaks "Nigerian", so such words name the country even next to "news" or "speech". Only
+# "Indian languages" or "American Sign Language" still name a language.
+_NO_LANGUAGE = {
+    "american", "british", "european", "indian", "brazilian", "mexican", "canadian", "australian", "african",
+    "nigerian", "kenyan", "pakistani", "bangladeshi",
+}  # fmt: skip
+_AS_LANGUAGE = r"(?!\s+(?:\w+\s+)?(?:sign\s+)?(?:languages?|accents?|english|speech|scripts?)\b)"
 _BIRD = re.compile(r"\bturkeys?\s+(?:breeds?|farm\w*|birds?|meat|poultry|calls?)\b", re.I)
 
 
@@ -86,11 +93,13 @@ def find_places(text: str, names: Iterable[str]) -> list[str]:
     for short, place in _ABBREVIATION.items():
         if match := re.search(rf"(?<![\w.]){re.escape(short)}(?![\w])", text):
             add(place, match.start())
-    if not _LANGUAGE.search(text):
-        for place, words in ALIASES.items():
-            for word in words:
-                if word.isalpha() and len(word) > 3 and (match := re.search(rf"\b{word}\b", lowered)):
-                    add(place, match.start())
+    about_language = bool(_LANGUAGE.search(text))
+    for place, words in ALIASES.items():
+        for word in words:
+            if not word.isalpha() or len(word) <= 3 or (about_language and word not in _NO_LANGUAGE):
+                continue
+            if match := re.search(rf"\b{word}\b{_AS_LANGUAGE if about_language else ''}", lowered):
+                add(place, match.start())
     # "European" stands for the continent, and a longer name covers the shorter one inside it.
     if "europe" in found and not re.search(r"\b(?:european union|eu)\b", lowered):
         found.pop("european union", None)

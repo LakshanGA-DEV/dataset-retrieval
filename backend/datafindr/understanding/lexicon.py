@@ -38,18 +38,24 @@ BIOMETRIC = "Faces and voices are biometric data and need an appropriate legal b
 
 TOPICS: tuple[Topic, ...] = (
     # Real estate and finance
-    T("house prices", "Real estate", "house price, housing price, home price, real estate, property price, house, housing, rent price, apartment price, rental", "housing, house sales, real estate valuation, home values", "property, sale price, median house value", "location, area, rooms, bedrooms, bathrooms, year built, lot size", "price, sale price, median house value", "tabular", "regression"),
-    T("stock market", "Finance and economics", "stock price, stock market, stock, share price, equity price, equities", "stock prices, stock market, ohlc", "trading, nasdaq, s&p 500, financial", "open, high, low, close, volume", "close, return", "time_series", "forecasting"),
+    T("house prices", "Real estate", "house price, housing price, home price, real estate, property price, house, housing, rent price, apartment price, rental, home value, home values, value of a home, property value, home valuation, property valuation", "housing, house sales, real estate valuation, home values", "property, sale price, median house value", "location, area, rooms, bedrooms, bathrooms, year built, lot size", "price, sale price, median house value", "tabular", "regression"),
+    T("stock market", "Finance and economics", "stock price, stock market, stock, share price, equity price, equities, algorithmic trading, quantitative trading, trading model, trading strategy, trading bot, quantitative finance", "stock prices, stock market, ohlc", "trading, nasdaq, s&p 500, financial", "open, high, low, close, volume", "close, return", "time_series", "forecasting"),
     T("credit risk", "Finance and economics", "credit risk, loan default, credit default, loan approval, credit scoring, credit score, loan", "credit, loan default, german credit", "lending, bankruptcy, debt", "income, loan amount, credit history, employment, age", "default, loan status, credit risk", "tabular", "classification", PEOPLE),
     T("credit card fraud", "Finance and economics", "fraud, fraud detection, credit card fraud, fraudulent", "fraudulent transactions, fraud detection, credit card transactions", "anomaly, transactions", "amount, time, merchant, location", "fraud, class", "tabular", "anomaly_detection", PEOPLE),
     T("customer churn", "Business", "churn, customer retention, attrition", "customer churn, attrition", "telecom customers, subscription", "tenure, monthly charges, contract, support calls", "churn", "tabular", "classification", PEOPLE),
     T("customer segmentation", "Business", "customer segmentation, market segmentation, customer behaviour, customer behavior", "customer segmentation, mall customers", "retail customers, purchases", "age, income, spending", "", "tabular", "clustering", PEOPLE),
+    T("labour market", "Finance and economics", "labor market, labour market, job market, workforce", "labour market, employment, unemployment", "occupations, wages, jobs", "occupation, region, wage", "", "tabular", None, broad=True),
+    T("banknotes", "Finance and economics", "banknote, banknotes, currency note, currency notes, paper money, counterfeit currency, fake currency", "banknotes, currency, counterfeit", "money, authentication", "", "genuine", "image", "classification"),
+    T("customer complaints", "Business", "customer complaint, customer complaints, complaint, complaints, customer feedback", "customer complaints, customer feedback", "consumer, reviews, support tickets", "text, product", "category", "text", "classification"),
     T("sales", "Business", "sales, demand forecasting, retail demand, retail, inventory", "store sales, retail sales, demand", "supermarket, promotions, inventory", "store, item, date, promotion, price", "sales, demand", "time_series", "forecasting"),
     T("macroeconomics", "Finance and economics", "gdp, inflation, economic growth, economy, macroeconomic, interest rate, unemployment", "gdp, inflation, macroeconomic, economic indicators", "interest rate, unemployment, consumption, employment", "year, country, gdp, inflation, unemployment", "gdp, inflation", "time_series", "forecasting"),
     T("cryptocurrency", "Finance and economics", "bitcoin, cryptocurrency, crypto, ethereum", "bitcoin, cryptocurrency prices", "blockchain, trading", "open, high, low, close, volume", "close", "time_series", "forecasting"),
     T("insurance", "Finance and economics", "insurance, medical cost, insurance claim, insurance claims", "insurance charges, insurance claims, medical costs", "premium", "age, bmi, smoker, region", "charges, claim", "tabular", "regression", PEOPLE),
     # Education, social, law
-    T("student performance", "Education", "student performance, academic performance, student academic performance, student grade, student grades, exam score, student success, student dropout, dropout, student", "student performance, academic achievement, student grades, exam scores", "education, school, test scores, dropout", "attendance, study hours, previous grades, parental education, assessments", "final grade, exam score, pass or fail", "tabular", "classification", PEOPLE),
+    T("enrolment", "Education", "enrollment, enrolment, enrollee, enrollees, future enrollees, student retention, academic risk, at-risk students, higher education", "student enrollment, student retention, higher education", "students, university, dropout", "age, grades, programme", "enrolled", "tabular", "classification", PEOPLE),
+    T("student performance", "Education", "student performance, academic performance, student academic performance, student grade, student grades, reading achievement, academic achievement, student achievement, exam score, student success, student dropout, dropout, student", "student performance, academic achievement, student grades, exam scores", "education, school, test scores, dropout", "attendance, study hours, previous grades, parental education, assessments", "final grade, exam score, pass or fail", "tabular", "classification", PEOPLE),
+    T("socioeconomic factors", "Social sciences", "socioeconomic, socio-economic, childcare, gender gap, gender pay gap, gender inequality, income inequality, inequality", "socioeconomic indicators, inequality, income", "poverty, employment, households", "income, education, region", "", "tabular", None, broad=True),
+    T("armed conflict", "Social sciences", "armed conflict, armed conflicts, conflicts, civil war, political violence, protest, protests, terrorism", "armed conflict, political violence, protests", "events, fatalities, actors", "country, date, actor, fatalities", "", None, None),
     T("crime", "Social sciences", "crime, crime rate, crime prediction, criminal", "crime, crime rates", "police, arrests, homicide, violent crime", "location, date, type", "crime type, crime rate", "tabular", None, PEOPLE),
     T("elections", "Social sciences", "election, voting, voter, vote", "election, voting, votes", "political, survey, president", "age, income, party", "vote", "tabular", None, PEOPLE),
     T("income", "Social sciences", "income prediction, income inequality, census, poverty, wage", "adult census income, census, poverty", "demographics, wages", "age, education, occupation, hours per week", "income", "tabular", "classification", PEOPLE),
@@ -72,6 +78,9 @@ TOPICS: tuple[Topic, ...] = (
     T("genomics", "Biomedical research", "genomics, gene expression, dna, genome, genetic, bacteria", "genomics, dna sequences, gene expression", "bacteria, sequence, bioinformatics", "", "", None, None, HEALTH),
     T("protein structure", "Biomedical research", "protein, protein structure, protein folding", "protein structure, proteins, amino acid", "pdb, casp, folding", "", "structure", None),
     T("drug discovery", "Biomedical research", "drug discovery, molecule, molecular, drug, toxicity, compound", "molecules, drug discovery, bioassay", "chemical, compounds, molecular graph", "", "activity", "graph", "classification"),
+    T("hospital readmission", "Healthcare", "hospital readmission, hospital readmissions, readmission, readmissions, icu, intensive care, icu admission, hospital admission, hospital admissions, crisis admission, crisis admissions, emergency department, length of stay", "hospital readmission, hospital admissions, intensive care", "patients, diabetic patients, hospital, discharge", "age, diagnosis, medication, time in hospital", "readmitted", "tabular", "classification", HEALTH),
+    T("sleep", "Healthcare", "sleep disorder, sleep disorders, sleep apnea, sleep quality, insomnia, sleep", "sleep, sleep disorder, sleep quality", "health, lifestyle, heart rate", "age, sleep duration, stress level, heart rate", "sleep disorder", "tabular", "classification", HEALTH),
+    T("burnout", "Healthcare", "burnout, workplace stress, job stress, employee wellbeing", "burnout, stress, employee mental health", "workload, overtime, survey", "working hours, workload, overtime", "burnout", "tabular", "classification", HEALTH),
     T("healthcare use", "Healthcare", "hospital readmission, healthcare utilization, health expenditure, doctor visits, hospital", "health care, doctor visits, hospital", "insurance, patients, health expenditure", "", "", "tabular", None, HEALTH),
     # Agriculture, environment
     T("crop yield", "Agriculture", "crop yield, crop production, yield prediction, crop, agriculture, farming, wheat, barley, rice", "crop yield, crop production, agricultural yield, crops", "wheat, barley, maize, farm, soil, harvest", "rainfall, temperature, soil type, fertilizer, area, season", "yield, production", "tabular", "regression"),
@@ -95,6 +104,7 @@ TOPICS: tuple[Topic, ...] = (
     T("vehicles", "Transportation", "car price, vehicle, car, automobile, fuel efficiency", "cars, vehicles, automobile", "mpg, horsepower, fuel", "mileage, year, engine, brand", "price, mpg", None),
     T("autonomous driving", "Transportation", "autonomous driving, self driving, self-driving, autonomous vehicle, lane detection, road scene", "autonomous driving, driving scenes, road scenes, urban street", "kitti, cityscapes, lidar, pedestrian", "", "", "image", "object_detection"),
     T("flights", "Transportation", "flight delay, airline, aviation, airport, flight, aircraft", "flight delays, airline, airports", "air passengers", "carrier, origin, destination, time", "delay", "tabular"),
+    T("turbine damage", "Engineering", "turbine blade, turbine blades, blade damage, gas turbine, gas turbines", "turbine blade damage, surface defects", "inspection, cracks, wear", "", "damage type", "image", "classification"),
     T("smart home", "Engineering", "smart home, smart homes, home automation, smart device, smart devices, household appliance", "smart home, household appliances, home energy", "iot, sensors, appliances", "device, power, time", "", "time_series", broad=True),
     T("protective equipment", "Engineering", "ppe, personal protective equipment, protective equipment, hard hat, hard hats, safety helmet, safety vest", "protective equipment, hard hat, safety helmet", "construction site, workers, safety vest", "", "equipment", "image", "object_detection"),
     T("robot manipulation", "Robotics", "robot, robotic, robotics, manipulation, grasping, robot arm", "robot manipulation, robotic, robot", "grasping, pushing, arm, imitation learning", "", "", None, "reinforcement_learning"),
@@ -153,7 +163,7 @@ TOPICS: tuple[Topic, ...] = (
     T("language identification", "Natural language processing", "language identification, language detection, spoken language", "language identification, multilingual", "languages", "", "language", None, "classification"),
     T("text emotion", "Natural language processing", "emotion detection from text, emotion from text, emotion in text, sarcasm, sarcasm detection", "emotions, emotion detection, sarcasm", "feelings, tweets", "text", "emotion", "text", "classification"),
     T("named entities", "Natural language processing", "named entity, named entity recognition, entity recognition, information extraction", "named entity recognition, entities", "person, organization, location", "text", "entity", "text", "named_entity_recognition", broad=True),
-    T("essays and writing", "Education", "essay, essay scoring, plagiarism, grammar", "essays, essay scoring, plagiarism", "students, writing", "text", "score", "text"),
+    T("essays and writing", "Education", "essay, essay scoring, essay grading, plagiarism, grammar", "essays, essay scoring, plagiarism", "students, writing", "text", "score", "text"),
     T("resumes", "Business", "resume, resume screening, curriculum vitae, job description", "resumes, job descriptions", "recruitment, skills", "text", "job category", "text", "classification", PEOPLE),
     T("source code", "Software", "source code, code generation, software defect, bug, code review, programming", "source code, programming, software", "github, functions", "", "", "text"),
     T("materials", "Engineering", "concrete, compressive strength, material strength, steel, alloy", "concrete strength, materials", "cement, mixture", "cement, water, age", "strength", "tabular", "regression"),
@@ -187,6 +197,7 @@ TOPICS: tuple[Topic, ...] = (
     T("semantic segmentation", "Computer vision", "semantic segmentation, image segmentation, instance segmentation", "segmentation masks, semantic segmentation", "scene parsing, pixel labels", "", "mask", "image", "image_segmentation", broad=True),
     T("depth estimation", "Computer vision", "depth estimation, monocular depth, indoor scene", "depth maps, rgbd, indoor scenes", "kinect, scenes", "", "depth", "image"),
     T("pets", "Computer vision", "dog breed, cat, dog, pet, pets", "dog breeds, cats, pets", "animals", "", "breed", "image", "classification"),
+    T("food insecurity", "Social sciences", "food insecurity, food security, hunger, food desert, food deserts", "food insecurity, food security, hunger", "poverty, households, nutrition", "income, household size, region", "food insecurity rate", "tabular", None),
     T("food", "Computer vision", "food recognition, food, recipe, nutrition, calorie", "food images, food", "recipes, dishes, nutrition", "", "food class", None),
     T("wine quality", "Food science", "wine, wine quality", "wine quality, wine", "alcohol, acidity", "acidity, sugar, ph, alcohol", "quality", "tabular", "regression"),
     T("speech recognition", "Speech and audio", "speech recognition, speech to text, transcription, voice recognition, asr", "speech recognition, spoken audio, speech corpus", "librispeech, transcripts, audiobooks", "audio", "transcript", "audio", "speech_recognition"),
@@ -198,7 +209,7 @@ TOPICS: tuple[Topic, ...] = (
     # Recommendation, games
     T("movie recommendation", "Recommender systems", "movie recommendation, movie rating, movie ratings, movie", "movie ratings, movielens, movies", "users, items, ratings, reviews", "user, item, timestamp", "rating", "tabular", "recommendation"),
     T("recommendation", "Recommender systems", "recommender system, recommendation system, recommendation engine, recommender, recommendation, collaborative filtering", "recommendation, recommender, user ratings", "users, items, ratings, purchases", "user, item, timestamp", "rating", "tabular", "recommendation", broad=True),
-    T("sports", "Sports", "football, cricket, sports, basketball, baseball, soccer, match outcome, player performance", "sports, football, cricket, baseball, basketball", "players, matches, league", "team, player, score", "winner, score", "tabular"),
+    T("sports", "Sports", "football, cricket, sports, basketball, baseball, soccer, match outcome, player performance, nba, nfl, mlb, nhl, ipl, fifa, world cup, premier league, playoff, playoffs, olympics, marathon, runners, athletes, tennis, hockey, rugby, volleyball", "sports, football, cricket, baseball, basketball", "players, matches, league", "team, player, score", "winner, score", "tabular"),
     T("games", "Games", "game playing, video game, video games, computer game, computer games, atari, chess, starcraft", "games, video games, atari, starcraft", "gameplay, reinforcement learning", "", "", None),
     T("titanic survival", "Social sciences", "titanic, survival prediction", "titanic, passenger survival", "passengers", "age, sex, class, fare", "survived", "tabular", "classification"),
 )
@@ -235,7 +246,7 @@ DOMAIN_WORDS: dict[str, tuple[str, ...]] = {
     "Engineering": ("industrial", "manufacturing", "machines?(?! (?:learning|translation|vision))", "machinery", "equipment", "sensors?", "structural"),
     "Software": ("software", "source code", "programming", "bugs?"),
     "Speech and audio": ("audio", "speech", "voice", "sounds?", "acoustic"),
-    "Computer vision": ("images?", "visual", "photos?", "vision", "videos?", "camera", "footage", "cnn", "yolo\\w*"),
+    "Computer vision": ("images?", "visual", "photos?", "(?<!court )vision", "videos?", "camera", "footage", "cnn", "yolo\\w*"),
     "Natural language processing": (
         "text", "language", "linguistic", "grammar", "spelling", "documents?", "nlp", "articles?", "chat ?bot", "comments?", "tweets?",
     ),
@@ -255,7 +266,7 @@ METHOD_PATTERNS: tuple[tuple[str, str | None, str | None], ...] = (
         None,
     ),
     (r"\b(?:s?arimax?|prophet)\b", "time_series", "forecasting"),
-    (r"\b(?:bert|roberta|word2vec|tf-?idf|nlp|(?:large )?language models?|llms?)\b", "text", None),
+    (r"\b(?:bert|roberta|word2vec|tf-?idf|nlp|natural language processing|(?:large )?language models?|llms?)\b", "text", None),
     (r"\b(?:graph neural networks?|gnns?|graph convolutional(?: networks?)?|gcns?)\b", "graph", None),
     (r"\b(?:deep )?(?:rl|q-?learning|q-?networks?)\b|\bdqn\b", None, "reinforcement_learning"),
     (r"\b(?:k-?means|dbscan|hierarchical clustering)\b", None, "clustering"),
@@ -271,6 +282,7 @@ METHOD_PATTERNS: tuple[tuple[str, str | None, str | None], ...] = (
 # phrase -> task, in order of priority. These name the task outright.
 TASK_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\bobject detection\b|\blane detection\b", "object_detection"),
+    (r"\brecommend(?:er|ation)(?= (?:systems?|engines?|models?)\b)", "recommendation"),
     (r"(?<!customer )(?<!market )(?<!user )(?<!audience )\bsegmentation\b", "image_segmentation"),
     (
         r"\b(?:customer|market|user|audience) segmentation\b|\bcluster(?:ing)?\b|"
@@ -298,12 +310,12 @@ TASK_PATTERNS: tuple[tuple[str, str], ...] = (
 
 # What is predicted decides between a number and a class.
 QUANTITY = (
-    r"\b(?:prices?|costs?|salar(?:y|ies)|wages?|yields?|production|consumption|demand|scores?|temperature|age|"
+    r"\b(?:how (?:much|many|long)|prices?|pricing|costs?|salar(?:y|ies)|wages?|yields?|production|consumption|demand|scores?|temperature|age|"
     r"charges|premiums?|revenue|value|duration|times?|amount|strength|magnitude|emissions?|rates?|popularity|"
-    r"productivity|speed|efficiency|rent|expenditure|expectancy|calories|sales|weight|useful life|output)\b"
+    r"productivity|speed|efficiency|rent|expenditure|expectancy|calories|sales|weight|useful life|output|spread|playtimes?|completion times?|scoring)\b"
 )
 EVENT = (
-    r"\b(?:churn|default|fraud|attrition|dropout|readmission|cancellations?|survival|approval|failures?|"
+    r"\b(?:readmissions?|burnout|playoffs?|failures|churn|default|fraud|attrition|dropout|readmission|cancellations?|survival|approval|failures?|"
     r"outcomes?|disease|cancer|diabetes|stroke|attacks?|risk|delays?|success|admission|satisfaction|winners?|"
     r"susceptibility|potability|edibility|eligibility|hotspots?|depression|obesity|birth|side effects?|"
     r"backorders?|judge?ments?|bankruptcy|purchase|type|types|categor(?:y|ies)|class)\b"
@@ -318,12 +330,12 @@ MODALITY_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\b(?:videos?(?! ?games?)|footage|surveillance|cctv)\b", "video"),
     (
         r"\b(?:images?|imagery|photos?|photographs?|pictures?|x-?rays?|mri|ct[- ]scans?|scans|radiographs?|"
-        r"mammogra\w+|ultrasound|visual|vision|handwrit\w+|camera|microscop\w+|lesions?)\b",
+        r"mammogra\w+|ultrasound|visual|(?<!court )vision|handwrit\w+|camera|microscop\w+|lesions?)\b",
         "image",
     ),
     (r"\b(?:audio|speech|voices?|acoustic|sounds?|spoken|recordings?|songs? recordings?)\b", "audio"),
     (
-        r"\b(?:time[- ]series|sensors?|signals?|hourly|daily readings|e[ce]g|emg|vibration|accelerometer|"
+        r"\b(?:time[- ]series|sensors?|signals?(?! or noise)|hourly|daily readings|e[ce]g|emg|vibration|accelerometer|"
         r"wearables?)\b",
         "time_series",
     ),

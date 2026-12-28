@@ -302,10 +302,10 @@
         "accuracy": 0.95
       },
       "task": {
-        "correct": 71,
+        "correct": 72,
         "wrong": 4,
-        "left_unknown": 1,
-        "accuracy": 0.9342
+        "left_unknown": 0,
+        "accuracy": 0.9474
       },
       "modality": {
         "correct": 74,
@@ -1626,8 +1626,8 @@
         "pmlb/527_analcatdata_election2000:2",
         "statsmodels/anes96:1",
         "torch_geometric/PolBlogs:1",
-        "pmlb/congressional_voting_records:0",
-        "pmlb/fars:0"
+        "statsmodels/cancer:0",
+        "tfds/radon:0"
       ],
       "retrieval_recall": 1.0,
       "retrieved": 20
