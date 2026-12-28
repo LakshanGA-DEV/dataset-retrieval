@@ -15,6 +15,7 @@ Only the latest version on `main` is maintained.
 | Collections and notes | As long as the workspace |
 | Public dataset metadata and profiles | 90 days, longer while a search or collection refers to it |
 | Uploaded documents | Not stored. They are read in memory, in a separate process, and discarded |
+| Files sent to **Check your own file** | Kept in a temporary folder while they are read, then deleted. The result is not stored either |
 | Downloaded dataset files | Deleted as soon as the inspection ends |
 
 **Delete all my data** in the profile menu removes everything linked to the browser.

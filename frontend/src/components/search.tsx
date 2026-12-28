@@ -2,7 +2,7 @@ import {
   BarChart3, Boxes, CircleAlert, CloudUpload, Copy, FileText, Heart, House, Layers, Leaf, LoaderCircle, MessageSquareText, PackageCheck,
   Search as SearchIcon, ShieldCheck, SlidersHorizontal, Target, X,
 } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type Attribute, type ProviderRun, type Refinement, type Search } from "../api";
 import { number, plural, title, words } from "../format";
@@ -15,9 +15,11 @@ const SAMPLES = [
   { text: "Disease Detection", Icon: Heart, tone: "pink" }, { text: "Sentiment Analysis", Icon: MessageSquareText, tone: "blue" },
 ];
 
-export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => void; busy: boolean }) {
-  const { config, notify } = useShared();
+/** `running` is the title of a search that has not finished. Another title can be searched at any time. */
+export function SearchBar({ onStarted, running }: { onStarted: (search: Search) => void; running: string | null }) {
+  const { config, notify, providers } = useShared();
   const [text, setText] = useState("");
+  const [skipped, setSkipped] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   const [showDetails, setShowDetails] = useState(false);
   const [sending, setSending] = useState(false);
@@ -27,17 +29,32 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
   const file = useRef<HTMLInputElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  const start = async (wanted: string, about = description) => {
+  useEffect(() => {
+    // "/" jumps to the title, as on many search pages. Typing in a field is never interrupted.
+    const jump = (event: KeyboardEvent) => {
+      const at = event.target as HTMLElement;
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || at.closest?.("input, textarea, select, dialog")) return;
+      event.preventDefault();
+      input.current?.focus();
+    };
+    document.addEventListener("keydown", jump);
+    return () => document.removeEventListener("keydown", jump);
+  }, []);
+  const usable = providers.filter((p) => p.state !== "needs_configuration" && p.state !== "not_implemented");
+  const asked = usable.filter((p) => !skipped.includes(p.id));
+  const start = async (wanted: string, about = description, only = asked.length < usable.length ? asked.map((p) => p.id) : undefined) => {
     const clean = wanted.trim();
     if (clean.length < 3 || !/\p{L}/u.test(clean)) {
       setProblem("Enter a project title with at least one word.");
       input.current?.focus();
       return;
     }
+    if (clean === running && !about.trim() && !only) return; // the same search is already on its way
+    if (only && !only.length) { setProblem("Choose at least one source."); return; }
     setProblem(null);
     setSending(true);
     try {
-      onStarted(await api.createSearch({ title: clean, description: about.trim() || undefined }));
+      onStarted(await api.createSearch({ title: clean, description: about.trim() || undefined, providers: only }));
       setWarnings([]);
     } catch (error) { setProblem((error as Error).message); } finally { setSending(false); }
   };
@@ -68,17 +85,17 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
       <div className={`finder__field ${problem ? "has-problem" : ""}`}>
         <Sparkle size={27} className="finder__spark" />
         <input ref={input} value={text} onChange={(e) => { setText(e.target.value); setProblem(null); }} maxLength={300}
-          placeholder="Enter your research or project title..." aria-label="Research or project title" aria-invalid={!!problem}
+          placeholder="Enter your research or project title..." aria-label="Research or project title" aria-keyshortcuts="/" aria-invalid={!!problem}
           aria-describedby={problem ? "finder-problem" : undefined} />
         <input ref={file} type="file" hidden accept=".pdf,.docx,.txt,.md,.markdown,.csv" onChange={(e) => void read(e.target.files?.[0])} />
         <button type="button" className="finder__tool" onClick={() => file.current?.click()} disabled={reading}
           aria-label="Upload a document with your title" title="Upload PDF, DOCX, TXT, Markdown or CSV">
           {reading ? <LoaderCircle className="spin" size={26} aria-hidden="true" /> : <CloudUpload size={27} strokeWidth={1.900} aria-hidden="true" />}</button>
         <button type="button" className="finder__tool" onClick={() => setShowDetails(!showDetails)} aria-expanded={showDetails}
-          aria-controls="finder-details" aria-label="Add a project description" title="Add a description">
+          aria-controls="finder-details" aria-label="Add a project description or choose sources" title="Add a description or choose sources">
           <FileText size={26} strokeWidth={1.900} aria-hidden="true" /></button>
-        <button type="submit" className="finder__go" disabled={sending || busy} aria-label="Search for datasets">
-          {sending || busy ? <LoaderCircle className="spin" size={28} aria-hidden="true" /> : <SearchIcon size={29} strokeWidth={2.600} aria-hidden="true" />}</button>
+        <button type="submit" className="finder__go" disabled={sending} aria-label="Search for datasets">
+          {sending || running ? <LoaderCircle className="spin" size={28} aria-hidden="true" /> : <SearchIcon size={29} strokeWidth={2.600} aria-hidden="true" />}</button>
       </div>
       {problem && <p className="finder__problem" id="finder-problem" role="alert"><CircleAlert size={16} aria-hidden="true" />{problem}</p>}
       {warnings.map((text) => <p className="finder__hint" key={text}>{text}</p>)}
@@ -87,13 +104,22 @@ export function SearchBar({ onStarted, busy }: { onStarted: (search: Search) => 
           <label htmlFor="description">Abstract or description <span className="muted">(optional, improves the match)</span></label>
           <textarea id="description" rows={4} maxLength={8000} value={description} onChange={(e) => setDescription(e.target.value)}
             placeholder="What should the data contain? Which place, period or size do you need?" />
+          {usable.length > 1 && (
+            <fieldset className="chooser"><legend>Sources to search</legend>
+              {providers.map((p) => {
+                const ready = usable.includes(p);
+                return <label key={p.id} className="check"><input type="checkbox" checked={ready && !skipped.includes(p.id)} disabled={!ready}
+                  onChange={(e) => { setProblem(null); setSkipped(e.target.checked ? skipped.filter((id) => id !== p.id) : [...skipped, p.id]); }} />{p.label}{!ready && <small>needs a key</small>}</label>;
+              })}
+            </fieldset>
+          )}
         </div>
       )}
       <div className="samples">
         <span>Try a sample</span>
         {SAMPLES.map(({ text: sample, Icon, tone }) => (
-          <button type="button" key={sample} className={`sample sample--${tone}`} disabled={sending || busy}
-            onClick={() => { setText(sample); setDescription(""); setShowDetails(false); setWarnings([]); void start(sample, ""); }}><Icon size={20} aria-hidden="true" />{sample}</button>
+          <button type="button" key={sample} className={`sample sample--${tone}`} disabled={sending}
+            onClick={() => { setText(sample); setDescription(""); setSkipped([]); setShowDetails(false); setWarnings([]); void start(sample, "", undefined); }}><Icon size={20} aria-hidden="true" />{sample}</button>
         ))}
       </div>
     </form>

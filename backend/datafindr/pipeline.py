@@ -42,6 +42,7 @@ log = logging.getLogger(__name__)
 Report = Callable[[float, str], None]
 KEEP = 60  # recommendations stored per search
 MIN_RELEVANCE = 0.12
+STRONG = 0.7
 ENRICH = 6
 DONE = {"success", "partial"}
 
@@ -303,7 +304,7 @@ def _insights(
         "unique": len(groups),
         "duplicates": len(records) - len(groups),
         "relevant": len(matches),
-        "strong": sum(e.overall >= 0.7 for _, e in matches),
+        "strong": sum(e.overall >= STRONG for _, e in matches),
         "sources_ok": sum(run.status in DONE for run in runs),
         "sources_total": len(runs),
         "downloadable": sum(r.access == "direct" for r, _ in matches),
@@ -331,14 +332,18 @@ def reweigh(session: Session, search: Search, weights: dict[str, float] | None) 
         for item in evaluation.dimensions:
             item.weight = round(share[item.key], 4)
         evaluation.overall, evaluation.rank_score, evaluation.evidence = combine(
-            evaluation.dimensions, share, evaluation.relevance
+            evaluation.dimensions, share, evaluation.relevance, evaluation.type_factor
         )
         row.evaluation, row.overall = evaluation.model_dump(mode="json"), evaluation.overall
         scored.append((-evaluation.rank_score, row.rank, row, evaluation))
     for position, (_, _, row, _) in enumerate(sorted(scored, key=lambda item: item[:2]), start=1):
         row.rank = position
+    _count_strong(search, [e for _, _, _, e in scored])
+
+
+def _count_strong(search: Search, evaluations: list[Evaluation]) -> None:
     if search.insights:
-        strong = sum(e.overall >= 0.7 and e.relevance >= USEFUL for _, _, _, e in scored)
+        strong = sum(e.overall >= STRONG and e.relevance >= USEFUL for e in evaluations)
         search.insights = {**search.insights, "strong": strong}
 
 
@@ -374,6 +379,7 @@ def rescore_dataset(session: Session, dataset: Dataset, embedding_model: str | N
         )
         for position, item in enumerate(ranked, start=1):
             item.rank = position
+        _count_strong(search, [Evaluation.model_validate(item.evaluation) for item in ranked])
     return len(rows)
 
 

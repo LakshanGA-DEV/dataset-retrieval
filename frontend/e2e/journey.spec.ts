@@ -41,7 +41,7 @@ test("search, understand the scores, refine, save, compare and export", async ({
   await page.getByRole("button", { name: "Clear filters" }).click();
   await page.getByRole("button", { name: /Sort by/ }).click();
   await page.getByRole("button", { name: "Most records" }).click();
-  await expect(page.locator(".card h3").first()).toContainText("California Housing");
+  await expect(page.locator(".card h3").first()).toContainText("House prices by block group");
   await accessible(page, "results");
   await page.getByRole("checkbox", { name: /^Compare/ }).nth(0).check();
   await page.getByRole("checkbox", { name: /^Compare/ }).nth(1).check();

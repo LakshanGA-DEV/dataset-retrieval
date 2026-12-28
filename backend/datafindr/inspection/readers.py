@@ -19,6 +19,10 @@ from typing import IO, Any
 import pandas as pd
 import pyarrow.parquet as pq
 
+# Marks that people type where a value is unknown. pandas already knows "", "NA", "N/A", "null" and similar.
+PLACEHOLDERS = frozenset(
+    {"", "?", "-", "--", ".", "..", "n.a.", "N.A.", "missing", "Missing", "not available"}
+)
 SUPPORTED = ("parquet", "csv", "jsonl", "json", "excel", "arff")
 
 
@@ -42,6 +46,8 @@ class Table:
     total_rows: int | None = None
     member: str | None = None
     warnings: list[str] = field(default_factory=list)
+    # How pandas can read the same table again: "options" for read_csv, "member" of an archive and so on.
+    reading: dict[str, Any] = field(default_factory=dict)
 
 
 def sniff(head: bytes, name: str) -> str:
@@ -72,7 +78,7 @@ def sniff(head: bytes, name: str) -> str:
         head = head[: len(head) // 2 * 2].decode("utf-16", errors="replace").encode()
     text = head.lstrip(b"\xef\xbb\xbf \t\r\n")
     if re.match(rb"(?i)<(!doctype|html|\?xml)", text):
-        raise ReadError("The link returned a web page instead of a data file.")
+        raise ReadError("This is a web page, not a data file.")
     if b"\x00" in head:
         raise ReadError("This looks like a binary file that cannot be inspected.")
     lowered = name.lower()
@@ -121,7 +127,9 @@ def read_table(path: Path, name: str, limits: Limits, truncated: bool = False) -
             except (EOFError, OSError, zlib.error):
                 raise ReadError("The compressed file is incomplete or damaged.") from None
         inner = name[:-3] if name.lower().endswith(".gz") else name
-        return _read_bytes(data, inner, limits, cut or truncated)
+        table = _read_bytes(data, inner, limits, cut or truncated)
+        table.reading["compression"] = "gzip"
+        return table
     if kind == "parquet":
         return _parquet(path, limits)
     if kind == "excel":
@@ -168,6 +176,7 @@ def _read_zip(path: Path, limits: Limits) -> Table:
         raise ReadError("The archive is damaged or uses an unsupported format.") from error
     table = _read_bytes(data, info.filename, limits, cut)
     table.member = PurePosixPath(info.filename).name
+    table.reading["member"] = info.filename
     if len(choices) > 1:
         table.warnings.append(
             f"The archive has {len(choices)} data files. Only “{table.member}” was inspected."
@@ -274,6 +283,17 @@ def _read_bytes(data: bytes, name: str, limits: Limits, truncated: bool) -> Tabl
     return table
 
 
+def _encoding(data: bytes) -> str | None:
+    """The encoding `_decode` chooses, or None for UTF-8, which pandas expects."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return "utf-16"
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return "latin-1"
+    return "utf-8-sig" if data.startswith(b"\xef\xbb\xbf") else None
+
+
 def _decode(data: bytes) -> tuple[str, list[str]]:
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
         return data.decode("utf-16", errors="replace"), []
@@ -320,19 +340,48 @@ def _is_number(cell: str) -> bool:
     return True
 
 
-def _has_no_header(first: list[str]) -> bool:
+def _has_no_header(first: list[str], following: list[list[str]] | None = None) -> bool:
     """True when the first row already holds data, as in many classic ".data" files.
 
-    Column names that are years or running numbers (1960, 1961 ... or 0, 1, 2 ...) are names.
+    Column names that are years or running numbers (1960, 1961 ... or 0, 1, 2 ...) are names. In mixed
+    tables the rows below decide: a name rarely repeats as a value, and a name above numbers is text.
     """
     cells = [cell.strip() for cell in first]
     numbers = [float(cell) for cell in cells if _is_number(cell)]
-    if not numbers or len(numbers) * 2 < len(cells):
+    if not numbers and not following:
         return False
     whole = all(value.is_integer() for value in numbers)
-    years = whole and all(1700 <= value <= 2200 for value in numbers)
+    years = bool(numbers) and whole and all(1700 <= value <= 2200 for value in numbers)
     running = whole and len(numbers) > 1 and all(b - a == 1 for a, b in itertools.pairwise(numbers))
-    return not (years or running)
+    if len(numbers) * 2 >= len(cells):
+        return not (years or running)
+    rows = [row for row in following or [] if len(row) == len(cells)]
+    if len(rows) < 5 or years or running:
+        return False
+    names = values = 0
+    for cell, column in zip(cells, zip(*rows, strict=True), strict=True):
+        below = [value.strip() for value in column if value.strip() not in PLACEHOLDERS]
+        if not below or not cell:
+            continue
+        numeric = sum(map(_is_number, below)) > 0.8 * len(below)
+        if numeric and not _is_number(cell):
+            names += 1
+        elif numeric or below.count(cell) >= 2:
+            values += 1
+    return names == 0 and values * 2 >= len(cells)
+
+
+def _first_rows(text: str, separator: str, count: int) -> list[list[str]]:
+    """The first rows, for finding out whether there is a header. Stray line ends must not stop it."""
+    rows: list[list[str]] = []
+    try:
+        for row in csv.reader(text.splitlines(), delimiter=separator, skipinitialspace=True):
+            rows.append(row)
+            if len(rows) == count:
+                break
+    except csv.Error:
+        pass  # what was read so far is enough
+    return rows
 
 
 def _extra_columns(header: list[str], text: str, separator: str) -> list[str] | None:
@@ -341,8 +390,7 @@ def _extra_columns(header: list[str], text: str, separator: str) -> list[str] | 
     R writes row names without a heading. Other programs end every row with a separator. pandas would
     silently use the first column as an index in both cases.
     """
-    rows = list(itertools.islice(csv.reader(io.StringIO(text), delimiter=separator), 1, 21))
-    rows = [row for row in rows if row]
+    rows = [row for row in _first_rows(text, separator, 21)[1:] if row]
     if not rows or any(len(row) != len(header) + 1 for row in rows):
         return None
     if all(not row[-1].strip() for row in rows):
@@ -355,6 +403,7 @@ def _csv(data: bytes, limits: Limits) -> Table:
     lines = text.splitlines()
     if not lines:
         raise ReadError("The file has no rows to inspect.")
+    reading: dict[str, Any] = {}
     options: dict[str, Any] = {
         "sep": _delimiter(text),
         "nrows": limits.max_rows + 1,
@@ -367,9 +416,11 @@ def _csv(data: bytes, limits: Limits) -> Table:
             (i for i, line in enumerate(lines[:10]) if line.startswith('"Country Name"')), 0
         )
     else:
-        first = next(csv.reader(io.StringIO(text), delimiter=options["sep"]), [])
-        if _has_no_header(first):
+        start = _first_rows(text, options["sep"], 200)
+        first = start[0] if start else []
+        if _has_no_header(first, start[1:]):
             options |= {"header": None, "names": [f"column_{i + 1}" for i in range(len(first))]}
+            reading["numbered"] = len(first)
             warnings.append("The file has no column names, so the columns were numbered.")
         elif names := _extra_columns(first, text, options["sep"]):
             options |= {"header": 0, "names": names, "index_col": False}
@@ -379,12 +430,26 @@ def _csv(data: bytes, limits: Limits) -> Table:
         raise ReadError("The file has no rows to inspect.") from None
     except (pd.errors.ParserError, ValueError):
         try:
-            frame = pd.read_csv(io.StringIO(text), on_bad_lines="skip", **options)
+            options["on_bad_lines"] = "skip"
+            frame = pd.read_csv(io.StringIO(text), **options)
         except (pd.errors.ParserError, ValueError) as error:
             raise ReadError("The file is not a readable table.") from error
         warnings.append("Rows with the wrong number of values were skipped.")
     empty = [c for c in frame.columns if str(c).startswith("Unnamed:") and frame[c].isna().all()]
-    return _cap(frame.drop(columns=empty), limits, "csv", warnings)
+    table = _cap(frame.drop(columns=empty), limits, "csv", warnings)
+    keep = {key: value for key, value in options.items() if key not in {"nrows", "low_memory"}}
+    if keep["sep"] + " " not in text[:20_000]:
+        del keep["skipinitialspace"]
+    if keep["sep"] == ",":
+        del keep["sep"]
+    if reading:
+        del keep["names"]
+    if len(table.frame) > 50_000:
+        keep["low_memory"] = False
+    if encoding := _encoding(data):
+        keep["encoding"] = encoding
+    table.reading = reading | {"options": keep, "drop_empty": bool(empty)}
+    return table
 
 
 def _records(items: list[Any], limits: Limits, kind: str) -> Table:
@@ -392,7 +457,11 @@ def _records(items: list[Any], limits: Limits, kind: str) -> Table:
         raise ReadError("The JSON file is not a table of records.")
     kept = items[: limits.max_rows + 1]
     frame = pd.json_normalize(kept, max_level=1) if isinstance(items[0], dict) else pd.DataFrame(kept)
-    return _cap(frame, limits, kind, [], total=len(items))
+    table = _cap(frame, limits, kind, [], total=len(items))
+    table.reading["flatten"] = isinstance(items[0], dict) and any(
+        isinstance(value, dict) for item in kept[:200] if isinstance(item, dict) for value in item.values()
+    )
+    return table
 
 
 def _json(data: bytes, limits: Limits) -> Table:
@@ -403,7 +472,10 @@ def _json(data: bytes, limits: Limits) -> Table:
     if isinstance(value, dict):
         nested = [v for v in value.values() if isinstance(v, list) and v and isinstance(v[0], dict)]
         if nested:
-            value = max(nested, key=len)
+            items = max(nested, key=len)
+            table = _records(items, limits, "json")
+            table.reading["key"] = next(key for key, held in value.items() if held is items)
+            return table
         elif value and all(isinstance(v, (list, dict)) for v in value.values()):
             try:
                 return _cap(pd.DataFrame(value), limits, "json", [])
@@ -514,4 +586,10 @@ def _arff(data: bytes, limits: Limits) -> Table:
         )
     except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError) as error:
         raise ReadError("The ARFF file is damaged.") from error
-    return _cap(frame, limits, "arff", warnings, total=len(body))
+    table = _cap(frame, limits, "arff", warnings, total=len(body))
+    options: dict[str, Any] = {"skiprows": start, "header": None, "names": names, "na_values": ["?"]}
+    options |= {"quotechar": quote, "escapechar": "\\", "skipinitialspace": True}
+    if any(line.lstrip().startswith("%") for line in lines[start:]):
+        options["comment"] = "%"
+    table.reading["options"] = options
+    return table

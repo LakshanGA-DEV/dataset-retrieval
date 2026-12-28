@@ -81,3 +81,32 @@ test("a dataset can be loaded, cited and exported", async ({ page, context }) =>
   await page.getByRole("link", { name: "Citations (BibTeX)" }).click();
   expect((await list).suggestedFilename()).toBe("datafindr-survey.bib");
 });
+
+test("a new title can be searched while another search is running", async ({ page }) => {
+  await page.goto("/");
+  const title = page.getByLabel("Research or project title");
+  let sent = 0;
+  // Keeps the first search running for as long as the test needs it.
+  await page.route(/\/api\/searches\/\w+$/, async (route) => {
+    const response = await route.fetch();
+    const search = await response.json() as { title: string };
+    await route.fulfill({ response, json: search.title === "Disease Detection" ? { ...search, status: "running" } : search });
+  });
+  page.on("request", (request) => { if (request.method() === "POST" && request.url().endsWith("/api/searches")) sent += 1; });
+  await title.fill("Disease Detection");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Searching for “Disease Detection”")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await title.fill("Crop Yield Analysis");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Top matches for “Crop Yield Analysis”")).toBeVisible({ timeout: 20_000 });
+  expect(sent).toBe(2);
+});
+
+test("a broken link explains itself and leads back", async ({ page }) => {
+  for (const address of ["/dataset/cut-off", "/results/cut-off", "/nowhere"]) {
+    await page.goto(address);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText("pattern");
+  }
+});

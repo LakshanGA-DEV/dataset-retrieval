@@ -27,7 +27,7 @@ export function Discover() {
       <section className="hero" aria-labelledby="hero-title">
         <h1 id="hero-title">Find the Right <em>Dataset</em><br />for Your Next Project</h1>
         <p>AI-powered dataset discovery — from your project title to high-quality, ready-to-use datasets.</p>
-        <SearchBar onStarted={started} busy={live} />
+        <SearchBar onStarted={started} running={live && search ? search.title : null} />
       </section>
       <div className="discover">
         <section className="results" aria-labelledby="results-title">

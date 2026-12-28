@@ -10,10 +10,22 @@ import re
 from typing import cast
 
 from ..config import Settings
-from ..places import display
-from ..schemas import Attribute, Concept, Refinement, SearchRequest, Task, Understanding
+from ..places import display, find_places
+from ..schemas import Attribute, Concept, Confidence, Refinement, SearchRequest, Task, Understanding
 from ..text import METHOD_STEMS, RAW_WORD, clean_text, contains_phrase, content_tokens, fold, stem, tokens
-from .lexicon import DOMAIN_WORDS, GRANULARITY, MODALITY_PATTERNS, PLACES, TASK_PATTERNS, TOPICS, Topic
+from .lexicon import (
+    DOMAIN_WORDS,
+    EVENT,
+    GRANULARITY,
+    LOCATED,
+    METHOD_PATTERNS,
+    MODALITY_PATTERNS,
+    PLACES,
+    QUANTITY,
+    TASK_PATTERNS,
+    TOPICS,
+    Topic,
+)
 from .llm import interpret_with_llm
 
 log = logging.getLogger(__name__)
@@ -29,6 +41,14 @@ SUPERVISED = {
     "speech_recognition",
     "question_answering",
 }
+# "Counting cars" looks for things. "Country", "county" and "location" do not.
+SPOTTING = (
+    r"\b(?:(?:detect|recogni|identif)\w*|screen(?:s|ing)?|spot(?:s|ting)?|count(?:s|ing|er)?|"
+    r"locat(?:e|es|ing)|locali[sz]\w*|sort(?:s|ing)?)\b"
+)
+PREDICTING = r"\b(?:predict|estimat|assess|analy[sz]|scor|optimi[sz]|project(?=ing))\w*"
+# Named tasks that always work on written language, whatever the subject is.
+WRITTEN = {"named_entity_recognition", "summarization", "translation", "question_answering"}
 # Words that name the kind of data, not its subject.
 DATA_WORDS = {
     "image",
@@ -42,16 +62,45 @@ DATA_WORDS = {
     "photos",
     "real-time",
     "time-series",
+    "time",
+    "series",
+    "segmentation",
+    "anomaly",
+    "anomalies",
+    "recommendation",
     "monitoring",
     "tool",
     "platform",
     "app",
     "website",
+    "scan",
+    "scans",
+    "signal",
+    "signals",
+    "recording",
+    "recordings",
+    "engine",
+    "record",
+    "records",
+    "level",
+    "levels",
+    "type",
+    "types",
 }
 
 
 def _phrase(text: str) -> tuple[str, ...]:
     return tuple(tokens(text))
+
+
+def _without_methods(text: str) -> tuple[str, str | None, str | None]:
+    """The text without method names, and the data type and task those names give away."""
+    modality = task = None
+    for pattern, kind, goal in METHOD_PATTERNS:
+        text, count = re.subn(pattern, " ", text, flags=re.I)
+        if count:
+            modality, task = modality or kind, task or goal
+    return " ".join(text.split()), modality, task
 
 
 _TRIGGERS = [(topic, trigger, _phrase(trigger)) for topic in TOPICS for trigger in topic.triggers]
@@ -68,17 +117,30 @@ def _match_topics(words: list[str]) -> list[tuple[Topic, str, int]]:
     chosen: list[tuple[Topic, str, int]] = []
     for topic, trigger, size, _ in found:
         phrase_words = set(_phrase(trigger))
-        if phrase_words <= used or any(topic is existing for existing, _, _ in chosen):
+        # "Disease prediction" adds nothing to "heart disease": only words about the subject count.
+        about = phrase_words - METHOD_STEMS or phrase_words
+        if about <= used or any(topic is existing for existing, _, _ in chosen):
             continue
         used |= phrase_words
         chosen.append((topic, trigger, size))
-    return chosen
+    # "Music recommendation" is about music, so the specific subject comes before a broad one.
+    return sorted(chosen, key=lambda item: item[0].broad)
+
+
+def _named_domain(title: str) -> tuple[str, str] | None:
+    """The research area a word of the title belongs to, for subjects that match no specific topic."""
+    lowered = fold(title).lower()
+    for domain, cues in DOMAIN_WORDS.items():
+        if hit := re.search(rf"\b(?:{'|'.join(cues)})\b", lowered):
+            return domain, hit[0]
+    return None
 
 
 def rule_based(title: str, description: str | None = None) -> Understanding:
     text = f"{title}. {description or ''}".strip()
     lowered = fold(text).lower()
-    title_words = tokens(title)
+    subject, method_modality, method_task = _without_methods(re.sub(r"[’']s\b", "", title))
+    title_words = tokens(subject)
     topics = _match_topics(title_words)
     from_description = False
     if not topics and description:
@@ -101,17 +163,20 @@ def rule_based(title: str, description: str | None = None) -> Understanding:
             for word in _phrase(phrase)
         }
         terms = list(dict.fromkeys([trigger, topic.name, *topic.synonyms]))
-        result.concepts.append(Concept(name=topic.name, terms=terms[:24], weight=1.0 if index == 0 else 0.8))
+        weight = 1.0 if index == 0 else 0.8
+        result.concepts.append(Concept(name=topic.name, terms=terms[:24], weight=weight))
     leftovers = [
         word
-        for word in RAW_WORD.findall(title)
+        for word in RAW_WORD.findall(subject)
         if word[0].isalpha()
+        and len(word) > 1
         and not set(tokens(word)) <= covered
         and content_tokens(word)
         and word.lower() not in DATA_WORDS
         and not {word.lower(), stem(word.lower())} & METHOD_STEMS
     ]
-    places = [place for place in PLACES if re.search(rf"\b{re.escape(place)}\b", lowered)]
+    places = find_places(text, PLACES)
+    leftovers = [word for word in leftovers if not find_places(word, PLACES)]
     place_words = {word for place in places for word in place.split()}
     leftovers = [word for word in leftovers if fold(word).lower() not in place_words]
     if topics:
@@ -145,21 +210,17 @@ def rule_based(title: str, description: str | None = None) -> Understanding:
             result.sensitivity = Attribute(
                 value=main.sensitive, confidence="inferred", evidence=f"topic: {main.name}"
             )
-    else:
-        for domain, cues in DOMAIN_WORDS.items():
-            hit = next((cue for cue in cues if re.search(rf"\b{cue}\b", lowered)), None)
-            if hit:
-                result.domain = Attribute(
-                    value=domain, confidence="inferred", evidence=f"“{hit}” in the text"
-                )
-                break
+    # "Medical chatbot" belongs to medicine: a chatbot only says what is built.
+    if (not main or main.broad) and (hit := _named_domain(title)):
+        result.domain = Attribute(value=hit[0], confidence="inferred", evidence=f"“{hit[1]}” in the title")
 
-    _infer_task(result, title.lower(), lowered, main)
-    _infer_modality(result, title.lower(), lowered, main)
+    plain = _without_methods(lowered)[0]
+    _infer_task(result, subject.lower(), plain, topics, method_task)
+    _infer_modality(result, subject.lower(), lowered, topics, method_modality)
 
     if places:
         result.geography = Attribute(
-            value=", ".join(list(dict.fromkeys(display(p) for p in places))[:3]),
+            value=", ".join(display(p) for p in places[:3]),
             confidence="stated",
             evidence="place named in the text",
         )
@@ -189,67 +250,142 @@ def rule_based(title: str, description: str | None = None) -> Understanding:
     return finalise(result)
 
 
-def _infer_task(result: Understanding, title: str, text: str, main: Topic | None) -> None:
-    explicit = [
+def _infer_task(
+    result: Understanding,
+    title: str,
+    text: str,
+    topics: list[tuple[Topic, str, int]],
+    method_task: str | None,
+) -> None:
+    """Named task, then the method, then what the title wants to know, then the topic's usual task."""
+    named = [
         (task, m[0])
         for source in (title, text)
-        for pattern, task, sure in TASK_PATTERNS
-        if sure and (m := re.search(pattern, source))
+        for pattern, task in TASK_PATTERNS
+        if (m := re.search(pattern, source))
     ]
-    implied = [
-        (task, m[0]) for pattern, task, sure in TASK_PATTERNS if not sure and (m := re.search(pattern, title))
-    ]
-    if explicit:
-        task, hit = explicit[0]
-        result.task = Attribute(value=task, confidence="stated", evidence=f"“{hit}”")
-        others: list[str] = [other for other, _ in explicit[1:]]
-    elif main and main.task:
+    usual = next((t.task for t, _, _ in topics if t.task), None)
+    topic = next((t.name for t, _, _ in topics if t.task), "")
+    implied: list[tuple[str, str]] = []
+    if spotting := re.search(SPOTTING, title):
+        place = re.search(LOCATED, title)
+        image = method_task == "object_detection" or not re.search(r"\bfrom (?:voice|audio|text)\b", title)
+        if place and image:
+            implied.append(("object_detection", place[0]))
+        implied.append(("classification", spotting[0]))
+    if predicting := re.search(PREDICTING, title):
+        quantity, event = re.search(QUANTITY, title), re.search(EVENT, title)
+        # In "stroke risk score" and "price", the last word names what comes out.
+        if quantity and event:
+            order = [("regression", quantity), ("classification", event)]
+            order.sort(key=lambda item: -item[1].start())
+            implied += [(task, hit[0]) for task, hit in order]
+        elif quantity:
+            implied.append(("regression", quantity[0]))
+        elif event:
+            implied.append(("classification", event[0]))
+        elif not usual and predicting[0].startswith("predict"):
+            result.alternative_tasks = ["classification", "regression"]
+
+    others: list[str] = []
+    # "Crop recommendation" is one subject whose task is not a recommendation system.
+    owner = next((t for t, trigger, _ in topics if named and named[0][1] in trigger and not t.broad), None)
+    if owner and owner.task and owner.task != named[0][0]:
         result.task = Attribute(
-            value=main.task, confidence="inferred", evidence=f"usual task for {main.name}"
+            value=owner.task, confidence="inferred", evidence=f"usual task for {owner.name}"
         )
-        others = [task for task, _ in implied]
+        others = [task for task, _ in named]
+    elif named:
+        task, hit = named[0]
+        result.task = Attribute(value=task, confidence="stated", evidence=f"“{hit}”")
+        others = [other for other, _ in named[1:]]
+    elif method_task:
+        result.task = Attribute(value=method_task, confidence="inferred", evidence="implied by the method")
+        others = [other for other, _ in implied]
+    elif usual and not (implied and _overrides(implied[0][0], usual)):
+        result.task = Attribute(value=usual, confidence="inferred", evidence=f"usual task for {topic}")
+        others = [other for other, _ in implied]
         # A numeric or categorical target is often a free choice, so keep the other option open.
-        if (main.task == "classification" and main.modality == "tabular") or main.task == "forecasting":
+        tabular = next((t.modality for t, _, _ in topics if t.modality), None) == "tabular"
+        if (usual == "classification" and tabular) or usual == "forecasting":
             others.append("regression")
-        elif main.task == "anomaly_detection":
+        elif usual == "anomaly_detection":
             others.append("classification")
     elif implied:
         task, hit = implied[0]
         result.task = Attribute(value=task, confidence="inferred", evidence=f"“{hit}”")
         others = [other for other, _ in implied[1:]]
+        if usual:
+            others.append(usual)
     else:
-        others = []
+        others = list(result.alternative_tasks)
     result.alternative_tasks = [cast(Task, t) for t in dict.fromkeys(others) if t != result.task.value]
 
 
-def _infer_modality(result: Understanding, title: str, text: str, main: Topic | None) -> None:
+def _overrides(implied: str, usual: str) -> bool:
+    """Whether the wording of the title is stronger than what is usual for its topic.
+
+    "Wildfire detection" asks for a class although fire data is mostly used for regression. A price that
+    changes over time can be predicted as a number or as a forecast, so there the topic decides.
+    """
+    if implied == usual:
+        return False
+    if implied == "regression":
+        return usual in {"classification", "clustering"}
+    if implied == "object_detection":
+        return usual in {"classification", "regression"}
+    return usual in {"regression", "forecasting", "clustering"}
+
+
+def _infer_modality(
+    result: Understanding,
+    title: str,
+    text: str,
+    topics: list[tuple[Topic, str, int]],
+    method_modality: str | None,
+) -> None:
+    def set_to(value: str, confidence: Confidence, evidence: str) -> None:
+        result.modality = Attribute(value=value, confidence=confidence, evidence=evidence)
+
+    # A second specific subject says little about the kind of data; a broad one, such as medical images, does.
+    usual = next(((t, g) for i, (t, g, _) in enumerate(topics) if t.modality and (i == 0 or t.broad)), None)
     for source, label in ((title, "title"), (text, "description")):
         for pattern, modality in MODALITY_PATTERNS:
             match = re.search(pattern, source)
-            if match:
-                result.modality = Attribute(
-                    value=modality, confidence="stated", evidence=f"“{match[0]}” in the {label}"
-                )
-                return
-        if main and main.modality:
-            result.modality = Attribute(
-                value=main.modality, confidence="inferred", evidence=f"usual data type for {main.name}"
-            )
-            return
-    vision = {"object_detection", "image_segmentation"}
-    language = {
-        "summarization",
-        "translation",
-        "question_answering",
-        "text_generation",
-        "named_entity_recognition",
-    }
-    if result.task.value in vision:
-        result.modality = Attribute(value="image", confidence="inferred", evidence="implied by task")
-    elif result.task.value in language:
-        result.modality = Attribute(value="text", confidence="inferred", evidence="implied by task")
-    elif result.task.value == "speech_recognition":
-        result.modality = Attribute(value="audio", confidence="inferred", evidence="implied by task")
+            if not match:
+                continue
+            # In "scene text detection" the word "text" belongs to the topic, which knows better.
+            if usual and usual[0].modality != modality and match[0] in usual[1] and label == "title":
+                break
+            return set_to(modality, "stated", f"“{match[0]}” in the {label}")
+        if method_modality and method_modality != "text":
+            return set_to(method_modality, "inferred", "implied by the method")
+        if result.task.value in WRITTEN and result.task.confidence == "stated":
+            return set_to("text", "inferred", "implied by task")
+        if result.task.value == "recommendation":
+            return set_to("tabular", "inferred", "recommendations are learned from ratings and purchases")
+        if usual:
+            return set_to(str(usual[0].modality), "inferred", f"usual data type for {usual[0].name}")
+    if method_modality:
+        return set_to(method_modality, "inferred", "implied by the method")
+    by_task = {
+        "object_detection": "image",
+        "image_segmentation": "image",
+        "summarization": "text",
+        "translation": "text",
+        "question_answering": "text",
+        "text_generation": "text",
+        "named_entity_recognition": "text",
+        "speech_recognition": "audio",
+        "forecasting": "time_series",
+        "clustering": "tabular",
+        "recommendation": "tabular",
+        "regression": "tabular",
+    }.get(str(result.task.value))
+    if by_task:
+        return set_to(by_task, "inferred", "implied by task")
+    if re.search(r"\b(?:predict|assess)\w*", title):
+        set_to("tabular", "inferred", "predictions are mostly made from tables")
 
 
 def finalise(result: Understanding) -> Understanding:

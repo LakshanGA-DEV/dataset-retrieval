@@ -1,5 +1,5 @@
 from datafindr.intelligence.combine import analyse_pair, combined_license
-from datafindr.intelligence.dedupe import group_duplicates
+from datafindr.intelligence.dedupe import duplicate_reason, group_duplicates
 from datafindr.schemas import DatasetRecord, Feature, License
 
 
@@ -55,3 +55,19 @@ def test_licence_combinations():
     assert pair("open", "attribution") == ("Credit both sources", None)
     assert pair("share_alike", "non_commercial")[1]
     assert pair("open", "unknown")[1] and pair("open", "restricted")[1]
+
+
+def test_one_table_under_two_names_in_two_libraries():
+    words = "median income, housing age, rooms, bedrooms, population, households, latitude, longitude"
+    left = rec("California Housing", provider="openml", rows=20640, feature_count=8, description=words)
+    right = rec(
+        "Houses by block group", provider="zenodo", rows=20640, feature_count=8, description=words[:70]
+    )
+    assert duplicate_reason(left, right) == "same size, columns and subject"
+    for change in (
+        {"rows": 20600},
+        {"feature_count": 9},
+        {"description": "Votes for candidates in counties of Ohio."},
+    ):
+        other = right.model_copy(update=change)
+        assert duplicate_reason(left.model_copy(update={"rows": other.rows}), other) is None

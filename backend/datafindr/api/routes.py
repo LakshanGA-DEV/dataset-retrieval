@@ -6,7 +6,7 @@ import sys
 from datetime import timedelta
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response, UploadFile
+from fastapi import APIRouter, Form, HTTPException, Query, Request, Response, UploadFile
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from sqlalchemy import delete, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
@@ -14,9 +14,11 @@ from sqlalchemy.orm import Session
 
 from .. import __version__, reports
 from ..ingest import Extracted, IngestError, extract_isolated
-from ..inspection import InspectionError, inspectable_files
+from ..inspection import InspectionError, inspect_upload, inspectable_files
 from ..intelligence.combine import analyse_all
-from ..intelligence.scoring import DEFAULT_WEIGHTS, SCORING_VERSION
+from ..intelligence.explain import preprocessing, target_balance, target_column
+from ..intelligence.scoring import DEFAULT_WEIGHTS, SCORING_VERSION, matched_features, quality_from_profile
+from ..jobs import ACTIVE
 from ..models import (
     Collection,
     CollectionItem,
@@ -28,9 +30,11 @@ from ..models import (
     Workspace,
     now,
 )
+from ..notebook import file_notebook, starter_notebook
 from ..pipeline import reweigh
 from ..queries import build_queries
 from ..schemas import DatasetRecord, Refinement, SearchRequest, Understanding, Weights, check_weights
+from ..similar import similar_datasets
 from ..snippets import loading_code
 from ..understanding import understand
 from . import views
@@ -151,6 +155,45 @@ async def read_document(file: UploadFile, app: App) -> Extracted:
         raise HTTPException(422, str(error)) from error
 
 
+@router.post("/check", tags=["datasets"], dependencies=[Heavy])
+async def check_file(
+    file: UploadFile, app: App, title: Annotated[str, Form(max_length=300)] = ""
+) -> dict[str, Any]:
+    """Inspects a table the caller already has. Nothing about it is stored."""
+    limit = app.settings.max_upload_bytes
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(413, f"The file is larger than {limit // (1024 * 1024)} MB.")
+    try:
+        result = await inspect_upload(file.filename or "file", data, app.settings)
+    except InspectionError as error:
+        raise HTTPException(422, str(error)) from error
+    wanted = " ".join(title.split())
+    project = None
+    if len(wanted) >= 3 and any(ch.isalpha() for ch in wanted):
+        project = await understand(SearchRequest(title=wanted), app.settings)
+    score, reasons = quality_from_profile(result.profile)
+    return {
+        "notebook": file_notebook(result.file.name, project, result.profile),
+        "profile": result.profile
+        | {
+            "file_name": result.file.name,
+            "file_url": "",
+            "sha256": result.sha256,
+            "inspected_at": now(),
+            "balance": target_balance(project, result.profile),
+            "target_column": target_column(project, result.profile),
+        },
+        "quality": round(score, 4),
+        "reasons": reasons,
+        "preprocessing": preprocessing(project, result.profile),
+        "expected": (project.input_features.value or []) if project else [],
+        "recognised": matched_features(project, [c["name"] for c in result.profile["columns"]])
+        if project
+        else [],
+    }
+
+
 # ---------------------------------------------------------------- searches
 def _create(app: App, workspace_id: str, body: SearchRequest, parent: str | None = None) -> dict[str, Any]:
     unknown = set(body.providers or []) - {p.id for p in app.registry.all()}
@@ -259,7 +302,9 @@ async def retry(search_id: Ident, app: App, workspace: KnownWorkspace) -> dict[s
     """Asks the sources that failed again. Successful answers are kept."""
     with app.db.session() as session:
         search = own_search(session, search_id, workspace)
-        search.status = "queued"
+        job = views.latest_job(session, "search", search_id)
+        if not job or job.status not in ACTIVE:
+            search.status = "queued"  # a search that is still running keeps its status
         title = search.title
     for provider in app.registry.all():
         provider.http.breaker.allow_trial()
@@ -323,6 +368,7 @@ def _attachment(body: str, name: str, kind: str) -> Response:
         "csv": "text/csv",
         "json": "application/json",
         "bib": "application/x-bibtex",
+        "ipynb": "application/x-ipynb+json",
     }
     return Response(
         body,
@@ -430,8 +476,9 @@ def _detail(
     rec, search = _context(session, dataset, search_id, workspace)
     project = Understanding.model_validate(search.understanding) if search and search.understanding else None
     record = DatasetRecord.model_validate(dataset.record)
+    saved = views.saved_ids(session, workspace)
     return {
-        "dataset": views.dataset_detail(dataset, app.registry, views.saved_ids(session, workspace)),
+        "dataset": views.dataset_detail(dataset, app.registry, saved),
         "profile": views.profile_view(dataset.profile, project, dataset.record.get("target")),
         "evaluation": rec.evaluation if rec else None,
         "explanation": rec.explanation if rec else None,
@@ -439,7 +486,7 @@ def _detail(
         "rank": rec.rank if rec else None,
         "search": {"id": search.id, "title": search.title} if search and rec else None,
         "job": views.job_view(views.latest_job(session, "inspect", dataset.id)),
-        "loading_code": loading_code(record),
+        "loading_code": loading_code(record, views.profile_view(dataset.profile)),
         "inspectable": _inspectable(record, app),
     }
 
@@ -462,7 +509,21 @@ def read_dataset(
     dataset_id: Ident, app: App, workspace: MaybeWorkspace, search_id: Ident | None = None
 ) -> dict[str, Any]:
     with app.db.session() as session:
-        return _detail(session, app, get_dataset(session, dataset_id), search_id, workspace)
+        row = get_dataset(session, dataset_id)
+        detail = _detail(session, app, row, search_id, workspace)
+        copies = {copy["url"] for copy in detail["duplicates"] or []}
+        detail["similar"] = [
+            {
+                "id": other.id,
+                "name": other.name,
+                "provider": other.provider,
+                "provider_label": app.registry.label(other.provider),
+                "rows": other.rows,
+                "modality": other.modality,
+            }
+            for other in similar_datasets(session, row, copies)
+        ]
+        return detail
 
 
 @router.post("/datasets/{dataset_id}/inspect", status_code=202, tags=["datasets"], dependencies=[Heavy])
@@ -487,6 +548,28 @@ def dataset_report(dataset_id: Ident, app: App, format: Literal["md", "bib"] = "
     if format == "bib":
         return _attachment(reports.bibtex(item["dataset"]), item["dataset"]["name"], "bib")
     return _attachment(reports.dataset_markdown(item), item["dataset"]["name"], "md")
+
+
+@router.get("/datasets/{dataset_id}/notebook", tags=["reports"])
+def dataset_notebook(
+    dataset_id: Ident, app: App, workspace: MaybeWorkspace, search_id: Ident | None = None
+) -> Response:
+    """A Jupyter notebook that loads the dataset and compares a first model with a trivial baseline."""
+    with app.db.session() as session:
+        row = get_dataset(session, dataset_id)
+        rec, search = _context(session, row, search_id, workspace)
+        project = Understanding.model_validate(search.understanding) if search and rec else None
+        book = starter_notebook(
+            DatasetRecord.model_validate(row.record),
+            app.registry.label(row.provider),
+            project,
+            views.profile_view(row.profile),
+            (rec.explanation or {}).get("models") if rec else None,
+        )
+        name = row.name
+    if book is None:
+        raise HTTPException(404, "No loading code is known for this dataset, so there is no notebook.")
+    return _attachment(book, name, "ipynb")
 
 
 @router.get("/jobs/{job_id}", tags=["jobs"])
@@ -592,7 +675,7 @@ def collection_report(
         row = own_collection(session, collection_id, workspace)
         data = views.collection_view(row, app.registry, set())
     if format == "bib":
-        body = "\n".join(reports.bibtex(item["dataset"]) for item in data["items"])
+        body = reports.bibliography([item["dataset"] for item in data["items"]])
     elif format == "csv":
         body = reports.collection_csv(data)
     else:

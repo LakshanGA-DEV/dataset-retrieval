@@ -1,20 +1,24 @@
-"""Builds the bundled "Open Library Catalogs" index from installed open-source packages.
+"""Builds the bundled "Open Library Catalogs" index from open-source packages.
 
-Reads the dataset documentation that ships inside TensorFlow Datasets (Apache-2.0), scikit-learn
-and statsmodels (BSD-3-Clause) and vega_datasets (MIT). Only metadata is kept: names, descriptions, tags,
-counts and links. No dataset rows are copied.
+Reads the dataset documentation that ships inside TensorFlow Datasets (Apache-2.0), scikit-learn,
+statsmodels, torchvision and torchaudio (BSD), vega_datasets, PyTorch Geometric and PMLB (MIT). Only
+metadata is kept: names, descriptions, tags, counts and links. No dataset rows are copied.
 
     python scripts/build_library_index.py --packages DIR --out backend/datafindr/data/library.json
 
 DIR holds one unpacked wheel per package (tensorflow_datasets/, scikit_learn/, statsmodels/,
-vega_datasets/).
+vega_datasets/, torchvision/, torchaudio/, torch_geometric/) and a checkout of the PMLB repository in
+pmlb/. PyYAML is needed to read the PMLB metadata.
 """
 
 import argparse
 import ast
+import csv
 import json
 import re
 from pathlib import Path
+
+import yaml
 
 LIMIT = 1400
 EMAIL = r"\s*[<(]?[\w.%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]*[A-Za-z][>)]?"
@@ -306,13 +310,234 @@ def vega(root: Path) -> list[dict]:
     return out
 
 
+# Real datasets from PMLB with a readable title. Left out: simulated and deprecated tables, and tables
+# whose metadata names neither the subject nor the columns.
+PMLB = {
+    "1089_USCrime": "US crime by state, 1960",
+    "1096_FacultySalaries": "Faculty salaries",
+    "485_analcatdata_vehicle": "Vehicle accidents and alcohol",
+    "503_wind": "Daily wind speed at Irish stations",
+    "522_pm10": "PM10 air pollution at a road",
+    "523_analcatdata_neavote": "NEA vote",
+    "527_analcatdata_election2000": "US election 2000 by county",
+    "519_vinnie": "Vinnie Johnson basketball shooting",
+    "537_houses": "House prices by block group",
+    "542_pollution": "Air pollution and mortality",
+    "547_no2": "NO2 air pollution at a road",
+    "560_bodyfat": "Body fat percentage",
+    "666_rmftsa_ladata": "Los Angeles air pollution and mortality",
+    "adult": "Adult census income",
+    "agaricus_lepiota": "Mushroom edibility (Agaricus and Lepiota)",
+    "analcatdata_bankruptcy": "Company bankruptcy",
+    "analcatdata_creditscore": "Credit card applications and credit score",
+    "analcatdata_happiness": "Happiness, schooling and siblings",
+    "auto_insurance_losses": "Auto insurance losses",
+    "auto_insurance_price": "Automobile prices, 1985",
+    "auto_insurance_symboling": "Automobile insurance risk rating",
+    "breast_cancer_wisconsin_diagnostic": "Breast cancer Wisconsin (diagnostic)",
+    "breast_cancer_wisconsin_original": "Breast cancer Wisconsin (original)",
+    "bupa": "BUPA liver disorders",
+    "car_evaluation": "Car evaluation",
+    "cars": "Cars: fuel use, horsepower and brand",
+    "chess": "Chess endgame: king and rook against king and pawn",
+    "churn": "Telephone customer churn",
+    "congressional_voting_records": "Congressional voting records",
+    "contraceptive_method": "Contraceptive method choice in Indonesia",
+    "credit_approval_australia": "Credit approval (Australia)",
+    "credit_approval_germany": "German credit",
+    "dermatology": "Dermatology: skin disease diagnosis",
+    "dna": "DNA splice junctions",
+    "fars": "Fatal traffic accidents (FARS)",
+    "haberman": "Haberman surgery survival",
+    "heart_disease_cleveland": "Heart disease (Cleveland)",
+    "heart_disease_hungarian": "Heart disease (Hungary)",
+    "heart_disease_va_long_beach": "Heart disease (VA Long Beach)",
+    "heart_disease_zurich": "Heart disease (Zurich)",
+    "hepatitis": "Hepatitis survival",
+    "horse_colic_outcome": "Horse colic outcome",
+    "horse_colic_surgery": "Horse colic surgery",
+    "irish": "Irish educational transitions",
+    "labor": "Labour contract negotiations",
+    "letter": "Letter recognition",
+    "lupus": "Lupus nephritis survival",
+    "lymphography": "Lymphography diagnosis",
+    "magic": "MAGIC gamma telescope",
+    "mfeat_pixel": "Handwritten numerals (pixel averages)",
+    "molecular_biology_promoters": "E. coli promoter gene sequences",
+    "movement_libras": "Libras hand movements (Brazilian sign language)",
+    "mushroom": "Mushroom edibility",
+    "nursery": "Nursery school applications",
+    "penguins": "Palmer penguins",
+    "poker": "Poker hands",
+    "postoperative_patient_data": "Postoperative patient discharge",
+    "saheart": "South African heart disease",
+    "solar_flare": "Solar flares",
+    "soybean": "Soybean plant disease",
+    "tae": "Teaching assistant evaluation",
+    "titanic": "Titanic passenger survival",
+    "wine_quality_red": "Red wine quality",
+    "wine_quality_white": "White wine quality",
+}
+
+
+def pmlb(root: Path) -> list[dict]:
+    with (root / "pmlb/all_summary_stats.tsv").open(encoding="utf-8") as file:
+        counts = {row["dataset"]: row for row in csv.DictReader(file, delimiter="\t")}
+    out = []
+    for key, name in PMLB.items():
+        text = (root / f"datasets/{key}/metadata.yaml").read_text(encoding="utf-8")
+        meta = yaml.safe_load(text)
+
+        def given(value: object) -> str:
+            """The template's placeholder text means that nobody has filled in the field."""
+            words = tidy(str(value or ""))
+            return "" if words.startswith("None yet") else words
+
+        columns = [str(feature["name"]).strip() for feature in meta["features"]]
+        description = given(meta.get("description"))
+        if len(description) < 200:
+            listed = ", ".join(column.replace("_", " ").replace(".", " ") for column in columns[:25])
+            description = f"{description} Columns: {listed}.".strip()
+        goal = given((meta.get("target") or {}).get("description"))
+        if goal:
+            description += f" Target: {goal.rstrip('.')}."
+        rows = counts[key]
+        out.append(
+            {
+                "id": f"pmlb/{key}",
+                "origin": "Penn Machine Learning Benchmarks",
+                "name": name,
+                "description": description,
+                "tags": [given(word) for word in meta.get("keywords") or [] if given(word)][:12],
+                "tasks": [meta["task"]],
+                "modalities": ["tabular"],
+                "rows": int(float(rows["n_instances"])),
+                "feature_count": int(float(rows["n_features"])),
+                "features": columns[:60],
+                "target": "target",
+                "citation": given(meta.get("publication"))[:500] or None,
+                "url": f"https://github.com/EpistasisLab/pmlb/tree/master/datasets/{key}",
+                "file": "https://media.githubusercontent.com/media/EpistasisLab/pmlb/master/"
+                f"datasets/{key}/{key}.tsv.gz",
+                "note": "PMLB stores categories as numbers. The meaning of each code is on the source page.",
+            }
+        )
+    return out
+
+
+TORCH = {
+    "torchvision": ("torchvision", "https://docs.pytorch.org/vision/stable/generated/", "image"),
+    "torchaudio": ("torchaudio", "https://docs.pytorch.org/audio/stable/generated/", "audio"),
+    "torch_geometric": (
+        "PyTorch Geometric",
+        "https://pytorch-geometric.readthedocs.io/en/latest/generated/",
+        "graph",
+    ),
+}
+VIDEO = {"Kinetics", "HMDB51", "UCF101", "MovingMNIST"}
+NOT_DATA = (
+    r"Fake|Synthetic|Folder|Parser|Clips|Partition|RemoteFile|TrackingData|EventDataset|FlowDataset|"
+    r"ExplainerDataset|InfectionDataset|BA2Motif|BAMultiShapes|BAShapes|GeometricShapes|StereoMatching|"
+    r"VisionDataset|hide_stdout|OSE_GVCS|LSUNClass|StandardTransform|StochasticBlock|SuiteSparse|SNAP|"
+    r"^CoraFull$|^HGBDataset$|^RandomPartition"
+)
+
+
+def torch_family(root: Path, package: str) -> list[dict]:
+    """Dataset classes of torchvision, torchaudio and PyTorch Geometric, read without importing them."""
+    origin, docs, modality = TORCH[package]
+    classes: dict[str, ast.ClassDef] = {}
+    public: set[str] = set()
+    for module in sorted((root / package / "datasets").glob("*.py")):
+        tree = ast.parse(module.read_text(encoding="utf-8"))
+        classes |= {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+        if module.stem == "__init__":
+            public = {
+                alias.asname or alias.name
+                for node in ast.walk(tree)
+                if isinstance(node, ast.ImportFrom)
+                for alias in node.names
+            }
+
+    def signature(node: ast.ClassDef) -> ast.arguments | None:
+        for item in node.body:
+            if isinstance(item, ast.FunctionDef) and item.name == "__init__":
+                return item.args
+        parents = [b.id for b in node.bases if isinstance(b, ast.Name) and b.id in classes]
+        return signature(classes[parents[0]]) if parents else None
+
+    out = []
+    for name, node in classes.items():
+        if name not in public or re.search(NOT_DATA, name):
+            continue
+        text = ast.get_docstring(node) or ""
+        text = re.split(
+            r"\n\s*(?:Args|Example|Shape|\*\*STATS)\b|\n\s*\.\. (?:warning|note|list-table)::", text
+        )[0]
+        text = re.sub(r"`+\"?([^<`]+?)\"?\s*<[^>]*>`_*", r"\1", text)  # links keep their label
+        text = re.sub(r":cite:`[^`]*`|::\s*$", "", text)
+        text = re.split(
+            r"(?:It|The dataset|You)\s+(?:is expected to have|requires|will need to install)\b", text
+        )[0]
+        text = re.sub(r"~?torch_geometric\.\w+\.(\w+)", r"\1", text.replace("``", ""))
+        description = re.sub(r"\s+([.,])", r"\1", tidy(text)).strip()
+        if len(description) < 45:
+            continue  # only names the dataset, which says nothing about its subject
+        words = description.lower()
+        if modality == "graph":
+            patterns = (
+                ("classification", r"classif|\blabell?ed\b|\blabels\b"),
+                ("regression", r"regression"),
+                ("recommendation", r"recommendation"),
+            )
+        else:
+            patterns = (
+                ("image_segmentation", r"segmentation"),
+                ("object_detection", r"object detection|face detection|coco detection|voc detection"),
+                ("classification", r"classif|recogni|categories|classes\b"),
+            )
+        tasks = [task for task, pattern in patterns if re.search(pattern, words)]
+        arguments = signature(node)
+        call = None
+        if arguments:
+            names = [argument.arg for argument in arguments.args[1:]]
+            required = names[: len(names) - len(arguments.defaults)]
+            if required == ["root"]:
+                download = ", download=True" if "download" in names else ""
+                if download or package == "torch_geometric":
+                    call = f'{name}(root="data"{download})'
+        kind = "video" if name in VIDEO else modality
+        out.append(
+            {
+                "id": f"{package}/{name}",
+                "origin": origin,
+                "name": re.sub(r"(?<=[a-z0-9])Dataset$", "", name),
+                "description": description,
+                "tags": [],
+                "tasks": tasks,
+                "modalities": [kind],
+                "url": f"{docs}{package}.datasets.{name}.html",
+                "call": call,
+            }
+        )
+    return sorted(out, key=lambda entry: entry["id"].lower())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--packages", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     versions = {}
-    for package in ("tensorflow_datasets", "scikit_learn", "statsmodels", "vega_datasets"):
+    for package in (
+        "tensorflow_datasets",
+        "scikit_learn",
+        "statsmodels",
+        "vega_datasets",
+        "torchvision",
+        "torchaudio",
+        "torch_geometric",
+    ):
         meta = next((args.packages / package).glob("*.dist-info/METADATA")).read_text(errors="ignore")
         versions[package] = re.search(r"^Version: (.+)$", meta, re.M)[1]
     entries = [
@@ -320,7 +545,11 @@ def main() -> None:
         *sklearn(args.packages / "scikit_learn"),
         *statsmodels(args.packages / "statsmodels"),
         *vega(args.packages / "vega_datasets"),
+        *pmlb(args.packages / "pmlb"),
+        *(entry for package in TORCH for entry in torch_family(args.packages / package, package)),
     ]
+    head = (args.packages / "pmlb/pmlb/_version.py").read_text(encoding="utf-8")
+    versions["pmlb"] = re.search(r"['\"]([\d.]+[^'\"]*)['\"]", head)[1]
     entries = [{k: v for k, v in e.items() if v not in (None, [], "")} for e in entries]
     args.out.write_text(
         json.dumps({"built_from": versions, "datasets": entries}, ensure_ascii=False, indent=0) + "\n",

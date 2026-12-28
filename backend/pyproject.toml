@@ -1,6 +1,6 @@
 [project]
 name = "datafindr"
-version = "0.2.0"
+version = "0.3.0"
 description = "Dataset discovery and evaluation for researchers and builders"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -52,6 +52,7 @@ ignore = ["B008", "S101", "RUF001", "RUF002", "RUF003", "RUF012", "SIM108"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "ASYNC", "E501"]
 "datafindr/understanding/lexicon.py" = ["E501"]
+"datafindr/notebook.py" = ["E501"]  # holds the lines of generated notebooks
 "datafindr/reports.py" = ["E501"]
 
 [tool.ruff.format]

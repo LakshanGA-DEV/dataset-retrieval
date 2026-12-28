@@ -15,7 +15,7 @@ def main() -> int:
     options = json.loads(sys.argv[1])
     apply_limits(options["memory"], options["timeout"])
 
-    from datafindr.inspection.profile import profile_frame
+    from datafindr.inspection.profile import one_text_column, profile_frame
     from datafindr.inspection.readers import Limits, ReadError, read_table
 
     out = Path(options["out"])
@@ -24,10 +24,13 @@ def main() -> int:
             Path(options["path"]), options["name"], Limits(**options["limits"]), options["truncated"]
         )
         result = profile_frame(table.frame)
+        if note := one_text_column(result["columns"], table.format):
+            table.warnings.append(note)
         result |= {
             "level": "full" if table.complete else "partial",
             "format": table.format,
             "member": table.member,
+            "reading": table.reading,
             "warnings": table.warnings,
             # The true record count is only claimed when the whole file was read or states it.
             "verified_rows": table.total_rows,

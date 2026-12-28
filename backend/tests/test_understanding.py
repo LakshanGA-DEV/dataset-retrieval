@@ -1,4 +1,5 @@
 import json
+import re
 
 import httpx
 import pytest
@@ -27,7 +28,15 @@ def test_example_from_the_specification():
         ("Customer Segmentation using K-Means", "clustering", "tabular"),
         ("Electricity Load Forecasting", "forecasting", "time_series"),
         ("Speech Recognition for Tamil", "speech_recognition", "audio"),
-        ("Real-Time Sign Language Recognition", "classification", None),
+        ("Real-Time Sign Language Recognition", "classification", "image"),
+        # Names of methods are not goals, and some reveal the kind of data.
+        ("Heart Disease Prediction using Logistic Regression", "classification", "tabular"),
+        ("Road Pothole Detection using YOLOv8", "object_detection", "image"),
+        ("Brain Tumor Segmentation with U-Net", "image_segmentation", "image"),
+        ("Time Series Classification of ECG Signals", "classification", "time_series"),
+        ("Predicting Laptop Prices", "regression", "tabular"),
+        ("Crop Recommendation System", "classification", "tabular"),
+        ("Wildfire Detection from Camera Footage", "classification", "video"),
     ],
 )
 def test_task_and_modality(title, task, modality):
@@ -37,12 +46,41 @@ def test_task_and_modality(title, task, modality):
 
 
 def test_unknown_subject_stays_unknown_but_searchable():
-    project = rule_based("Hyperspectral Coral Bleaching")
+    project = rule_based("Andean Quipu Knots")
     for name in ("domain", "task", "modality", "target", "geography", "time_period", "min_rows"):
         attribute = getattr(project, name)
         assert attribute.value is None and attribute.confidence == "unknown", name
-    assert build_queries(project)[0].text == "hyperspectral coral bleaching"
+    assert build_queries(project)[0].text == "andean quipu knots"
     assert any("not clear" in text for text in project.assumptions)
+
+
+def test_the_specific_subject_comes_first():
+    def subjects(title):
+        return [concept.name for concept in rule_based(title).concepts]
+
+    assert subjects("Music Recommendation System")[0] == "music"
+    assert subjects("Heart Disease Prediction") == ["heart disease"]
+    assert subjects("Parkinson's Disease Detection from Voice")[0] == "neurological disease"
+    assert "s" not in subjects("Parkinson's Disease Detection from Voice")
+    assert subjects("Anomaly Detection in Network Traffic") == ["network intrusion"]
+
+
+@pytest.mark.parametrize(
+    ("title", "place"),
+    [
+        ("Air Quality Analysis in Indian Cities", "India"),
+        ("Traffic Accidents in the US", "United States"),
+        ("Traffic Accidents in the UK", "United Kingdom"),
+        ("Please Help Us Find Data", None),
+        ("Turkey Breed Identification from Images", None),
+        ("Inflation in Turkey", "Turkey"),
+        ("German to English Translation", None),
+        ("European Electricity Prices", "Europe"),
+        ("Schools in New York", "New York"),
+    ],
+)
+def test_places(title, place):
+    assert rule_based(title).geography.value == place
 
 
 def test_stated_facts_are_marked_as_stated():
@@ -130,3 +168,57 @@ async def test_model_outage_falls_back_to_rules(settings):
     )
     project = await understand(SearchRequest(title="House Price Prediction"), broken)
     assert project.engine == "rules-v1" and project.domain.value == "Real estate"
+
+
+@pytest.mark.parametrize(
+    ("title", "field", "value"),
+    [
+        ("Deep RL for Stock Trading and Portfolio Optimization", "task", "reinforcement_learning"),
+        ("RL-Based Smart Irrigation System", "task", "reinforcement_learning"),
+        ("Deep Q-Network Based Game Playing Agent", "task", "reinforcement_learning"),
+        ("Medical Chatbot for Symptom Checking", "domain", "Healthcare"),
+        ("Medical Chatbot for Symptom Checking", "modality", "text"),
+        ("Phishing Email Detection", "domain", "Cybersecurity"),
+        ("Phishing Email Detection", "modality", "text"),
+        ("Phishing Website Detection", "modality", "tabular"),
+        ("Difficulty Adjustment for Video Games", "domain", "Games"),
+        ("Next-Word Prediction for Mobile Keyboards", "task", "text_generation"),
+        ("Sarcasm Detection in Social Media Text", "task", "classification"),
+        ("Scene Text Detection", "task", "object_detection"),
+        ("User Authentication using Machine Learning", "domain", "Cybersecurity"),
+        ("Machine Failure Prediction", "domain", "Engineering"),
+        ("Named Entity Recognition for Drug Extraction", "modality", "text"),
+        ("Image Captioning using CNN and Transformers", "task", "text_generation"),
+    ],
+)
+def test_titles_as_students_write_them(title, field, value):
+    assert getattr(rule_based(title), field).value == value
+
+
+def test_method_names_do_not_become_search_words():
+    names = {concept.name for concept in rule_based("Deep RL-Based Traffic Signal Control").concepts}
+    assert not any(re.search(r"\brl\b", name) for name in names)
+
+
+@pytest.mark.parametrize(
+    ("title", "field", "value"),
+    [
+        ("Cost Prediction by Country", "task", "regression"),
+        ("Counting Vehicles in Parking Lots", "task", "object_detection"),
+        ("ICU Readmission Prediction", "domain", "Healthcare"),
+        ("Predicting the NBA Champion", "domain", "Sports"),
+        ("Food Insecurity in Rural Communities", "domain", "Social sciences"),
+        ("Food Recognition from Photos", "domain", "Computer vision"),
+        ("Algorithmic Trading Strategy", "domain", "Finance and economics"),
+        ("Fake News Detection for Nigerian Online Platforms", "geography", "Nigeria"),
+        ("Speech Recognition for Regional Indian Languages", "geography", None),
+        ("American Sign Language Recognition", "geography", None),
+        ("German to English Translation", "geography", None),
+        ("Indian News Classification", "geography", "India"),
+        ("Sentiment-Aware Book Recommendation System", "task", "recommendation"),
+        ("Crop Recommendation System", "task", "classification"),
+        ("Mental Health Classification Using Natural Language Processing", "modality", "text"),
+    ],
+)
+def test_subjects_and_places_from_real_project_lists(title, field, value):
+    assert getattr(rule_based(title), field).value == value

@@ -137,6 +137,10 @@ def create_app(
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, error: RequestValidationError) -> JSONResponse:
         first = error.errors()[0]
+        if first["loc"] and first["loc"][0] == "path":
+            return JSONResponse(
+                {"detail": "Nothing was found at this address. The link may be incomplete."}, 404
+            )
         field = str(first["loc"][-1]).replace("_", " ") if first["loc"] else "request"
         message = str(first["msg"]).removeprefix("Value error, ")
         return JSONResponse({"detail": f"{field}: {message}"}, 422)
@@ -222,7 +226,7 @@ def _too_large(request: Request, settings: Settings) -> bool:
     if not length.isdigit():
         # Bodies of unknown size are refused; browsers always send a length for these requests.
         return "transfer-encoding" in request.headers
-    upload = request.url.path == "/api/documents"
+    upload = request.url.path in {"/api/documents", "/api/check"}
     return int(length) > (settings.max_upload_bytes + 64 * 1024 if upload else 256 * 1024)
 
 

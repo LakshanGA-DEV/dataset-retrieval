@@ -207,6 +207,7 @@ class Evaluation(BaseModel):
     relevance: float
     task_compatibility: float | None
     quality: float | None
+    type_factor: float = 1.0  # below 1 when the data type cannot stand in for the one the project needs
     dimensions: list[DimensionScore]
 
 

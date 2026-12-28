@@ -5,6 +5,8 @@ import io
 import re
 from typing import Any
 
+from .text import fold
+
 NOTE = (
     "Suitability describes how well a dataset fits this project according to the available evidence. "
     "It does not predict model accuracy. Dataset licences stay with their publishers."
@@ -177,16 +179,31 @@ def dataset_markdown(item: dict[str, Any]) -> str:
 
 
 def _bib(value: Any) -> str:
-    return re.sub(r"([&%$#_{}])", r"\\\1", " ".join(str(value).split())).replace("~", r"\~{}")
+    text = " ".join(str(value).split()).replace("\\", "/")
+    text = re.sub(r"([&%$#_{}])", r"\\\1", text)
+    return text.replace("~", r"\~{}").replace("^", r"\^{}")
 
 
-def bibtex(dataset: dict[str, Any]) -> str:
+def _authors(publisher: str) -> str:
+    """BibTeX separates people with "and". "Smith, Jane; Doe, John" keeps each family name in front.
+
+    An organisation goes in braces, or BibTeX would split "World Bank" into a first and a last name.
+    """
+    people = [name.strip() for name in publisher.split(";" if ";" in publisher else ",") if name.strip()]
+    if ";" not in publisher and any(len(name.split()) < 2 for name in people):
+        people = [publisher]  # one "Family, Given" pair or a single word
+    if len(people) == 1 and "," not in people[0]:
+        return "{" + _bib(people[0]) + "}"
+    return " and ".join(_bib(name) for name in people)
+
+
+def bibtex(dataset: dict[str, Any], suffix: str = "") -> str:
     """A @misc entry with the facts the source states. Missing facts are left out, never invented."""
     year = (dataset.get("published_at") or dataset.get("updated_at") or "")[:4]
-    key = re.sub(r"[^a-z0-9]+", "_", dataset["name"].lower()).strip("_")[:40] or "dataset"
+    key = re.sub(r"[^a-z0-9]+", "_", fold(dataset["name"]).lower()).strip("_")[:40] or "dataset"
     fields = [
         ("title", "{" + _bib(dataset["name"]) + "}"),
-        ("author", _bib(dataset["publisher"]).replace(", ", " and ") if dataset.get("publisher") else None),
+        ("author", _authors(dataset["publisher"]) if dataset.get("publisher") else None),
         ("year", year if year.isdigit() else None),
         ("howpublished", _bib(dataset["provider_label"])),
         ("doi", dataset.get("doi")),
@@ -194,7 +211,19 @@ def bibtex(dataset: dict[str, Any]) -> str:
         ("note", f"Licence: {_bib(dataset['license']['name'])}" if dataset["license"]["name"] else None),
     ]
     body = ",\n".join(f"  {name} = {{{value}}}" for name, value in fields if value)
-    return f"@misc{{{dataset['provider']}_{key},\n{body}\n}}\n"
+    return f"@misc{{{dataset['provider']}_{key}{suffix},\n{body}\n}}\n"
+
+
+def bibliography(datasets: list[dict[str, Any]]) -> str:
+    """Entries with different keys. BibTeX stops at a repeated key, and popular names repeat."""
+    seen: dict[str, int] = {}
+    entries = []
+    for dataset in datasets:
+        entry = bibtex(dataset)
+        key = entry[: entry.index(",")]
+        seen[key] = seen.get(key, 0) + 1
+        entries.append(entry if seen[key] == 1 else bibtex(dataset, f"_{seen[key]}"))
+    return "\n".join(entries)
 
 
 def collection_markdown(collection: dict[str, Any]) -> str:

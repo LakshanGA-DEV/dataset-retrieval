@@ -26,7 +26,7 @@ from ..schemas import DatasetRecord, DimensionScore, Evaluation, Understanding
 from ..text import tokens
 from .relevance import Relevance
 
-SCORING_VERSION = "suitability-1.1"
+SCORING_VERSION = "suitability-1.2"
 DEFAULT_WEIGHTS: dict[str, float] = {
     "relevance": 0.25,
     "task": 0.20,
@@ -49,7 +49,10 @@ LABELS = {
 }
 # Below this relevance the overall score is scaled down: a tidy dataset about something else is
 # still about something else.
-RELEVANCE_GATE = 0.35
+RELEVANCE_GATE = 0.6
+# A table cannot stand in for the recordings or pictures a project works with, however well its words
+# match. Neighbouring types, such as a table and a time series, are not affected.
+WRONG_TYPE = {"stated": 0.6, "inferred": 0.8}
 NEUTRAL = 0.5
 
 # Rows at which size stops being a concern, by data type. These are working assumptions, shown to
@@ -445,7 +448,7 @@ def evaluate(
         item.weight = round(share[item.key], 4)
         if item.score is not None:
             item.score = round(max(0.0, min(1.0, item.score)), 4)
-    overall, rank, evidence = combine(dimensions, share, relevance.score)
+    overall, rank, evidence = combine(dimensions, share, relevance.score, _type_factor(project, record))
     by_key = {item.key: item for item in dimensions}
     return Evaluation(
         version=SCORING_VERSION,
@@ -455,12 +458,22 @@ def evaluate(
         relevance=relevance.score,
         task_compatibility=by_key["task"].score,
         quality=by_key["quality"].score,
+        type_factor=_type_factor(project, record),
         dimensions=dimensions,
     )
 
 
+def _type_factor(project: Understanding, record: DatasetRecord) -> float:
+    wanted = project.modality.value
+    if not wanted or not record.modalities or wanted in record.modalities:
+        return 1.0
+    if any(frozenset((wanted, kind)) in _NEAR for kind in record.modalities):
+        return 1.0
+    return WRONG_TYPE.get(project.modality.confidence, 1.0)
+
+
 def combine(
-    dimensions: list[DimensionScore], share: dict[str, float], relevance: float
+    dimensions: list[DimensionScore], share: dict[str, float], relevance: float, type_factor: float = 1.0
 ) -> tuple[float, float, float]:
     """Overall suitability, ranking score and evidence level, each between 0 and 1."""
     known = [d for d in dimensions if d.score is not None]
@@ -468,7 +481,7 @@ def combine(
     weighted = sum(share[d.key] * (d.score or 0) for d in known)
     mean = weighted / known_weight if known_weight else 0.0
     evidence = sum(share[d.key] * d.evidence_level for d in known)
-    gate = min(1.0, relevance / RELEVANCE_GATE)
+    gate = min(1.0, relevance / RELEVANCE_GATE) * type_factor
     overall = mean * gate
     rank = (mean * evidence + NEUTRAL * (1 - evidence)) * gate
     return round(overall, 4), round(rank, 4), round(evidence, 4)

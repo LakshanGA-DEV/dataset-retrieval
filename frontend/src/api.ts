@@ -34,7 +34,7 @@ export interface Evaluation {
 }
 export interface Explanation {
   summary: string; strengths: string[]; weaknesses: string[]; limitations: string[]; use_cases: string[];
-  preprocessing: { step: string; why: string }[]; models: { model: string; why: string }[]; assumptions: string[];
+  preprocessing: Preparation[]; models: { model: string; why: string }[]; assumptions: string[];
 }
 export interface Duplicate { provider: string; label: string; name: string; url: string; reason: string }
 export interface Result {
@@ -73,19 +73,32 @@ export interface Column {
   name: string; type: string; missing: number; missing_share: number; unique: number; issues: string[];
   stats: Record<string, number | string | null> | null; histogram: { from: number; to: number; count: number }[];
   top_values: { value: string; count: number }[]; outliers: number | null;
+  /** Marks such as "?" that stand for a missing value, with their counts. */
+  placeholders?: Record<string, number>;
+  /** A number such as -999 that may stand for a missing value. It is not removed. */
+  code_for_unknown?: number;
 }
+/** How strongly columns go together, from 0 to 1. */
+export interface Relations { columns: string[]; values: (number | null)[][]; rows: number; sampled: boolean; left_out: number }
 export interface Profile {
   level: "full" | "partial"; rows: number; verified_rows: number | null; column_count: number; columns: Column[];
   missing_cells: number; duplicate_rows: number; warnings: string[]; format: string; member: string | null; file_bytes: number;
   preview: { columns: string[]; rows: (string | number | boolean | null)[][] }; file_name: string; file_url: string;
   sha256: string; inspected_at: string;
   balance: { column: string; classes: { value: string; count: number }[]; ratio: number } | null;
+  relations?: Relations | null; target_column?: string | null;
+}
+export interface Preparation { step: string; why: string }
+export interface FileCheck {
+  /** A Jupyter notebook as text, or null for pictures. */
+  notebook: string | null; profile: Profile; quality: number; reasons: string[]; preprocessing: Preparation[]; expected: string[]; recognised: string[];
 }
 export interface DatasetView {
   dataset: DatasetDetail; profile: Profile | null; evaluation: Evaluation | null; explanation: Explanation | null;
   duplicates: Duplicate[]; rank: number | null; search: { id: string; title: string } | null; job: Job | null;
-  loading_code: LoadingCode[]; inspectable: { name: string; url: string; size_bytes: number | null }[];
+  similar: SimilarDataset[]; loading_code: LoadingCode[]; inspectable: { name: string; url: string; size_bytes: number | null }[];
 }
+export interface SimilarDataset { id: string; name: string; provider: string; provider_label: string; rows: number | null; modality: string | null }
 export interface LoadingCode { title: string; install: string; code: string }
 export interface Provider {
   id: string; label: string; homepage: string; docs: string | null; description: string; state: string; auth: string;
@@ -139,7 +152,7 @@ const send = (method: string, body?: unknown): RequestInit => ({
 export const api = {
   config: () => call<AppConfig>("/config"),
   providers: () => call<Provider[]>("/providers"),
-  createSearch: (body: { title: string; description?: string }) => call<Search>("/searches", send("POST", body)),
+  createSearch: (body: { title: string; description?: string; providers?: string[] }) => call<Search>("/searches", send("POST", body)),
   search: (id: string, signal?: AbortSignal) => call<Search>(`/searches/${id}`, { signal }),
   results: (id: string) => call<Result[]>(`/searches/${id}/results`),
   refine: (id: string, body: Refinement) => call<Search>(`/searches/${id}/refine`, send("POST", body)),
@@ -176,5 +189,11 @@ export const api = {
     const body = new FormData();
     body.append("file", file);
     return call<Extracted>("/documents", { method: "POST", body });
+  },
+  check: (file: File, title: string) => {
+    const body = new FormData();
+    body.append("file", file);
+    if (title.trim()) body.append("title", title.trim());
+    return call<FileCheck>("/check", { method: "POST", body });
   },
 };

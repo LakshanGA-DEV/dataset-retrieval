@@ -384,7 +384,7 @@ def test_security_headers_and_api_errors(client):
     response = client.get("/api/health")
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert response.headers["x-content-type-options"] == "nosniff" and response.headers["x-request-id"]
-    assert client.get("/api/searches/not-an-id").status_code == 422
+    assert client.get("/api/searches/not-an-id").status_code == 404
     assert client.get("/api/datasets/" + "0" * 32).status_code == 404
 
 

@@ -8,6 +8,10 @@ The MIT licence of this repository covers its own code. The material below keeps
 | Dataset descriptions from scikit-learn | same file | BSD-3-Clause |
 | Dataset descriptions from statsmodels | same file | BSD-3-Clause |
 | Dataset descriptions from vega_datasets | same file | MIT |
+| Dataset metadata from Penn Machine Learning Benchmarks (PMLB) | same file | MIT |
+| Dataset descriptions from PyTorch Geometric | same file | MIT |
+| Dataset descriptions from torchvision | same file | BSD-3-Clause |
+| Dataset descriptions from torchaudio | same file | BSD-2-Clause |
 | OpenML answers recorded by the scikit-learn project | `backend/tests/fixtures/openml/` | BSD-3-Clause |
 | Figtree typeface | npm package, bundled at build time | SIL Open Font License 1.1 |
 | Libre Baskerville typeface | npm package, bundled at build time | SIL Open Font License 1.1 |
@@ -17,7 +21,8 @@ The MIT licence of this repository covers its own code. The material below keeps
 contains no dataset rows. The datasets belong to their publishers and have their own terms.
 
 Copyright: The TensorFlow Datasets Authors; the scikit-learn developers; the statsmodels developers and
-J. Perktold, S. Seabold, J. Taylor; the Vega and vega_datasets contributors. The full
+J. Perktold, S. Seabold, J. Taylor; the Vega and vega_datasets contributors; the Epistasis Lab at UPenn;
+the PyTorch Geometric team; the torchvision and torchaudio contributors. The full
 licence texts are in [`licenses/`](licenses).
 
 Source names and marks (Kaggle, UCI, World Bank, Data.gov, Hugging Face, OpenML, Zenodo) belong to their owners. They

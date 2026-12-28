@@ -307,3 +307,9 @@ def test_file_choice_prefers_tables(settings):
         ]
     ]
     assert choose_file(item, settings).name == "train.parquet"
+
+
+def test_a_stray_line_end_does_not_stop_the_reader(tmp_path):
+    data = b"name,age\nAnna,3\nBen\r Junior,4\nCara,5\n"
+    table = read(tmp_path, data, "a.csv")
+    assert list(table.frame.columns) == ["name", "age"] and len(table.frame) >= 3

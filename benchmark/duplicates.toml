@@ -109,3 +109,137 @@ label = "different"
 why = "matched and mismatched evaluation sets"
 left = "tfds/multi_nli"
 right = "tfds/multi_nli_mismatch"
+
+# Pairs from the extended catalogue: one dataset packaged by two libraries, and near names that must
+# stay apart.
+[[pair]]
+label = "same"
+why = "CelebA in two libraries"
+left = "tfds/celeb_a"
+right = "torchvision/CelebA"
+
+[[pair]]
+label = "same"
+why = "KITTI objects in two libraries"
+left = "tfds/kitti"
+right = "torchvision/Kitti"
+
+[[pair]]
+label = "same"
+why = "SUN397 in two libraries"
+left = "tfds/sun397"
+right = "torchvision/SUN397"
+
+[[pair]]
+label = "same"
+why = "EuroSAT in two libraries"
+left = "tfds/eurosat"
+right = "torchvision/EuroSAT"
+
+[[pair]]
+label = "same"
+why = "GTZAN music in two libraries"
+left = "tfds/gtzan"
+right = "torchaudio/GTZAN"
+
+[[pair]]
+label = "same"
+why = "Palmer penguins in two libraries"
+left = "tfds/penguins"
+right = "pmlb/penguins"
+
+[[pair]]
+label = "same"
+why = "Food-101 in two libraries"
+left = "tfds/food101"
+right = "torchvision/Food101"
+
+[[pair]]
+label = "same"
+why = "Iris in scikit-learn and Vega"
+left = "sklearn/iris"
+right = "vega/iris"
+
+[[pair]]
+label = "different"
+why = "Titanic with 1,309 passengers and Titanic with 2,201 people"
+left = { name = "Titanic", rows = 1309, modalities = ["tabular"], description = "Survival of passengers on the Titanic with age, fare and cabin." }
+right = "pmlb/titanic"
+
+[[pair]]
+label = "different"
+why = "heart disease from two hospitals"
+left = "pmlb/heart_disease_cleveland"
+right = "pmlb/heart_disease_hungarian"
+
+[[pair]]
+label = "different"
+why = "Reddit posts as text and Reddit as a graph"
+left = "tfds/reddit"
+right = "torch_geometric/Reddit"
+
+[[pair]]
+label = "different"
+why = "static and time-aware version"
+left = "torch_geometric/EllipticBitcoinDataset"
+right = "torch_geometric/EllipticBitcoinTemporalDataset"
+
+[[pair]]
+label = "different"
+why = "CIFAR-100 and its relabelled version"
+left = "tfds/cifar100_n"
+right = "torchvision/CIFAR100"
+
+[[pair]]
+label = "different"
+why = "CelebA and its high-quality version"
+left = "tfds/celeb_a_hq"
+right = "torchvision/CelebA"
+
+[[pair]]
+label = "different"
+why = "music genres and music against speech"
+left = "tfds/gtzan_music_speech"
+right = "torchaudio/GTZAN"
+
+[[pair]]
+label = "different"
+why = "two sizes of MovieLens"
+left = "torch_geometric/MovieLens100K"
+right = "torch_geometric/MovieLens1M"
+
+[[pair]]
+label = "different"
+why = "airports as a table and as a graph"
+left = "vega/airports"
+right = "torch_geometric/Airports"
+
+[[pair]]
+label = "different"
+why = "car data and photographs of cars"
+left = "vega/cars"
+right = "torchvision/StanfordCars"
+
+[[pair]]
+label = "different"
+why = "two uploads with one name by two people on one site"
+left = { provider = "kaggle", name = "Heart Disease Dataset", modalities = ["tabular"], description = "Clinical features for predicting heart disease in patients." }
+right = { provider = "kaggle", name = "Heart Disease Dataset", modalities = ["tabular"], description = "Survey of adults about heart disease and lifestyle." }
+
+[[pair]]
+label = "different"
+why = "red wines and red with white wines"
+left = "pmlb/wine_quality_red"
+right = "tfds/wine_quality"
+
+[[pair]]
+label = "same"
+why = "California housing under two names"
+left = "sklearn/california_housing"
+right = "pmlb/537_houses"
+
+[[pair]]
+label = "different"
+why = "two tables that happen to have 303 rows and 13 columns"
+left = "statsmodels/star98"
+right = "pmlb/heart_disease_cleveland"

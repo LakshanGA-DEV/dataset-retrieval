@@ -1,6 +1,6 @@
 # Project report
 
-State of version 0.2.0, December 2026. "Verified" means the command was run and the result was read.
+State of version 0.3.0, December 2026. "Verified" means the command was run and the result was read.
 
 ## Summary
 
@@ -8,7 +8,7 @@ The complete path works: title or document, interpretation, search, merging, sco
 inspection, history, collections and export. It has been exercised in a browser with demonstration data, and without
 demonstration data against the bundled catalogue and real public files on GitHub.
 
-**It is not declared production-ready.** The remote dataset services have not been called live, the benchmark labels need a
+**It is not declared production-ready.** One source has not been confirmed live after its last correction, the benchmark labels need a
 second reviewer, and no external security review has been done.
 
 ## Status by feature
@@ -19,9 +19,10 @@ second reviewer, and no external security review has been done.
 | Interpretation with a language model | Built, not verified with a real model | Tested against a simulated endpoint only |
 | Reading PDF, DOCX, TXT, Markdown, CSV | Verified | Unit and browser tests. Scanned PDFs are not read, because there is no text recognition |
 | Bundled catalogue | Verified | Works without a network |
-| Seven remote sources | Built, **not verified live** | Offline contract tests. Run `uv run pytest -m live -rA` |
+| Kaggle, UCI, Hugging Face, OpenML, Zenodo, Data.gov | Verified live by hand, December 2026 | `uv run pytest -m live -rA` |
+| World Bank | Corrected after a live failure, **not run live again yet** | Offline tests of the refused indicator |
 | Data.gov.in | Not implemented | Its API has no catalogue search. A curated list of resource ids or an official search API is needed |
-| Duplicate detection | Verified | Precision 1.0, recall 0.857 on 18 pairs |
+| Duplicate detection | Verified | Precision 1.0, recall 0.94 on 40 pairs |
 | Scoring and explanations | Verified | Unit tests and benchmark |
 | Embedding similarity | Built, not verified with a real model | Optional and off by default. The model could not be downloaded on the development machine |
 | File inspection | Verified on real files | Five public CSV files of 69 to 6,366 rows, and a recorded OpenML file whose missing-value count matches the recorded one |
@@ -29,6 +30,10 @@ second reviewer, and no external security review has been done.
 | Audio and video | Metadata only | Inspection covers tables and pictures |
 | Priorities, keywords, file choice | Verified | Unit and browser tests |
 | Loading code | Verified for the bundled catalogue | 52 of 61 scikit-learn, statsmodels and Vega examples ran; the other 9 need a download that was blocked. TensorFlow Datasets and remote sources: calls checked against the published packages, not run |
+| Starter notebooks | Verified by running them | 18 files with different separators, encodings, archives and headers, as published datasets and as own files with four project titles each: 90 notebooks without an error. Notebooks for picture, sound and text collections only load the data and were not run |
+| Relationships between columns | Verified | Unit tests and 18 public files. They find known traps, such as `alive` repeating `survived` in the Titanic table |
+| Checking your own file | Verified | Unit and browser tests, including that nothing is stored |
+| Similar datasets | Verified | Unit and browser tests. Their usefulness has not been measured |
 | Citations | Verified | Unit and browser tests. BibTeX holds only facts the source states |
 | Comparison and combination checks | Verified | Unit and browser tests |
 | History, collections, exports, data deletion | Verified | Browser tests |
@@ -38,7 +43,7 @@ second reviewer, and no external security review has been done.
 | Several server processes | Not supported | See [Architecture](ARCHITECTURE.md#limits-of-the-design) |
 | PostgreSQL | Verified | The full server suite passes on versions 16 and 17 |
 | Container image | Verified in CI | The `container` job builds it, starts it and completes a search |
-| Public deployment | Not done | Needs a host and a decision by the owner |
+| Public deployment | Demonstration only | The public demo shows sample data in temporary storage. It is uploaded by hand and may be older than this repository |
 
 ## Interface
 
@@ -57,10 +62,10 @@ The remaining pages use the same colours, type, artwork and components. They wer
 
 | Check | Result |
 | --- | --- |
-| Server tests on SQLite, Python 3.11 and 3.13 | 243 passed |
-| Random damage: 1,200 dataset files and 250 uploads | No crash left |
-| Interface unit tests | 11 passed |
-| Browser tests, desktop and phone, with WCAG A and AA scans | 13 passed |
+| Server tests on SQLite and PostgreSQL | 354 passed, 89% of the code covered |
+| Random damage: 2,400 dataset files (this version) and 250 documents (version 0.2) | No crash left |
+| Interface unit tests | 14 passed |
+| Browser tests, desktop and phone, with WCAG A and AA scans | 18 passed |
 | Lint and types, server and interface | No findings |
 | Known vulnerabilities in dependencies | None reported by pip-audit and npm audit |
 | Backup and restore | A live copy passed SQLite's integrity check and was restored with its searches |
@@ -72,7 +77,7 @@ Ranking results and their limits are in [Evaluation](EVALUATION.md), security in
 
 ## Next steps, in order
 
-1. Run the live source tests with Kaggle and Data.gov keys, and correct whatever has changed.
+1. Run the live World Bank test again and confirm the correction.
 2. Have a second person label `benchmark/judgments.toml` independently and report the agreement.
 3. Add labelled projects drawn from live results, since the bundled catalogue is not typical of Kaggle or Data.gov.
 4. Compare the ranking with and without embeddings, and enable them only if they help on the test split.

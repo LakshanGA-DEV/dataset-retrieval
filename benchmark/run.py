@@ -106,10 +106,12 @@ def without_lexicon(title: str) -> Understanding:
 
 
 # ---------------------------------------------------------------- evaluation
-async def retrieval(title: str, limit: int) -> list[str]:
+async def retrieval(title: str, limit: int, corpus: str) -> list[str]:
+    """What the generated queries bring back, before any ranking."""
     provider = Library(Settings(_env_file=None), ProviderHttp("library", None))  # type: ignore[arg-type]
     result = await provider.search(build_queries(rule_based(title)), limit)
-    return [record.external_id for record in result.records]
+    found = [record.external_id for record in result.records]
+    return [item for item in found if corpus == "full" or item.startswith(CORE)]
 
 
 def duplicate_record(value: str | dict) -> DatasetRecord:
@@ -119,40 +121,44 @@ def duplicate_record(value: str | dict) -> DatasetRecord:
     features = [Feature(name=name) for name in value.pop("features", [])]
     name = value["name"]
     url = value.pop("url", f"https://example.org/{abs(hash(name)) % 9999}/{id(value)}")
-    return DatasetRecord(provider="test", external_id=name, url=url, features=features, **value)
+    provider = value.pop("provider", "test")
+    return DatasetRecord(provider=provider, external_id=url, url=url, features=features, **value)
+
+
+CORE = ("tfds/", "sklearn/", "statsmodels/", "vega/")  # the corpus the first projects were judged on
 
 
 def run(embedding_model: str | None = None) -> dict:
     data = tomllib.loads((HERE / "judgments.toml").read_text(encoding="utf-8"))
-    records = list(load_library())
+    everything = list(load_library())
+    corpora = {"core": [r for r in everything if r.external_id.startswith(CORE)], "full": everything}
     report: dict = {
-        "corpus_size": len(records),
+        "corpus_size": {name: len(records) for name, records in corpora.items()},
         "projects": len(data["project"]),
         "label_status": data["status"],
         "ranker": RANKER_VERSION,
         "scoring": SCORING_VERSION,
         "ranking": {},
         "retrieval": {},
-        "interpretation": {},
+        "interpretation": interpretation(),
         "per_project": [],
     }
     systems = ["keyword_overlap", "bm25", "relevance_without_lexicon", "relevance", "suitability"]
     if embedding_model:
         systems.append("relevance+semantic")
         report["embedding_model"] = embedding_model
-    collected: dict = {split: {name: [] for name in systems} for split in ("dev", "test")}
-    recalls: dict = {"dev": [], "test": []}
-    hits: dict = {field: [0, 0, 0] for field in ("domain", "task", "modality")}  # right, wrong, abstained
+    groups = [f"{corpus}_{split}" for corpus in corpora for split in ("dev", "test")]
+    collected: dict = {group: {name: [] for name in systems} for group in groups}
+    recalls: dict = {group: [] for group in groups}
 
     for project in data["project"]:
-        title, split = project["title"], project["split"]
+        title, split, corpus = project["title"], project["split"], project.get("corpus", "core")
+        group, records = f"{corpus}_{split}", corpora[corpus]
         grades = {item: 2 for item in project["direct"]} | {item: 1 for item in project["related"]}
+        unknown = set(grades) - {record.external_id for record in records}
+        if unknown:
+            sys.exit(f"{project['id']}: not in the catalogue: {', '.join(sorted(unknown))}")
         understood = rule_based(title)
-        for field, count in hits.items():
-            expected, value = project[field], getattr(understood, field).value
-            if expected:
-                right = value == expected or (field == "task" and expected in understood.alternative_tasks)
-                count[2 if value is None else 0 if right else 1] += 1
         relevance = [score_relevance(understood, r) for r in records]
         plain = without_lexicon(title)
         scores = {
@@ -172,40 +178,70 @@ def run(embedding_model: str | None = None) -> dict:
             scores["relevance+semantic"] = [
                 score_relevance(understood, r, s).score for r, s in zip(records, semantic, strict=True)
             ]
-        row = {"id": project["id"], "split": split, "title": title}
+        row = {"id": project["id"], "set": group, "title": title}
         for name in systems:
             order = ranked(scores[name], records)
             result = metrics(order, grades)
-            collected[split][name].append(result)
+            collected[group][name].append(result)
             row[name] = round(result["ndcg@10"], 3)
             if name == "suitability":
                 row["top"] = [f"{item}:{grades.get(item, 0)}" for item in order[:5]]
-        found = asyncio.run(retrieval(title, 25))
+        found = asyncio.run(retrieval(title, 25, corpus))
         recall = len(set(found) & set(grades)) / len(grades)
-        recalls[split].append(recall)
+        recalls[group].append(recall)
         row["retrieval_recall"] = round(recall, 3)
         row["retrieved"] = len(found)
         report["per_project"].append(row)
 
-    for split in ("dev", "test"):
-        report["ranking"][split] = {
+    for group in groups:
+        report["ranking"][group] = {
             name: average(rows) | {"ndcg@10_ci95": interval([r["ndcg@10"] for r in rows])}
-            for name, rows in collected[split].items()
+            for name, rows in collected[group].items()
         }
-        report["retrieval"][split] = {
-            "recall_of_candidates": round(math.fsum(recalls[split]) / len(recalls[split]), 4),
-            "ci95": interval(recalls[split]),
-        }
-    for field, (right, wrong, abstained) in hits.items():
-        report["interpretation"][field] = {
-            "correct": right,
-            "wrong": wrong,
-            "left_unknown": abstained,
-            "accuracy": round(right / (right + wrong + abstained), 4),
+        report["retrieval"][group] = {
+            "recall_of_candidates": round(math.fsum(recalls[group]) / len(recalls[group]), 4),
+            "ci95": interval(recalls[group]),
         }
     report["duplicates"] = duplicates()
-    report["metadata_completeness"] = completeness(records)
+    report["metadata_completeness"] = completeness(everything)
     return report
+
+
+def interpretation() -> dict:
+    """Share of titles read correctly, for the titles used while writing the rules and for the others."""
+    titles = tomllib.loads((HERE / "interpretation.toml").read_text(encoding="utf-8"))["title"]
+    out: dict = {}
+    for split in ("dev", "test"):
+        fields: dict = {}
+        for field in ("domain", "task", "modality", "place"):
+            right = wrong = unknown = 0
+            for item in titles:
+                if item["split"] != split or not item[field]:
+                    continue
+                if field == "place":
+                    value = understood_place(item["text"])
+                    accepted = [item["place"]]
+                else:
+                    value, accepted = getattr(rule_based(item["text"]), field).value, item[field]
+                if value in accepted:
+                    right += 1
+                elif value in (None, "none"):
+                    unknown += 1
+                else:
+                    wrong += 1
+            total = right + wrong + unknown
+            fields[field] = {
+                "correct": right,
+                "wrong": wrong,
+                "left_unknown": unknown,
+                "accuracy": round(right / total, 4),
+            }
+        out[split] = fields
+    return out
+
+
+def understood_place(title: str) -> str:
+    return rule_based(title).geography.value or "none"
 
 
 def duplicates() -> dict:
@@ -241,24 +277,28 @@ def completeness(records: list[DatasetRecord]) -> dict[str, float]:
 
 
 def show(report: dict) -> None:
-    print(
-        f"{report['projects']} projects, {report['corpus_size']} datasets, labels {report['label_status']}\n"
-    )
-    for split in ("dev", "test"):
-        print(f"RANKING ({split})".ljust(29) + "P@5   (max)  R@10  MRR   nDCG@10  95% interval")
-        for name, row in report["ranking"][split].items():
+    print(f"{report['projects']} projects, labels {report['label_status']}\n")
+    for group, rows in report["ranking"].items():
+        corpus, split = group.split("_")
+        size = report["corpus_size"][corpus]
+        print(
+            f"RANKING {split}, {size} datasets".ljust(29) + "P@5   (max)  R@10  MRR   nDCG@10  95% interval"
+        )
+        for name, row in rows.items():
             low, high = row["ndcg@10_ci95"]
             print(
                 f"  {name:26} {row['precision@5']:.3f} {row['precision@5_ceiling']:.3f}  "
                 f"{row['recall@10']:.3f} {row['mrr']:.3f}  {row['ndcg@10']:.3f}    {low:.3f} to {high:.3f}"
             )
-        got = report["retrieval"][split]
+        got = report["retrieval"][group]
         print(f"  retrieval: {got['recall_of_candidates']:.3f} of relevant datasets reached the ranker\n")
-    print("INTERPRETATION")
-    for field, row in report["interpretation"].items():
-        print(
-            f"  {field:9} {row['accuracy']:.1%} correct, {row['wrong']} wrong, {row['left_unknown']} unknown"
-        )
+    for split, fields in report["interpretation"].items():
+        print(f"INTERPRETATION {split}")
+        for field, row in fields.items():
+            print(
+                f"  {field:9} {row['accuracy']:.1%} correct, {row['wrong']} wrong, "
+                f"{row['left_unknown']} unknown"
+            )
     d = report["duplicates"]
     print(
         f"\nDUPLICATES  precision {d['precision']}, recall {d['recall']} on {d['pairs']} pairs"

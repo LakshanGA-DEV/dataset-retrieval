@@ -61,6 +61,7 @@ class Settings(BaseSettings):
         "zenodo.org",
         "api.worldbank.org",
         "raw.githubusercontent.com",
+        "media.githubusercontent.com",
         ".gov",
     ]
 

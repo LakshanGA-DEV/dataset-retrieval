@@ -452,3 +452,298 @@ task = ""
 modality = "multimodal"
 direct = ["tfds/coco_captions"]
 related = ["tfds/wit", "tfds/wit_kaggle", "tfds/laion400m", "tfds/ai2dcaption", "tfds/webvid", "tfds/gref", "tfds/ref_coco"]
+
+# ---------------------------------------------------------------------------------------------
+# Second set. These projects are judged against the whole catalogue, including PMLB, torchvision,
+# torchaudio and PyTorch Geometric. The projects above keep their original corpus of 377 datasets
+# (TensorFlow Datasets, scikit-learn, statsmodels and Vega), so their results stay comparable.
+# Candidates were pooled from BM25, the ranker and keyword searches, and labelled before the ranker
+# was changed.
+
+[[project]]
+id = "q01"
+split = "dev"
+corpus = "full"
+title = "Predicting Customer Churn for a Telecom Company"
+direct = ["pmlb/churn"]
+related = []
+
+[[project]]
+id = "q02"
+split = "dev"
+corpus = "full"
+title = "Heart Disease Prediction using Logistic Regression"
+direct = ["pmlb/heart_disease_cleveland", "pmlb/heart_disease_hungarian", "pmlb/heart_disease_va_long_beach", "pmlb/heart_disease_zurich", "pmlb/saheart"]
+related = ["statsmodels/heart"]
+
+[[project]]
+id = "q03"
+split = "dev"
+corpus = "full"
+title = "Credit Approval Prediction"
+direct = ["pmlb/credit_approval_australia", "pmlb/credit_approval_germany", "tfds/german_credit_numeric", "pmlb/analcatdata_creditscore"]
+related = ["statsmodels/ccard"]
+
+[[project]]
+id = "q04"
+split = "dev"
+corpus = "full"
+title = "Analysis of Fatal Road Accidents"
+direct = ["pmlb/fars"]
+related = ["pmlb/485_analcatdata_vehicle"]
+
+[[project]]
+id = "q05"
+split = "dev"
+corpus = "full"
+title = "Anti-Money Laundering in Bitcoin Transactions"
+direct = ["torch_geometric/EllipticBitcoinDataset", "torch_geometric/EllipticBitcoinTemporalDataset"]
+related = ["torch_geometric/BitcoinOTC", "torch_geometric/DGraphFin"]
+
+[[project]]
+id = "q06"
+split = "dev"
+corpus = "full"
+title = "Citation Network Node Classification"
+direct = ["torch_geometric/CitationFull", "torch_geometric/Planetoid", "torch_geometric/OGB_MAG"]
+related = ["torch_geometric/Coauthor"]
+
+[[project]]
+id = "q07"
+split = "dev"
+corpus = "full"
+title = "Mushroom Edibility Classification"
+direct = ["pmlb/mushroom", "pmlb/agaricus_lepiota"]
+related = []
+
+[[project]]
+id = "q08"
+split = "dev"
+corpus = "full"
+title = "Human Action Recognition in Videos"
+direct = ["torchvision/Kinetics", "torchvision/HMDB51", "torchvision/UCF101"]
+related = []
+
+[[project]]
+id = "q09"
+split = "dev"
+corpus = "full"
+title = "Air Pollution Effects on Mortality"
+direct = ["pmlb/542_pollution", "pmlb/666_rmftsa_ladata"]
+related = ["pmlb/522_pm10", "pmlb/547_no2"]
+
+[[project]]
+id = "q10"
+split = "dev"
+corpus = "full"
+title = "Income Prediction from Census Data"
+direct = ["pmlb/adult"]
+related = []
+
+[[project]]
+id = "q11"
+split = "dev"
+corpus = "full"
+title = "Handwritten Letter Recognition"
+direct = ["tfds/binary_alpha_digits"]
+related = ["pmlb/letter", "tfds/omniglot", "tfds/cmaterdb", "sklearn/digits", "pmlb/mfeat_pixel", "tfds/mnist_corrupted", "tfds/binarized_mnist"]
+
+[[project]]
+id = "q12"
+split = "dev"
+corpus = "full"
+title = "Speaker Identification from Voice"
+direct = ["torchaudio/VoxCeleb1Identification", "tfds/voxceleb", "torchaudio/VoxCeleb1Verification"]
+related = ["tfds/vctk", "tfds/libritts", "tfds/librispeech", "tfds/accentdb", "tfds/spoken_digit", "torchaudio/DR_VCTK"]
+
+[[project]]
+id = "q13"
+split = "test"
+corpus = "full"
+title = "Breast Cancer Classification with Support Vector Machines"
+direct = ["sklearn/breast_cancer", "pmlb/breast_cancer_wisconsin_original", "pmlb/breast_cancer_wisconsin_diagnostic", "tfds/cbis_ddsm"]
+related = ["torch_geometric/BrcaTcga", "statsmodels/cancer", "tfds/patch_camelyon", "torchvision/PCAM", "pmlb/haberman"]
+
+[[project]]
+id = "q14"
+split = "test"
+corpus = "full"
+title = "Traffic Sign Recognition for Autonomous Vehicles"
+direct = ["torchvision/GTSRB"]
+related = []
+
+[[project]]
+id = "q15"
+split = "test"
+corpus = "full"
+title = "Wine Quality Analysis"
+direct = ["tfds/wine_quality", "pmlb/wine_quality_red", "pmlb/wine_quality_white"]
+related = ["sklearn/wine_data"]
+
+[[project]]
+id = "q16"
+split = "test"
+corpus = "full"
+title = "Skin Disease Diagnosis from Clinical Features"
+direct = ["pmlb/dermatology"]
+related = []
+
+[[project]]
+id = "q17"
+split = "test"
+corpus = "full"
+title = "Molecular Property Prediction with Graph Neural Networks"
+direct = ["torch_geometric/AQSOL", "torch_geometric/MoleculeNet", "torch_geometric/PCQM4Mv2", "torch_geometric/QM9", "torch_geometric/QM7b", "torch_geometric/ZINC", "tfds/ogbg_molpcba", "tfds/qm9", "tfds/cardiotox"]
+related = ["torch_geometric/MoleculeGPTDataset", "torch_geometric/GitMolDataset", "torch_geometric/InstructMolDataset", "torch_geometric/HydroNet", "torch_geometric/MD17", "torch_geometric/TUDataset", "torch_geometric/OMDB"]
+
+[[project]]
+id = "q18"
+split = "test"
+corpus = "full"
+title = "Liver Disease Prediction"
+direct = ["pmlb/bupa"]
+related = ["pmlb/hepatitis"]
+
+[[project]]
+id = "q19"
+split = "test"
+corpus = "full"
+title = "Penguin Species Classification"
+direct = ["pmlb/penguins", "tfds/penguins"]
+related = []
+
+[[project]]
+id = "q20"
+split = "test"
+corpus = "full"
+title = "Food Image Classification"
+direct = ["torchvision/Food101", "tfds/food101"]
+related = []
+
+[[project]]
+id = "q21"
+split = "test"
+corpus = "full"
+title = "Detecting Communities in Social Networks"
+direct = ["torch_geometric/KarateClub", "torch_geometric/EmailEUCore"]
+related = ["torch_geometric/GemsecDeezer", "torch_geometric/LastFMAsia", "torch_geometric/DeezerEurope", "torch_geometric/FacebookPagePage", "torch_geometric/Reddit", "torch_geometric/Reddit2", "torch_geometric/PolBlogs", "torch_geometric/GitHub", "torch_geometric/Twitch"]
+
+[[project]]
+id = "q22"
+split = "test"
+corpus = "full"
+title = "Malware Detection using Function Call Graphs"
+direct = ["torch_geometric/MalNetTiny"]
+related = []
+
+[[project]]
+id = "q23"
+split = "test"
+corpus = "full"
+title = "Movie Rating Prediction with Graph Neural Networks"
+direct = ["torch_geometric/MovieLens", "torch_geometric/MovieLens100K", "torch_geometric/MovieLens1M", "torch_geometric/IGMCDataset"]
+related = ["tfds/movielens", "torch_geometric/IMDB"]
+
+[[project]]
+id = "q24"
+split = "test"
+corpus = "full"
+title = "Fuel Efficiency Prediction of Cars"
+direct = ["vega/cars", "pmlb/cars"]
+related = ["pmlb/auto_insurance_price", "pmlb/auto_insurance_losses"]
+
+[[project]]
+id = "q25"
+split = "test"
+corpus = "full"
+title = "Election Result Analysis by County"
+direct = ["pmlb/527_analcatdata_election2000"]
+related = ["statsmodels/anes96", "torch_geometric/PolBlogs"]
+
+[[project]]
+id = "q26"
+split = "test"
+corpus = "full"
+title = "Bankruptcy Prediction for Companies"
+direct = ["pmlb/analcatdata_bankruptcy"]
+related = []
+
+[[project]]
+id = "q27"
+split = "test"
+corpus = "full"
+title = "Stereo Depth Estimation"
+direct = ["torchvision/Kitti2012Stereo", "torchvision/Kitti2015Stereo", "torchvision/Middlebury2014Stereo", "torchvision/CarlaStereo", "torchvision/CREStereo", "torchvision/SceneFlowStereo"]
+related = ["tfds/nyu_depth_v2", "tfds/kitti"]
+
+[[project]]
+id = "q28"
+split = "test"
+corpus = "full"
+title = "Protein Interaction Prediction"
+direct = ["torch_geometric/PPI"]
+related = ["tfds/protein_net", "torch_geometric/ProteinMPNNDataset"]
+
+[[project]]
+id = "q29"
+split = "test"
+corpus = "full"
+title = "Body Fat Estimation from Body Measurements"
+direct = ["pmlb/560_bodyfat"]
+related = []
+
+[[project]]
+id = "q30"
+split = "test"
+corpus = "full"
+title = "Predicting Survival after Breast Cancer Surgery"
+direct = ["pmlb/haberman"]
+related = ["torch_geometric/BrcaTcga", "statsmodels/cancer"]
+
+[[project]]
+id = "q31"
+split = "test"
+corpus = "full"
+title = "Soybean Disease Diagnosis"
+direct = ["pmlb/soybean"]
+related = ["tfds/plant_village", "tfds/beans", "tfds/plant_leaves", "tfds/cassava", "tfds/citrus"]
+
+[[project]]
+id = "q32"
+split = "test"
+corpus = "full"
+title = "Predicting Contraceptive Use from Survey Data"
+direct = ["pmlb/contraceptive_method"]
+related = []
+
+[[project]]
+id = "q33"
+split = "test"
+corpus = "full"
+title = "Sign Language Recognition"
+direct = ["pmlb/movement_libras"]
+related = []
+
+[[project]]
+id = "q34"
+split = "test"
+corpus = "full"
+title = "Image Segmentation of Street Scenes"
+direct = ["tfds/cityscapes"]
+related = ["tfds/kitti", "tfds/lost_and_found"]
+
+[[project]]
+id = "q35"
+split = "test"
+corpus = "full"
+title = "Teaching Evaluation Analysis"
+direct = ["pmlb/tae"]
+related = []
+
+[[project]]
+id = "q36"
+split = "test"
+corpus = "full"
+title = "Wind Speed Forecasting"
+direct = ["pmlb/503_wind", "tfds/ble_wind_field"]
+related = ["vega/seattle-weather"]
