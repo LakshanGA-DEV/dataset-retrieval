@@ -30,6 +30,7 @@ def main() -> int:
             "level": "full" if table.complete else "partial",
             "format": table.format,
             "member": table.member,
+            "reading": table.reading,
             "warnings": table.warnings,
             # The true record count is only claimed when the whole file was read or states it.
             "verified_rows": table.total_rows,

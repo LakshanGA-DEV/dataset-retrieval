@@ -39,10 +39,16 @@ export function Relationships({ profile }: { profile: Profile }) {
   );
 }
 
+/** Notes that need more than the name of the issue. */
+const NOTES: Record<string, string> = {
+  grouped_digits: "digits grouped as in 1,500", numbers_with_units: "values with a currency or percent sign", decimal_comma: "decimal commas as in 1,5",
+};
+
 function ColumnCard({ column, rows }: { column: Column; rows: number }) {
   const stats = column.stats;
   const gaps = Object.entries(column.placeholders ?? {});
-  const issues = column.issues.filter((issue) => issue !== "hidden_gaps" && issue !== "possible_code_for_unknown");
+  const issues = column.issues.filter((issue) => issue !== "hidden_gaps" && issue !== "possible_code_for_unknown")
+    .map((issue) => NOTES[issue] ?? words(issue));
   return (
     <article className="column"><header><h4>{column.name}</h4><span className="tag">{words(column.type)}</span></header>
       <p className="muted">{column.missing ? `${number(column.missing)} missing (${percent(column.missing_share, 1)})` : "No missing values"}, {number(column.unique)} unique{column.outliers ? `, ${number(column.outliers)} outliers (IQR rule)` : ""}</p>
@@ -51,7 +57,7 @@ function ColumnCard({ column, rows }: { column: Column; rows: number }) {
       {stats?.mean !== undefined && <p className="column__stats">mean {figure(stats.mean)}, median {figure(stats.median)}, sd {figure(stats.std)}</p>}
       {gaps.length > 0 && <p className="column__issues">{gaps.map(([mark, count]) => `“${mark}” stands for a missing value in ${number(count)} rows`).join(", ")}</p>}
       {column.code_for_unknown !== undefined && <p className="column__issues">{figure(column.code_for_unknown)} may be a code for “unknown”</p>}
-      {issues.length > 0 && <p className="column__issues">{issues.map(words).join(", ")}</p>}
+      {issues.length > 0 && <p className="column__issues">{issues.join(", ")}</p>}
     </article>
   );
 }

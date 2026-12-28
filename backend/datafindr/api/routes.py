@@ -30,7 +30,7 @@ from ..models import (
     Workspace,
     now,
 )
-from ..notebook import starter_notebook
+from ..notebook import file_notebook, starter_notebook
 from ..pipeline import reweigh
 from ..queries import build_queries
 from ..schemas import DatasetRecord, Refinement, SearchRequest, Understanding, Weights, check_weights
@@ -174,6 +174,7 @@ async def check_file(
         project = await understand(SearchRequest(title=wanted), app.settings)
     score, reasons = quality_from_profile(result.profile)
     return {
+        "notebook": file_notebook(result.file.name, project, result.profile),
         "profile": result.profile
         | {
             "file_name": result.file.name,
@@ -485,7 +486,7 @@ def _detail(
         "rank": rec.rank if rec else None,
         "search": {"id": search.id, "title": search.title} if search and rec else None,
         "job": views.job_view(views.latest_job(session, "inspect", dataset.id)),
-        "loading_code": loading_code(record),
+        "loading_code": loading_code(record, views.profile_view(dataset.profile)),
         "inspectable": _inspectable(record, app),
     }
 
@@ -562,7 +563,7 @@ def dataset_notebook(
             DatasetRecord.model_validate(row.record),
             app.registry.label(row.provider),
             project,
-            row.profile.profile if row.profile else None,
+            views.profile_view(row.profile),
             (rec.explanation or {}).get("models") if rec else None,
         )
         name = row.name

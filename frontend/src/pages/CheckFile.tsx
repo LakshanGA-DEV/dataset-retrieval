@@ -1,4 +1,4 @@
-import { CircleAlert, FileCheck2, FileUp, LoaderCircle } from "lucide-react";
+import { CircleAlert, FileCheck2, FileUp, LoaderCircle, NotebookPen } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { api, type FileCheck } from "../api";
 import { Quality } from "../components/quality";
@@ -7,6 +7,12 @@ import { bytes, plural } from "../format";
 import { useShared, useTitle } from "../state";
 
 const ACCEPT = ".csv,.tsv,.txt,.data,.json,.jsonl,.ndjson,.parquet,.xlsx,.arff,.zip,.gz";
+
+const saveNotebook = (text: string, name: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/x-ipynb+json" }));
+  Object.assign(document.createElement("a"), { href: url, download: `${name.replace(/\.[^.]*$/, "")}-starter.ipynb` }).click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 /** The same inspection as for published datasets, for a table the visitor already has. */
 export default function CheckFile() {
@@ -61,6 +67,11 @@ export default function CheckFile() {
               {result.expected.length > 0 && <p>{plural(result.recognised.length, "column")} of the {result.expected.length} a project like yours usually needs
                 {result.recognised.length > 0 ? `: ${result.recognised.join(", ")}.` : "."}</p>}
             </section>
+          )}
+          {result?.notebook && (
+            <section className="panel panel--plain"><h2>Start working</h2>
+              <p>A Jupyter notebook that loads this file the right way, cleans it, splits it safely and trains a first baseline.</p>
+              <button type="button" className="button button--quiet own-file__notebook" onClick={() => saveNotebook(result.notebook!, result.profile.file_name)}><NotebookPen size={17} aria-hidden="true" />Starter notebook</button></section>
           )}
           <section className="panel panel--plain"><h2>What happens to your file</h2>
             <p>It is read once on this server, in a separate process with strict limits, and then deleted. Nothing about it is stored or shared.</p>

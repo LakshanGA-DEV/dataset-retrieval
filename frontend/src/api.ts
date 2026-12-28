@@ -90,7 +90,8 @@ export interface Profile {
 }
 export interface Preparation { step: string; why: string }
 export interface FileCheck {
-  profile: Profile; quality: number; reasons: string[]; preprocessing: Preparation[]; expected: string[]; recognised: string[];
+  /** A Jupyter notebook as text, or null for pictures. */
+  notebook: string | null; profile: Profile; quality: number; reasons: string[]; preprocessing: Preparation[]; expected: string[]; recognised: string[];
 }
 export interface DatasetView {
   dataset: DatasetDetail; profile: Profile | null; evaluation: Evaluation | null; explanation: Explanation | null;

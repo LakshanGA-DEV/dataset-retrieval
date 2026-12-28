@@ -75,6 +75,11 @@ test("your own file is checked for gaps, leaks and repeats", async ({ page }) =>
   await expect(page.locator(".column", { hasText: "deck" })).toContainText("“?” stands for a missing value in 150 rows");
   await expect(page.locator(".steps")).toContainText("Turn hidden gaps into missing values");
   await accessible(page);
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Starter notebook" }).click();
+  const own = await saved;
+  expect(own.suggestedFilename()).toBe("passengers-starter.ipynb");
+  expect(readFileSync(await own.path(), "utf8")).toContain("passengers.csv");
 
   await page.locator('input[type="file"]').setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) });
   await page.getByRole("button", { name: "Check this file" }).click();

@@ -70,10 +70,15 @@ def _kind(series: pd.Series, present: pd.Series) -> tuple[str, pd.Series, list[s
     if not sample.map(lambda v: isinstance(v, (str, int, float, bool))).all():
         return "nested", present, issues
     text = present.astype(str).str.strip()
-    numbers, decimal_comma = to_numbers(text)
+    found = to_numbers(text)
+    numbers = found.values
     share = float(numbers.notna().mean())
     if share == 1:
-        issues.append("decimal_comma" if decimal_comma else "numbers_as_text")
+        issues.append("decimal_comma" if found.comma == "decimal" else "numbers_as_text")
+        if found.comma == "grouped":
+            issues.append("grouped_digits")
+        if found.unit:
+            issues.append("numbers_with_units")
         return "integer" if bool((numbers % 1 == 0).all()) else "float", numbers, issues
     if 0.5 <= share < 1:
         issues.append("mixed_types")
@@ -147,7 +152,7 @@ def profile_column(name: str, series: pd.Series) -> dict[str, Any]:
         issues.append("constant")
     if placeholders:
         issues.append("hidden_gaps")
-        if "numbers_as_text" in issues:
+        if "numbers_as_text" in issues and not {"grouped_digits", "numbers_with_units"} & set(issues):
             issues.remove("numbers_as_text")  # the marks are the only reason why it is text
     if missing / max(len(series), 1) > 0.4 and "empty" not in issues:
         issues.append("mostly_missing" if missing / len(series) > 0.7 else "many_missing")

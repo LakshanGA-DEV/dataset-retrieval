@@ -326,14 +326,18 @@ def test_the_number_of_strong_matches_follows_an_inspection(client, finished):
     ("values", "expected", "issue"),
     [
         (["1,5", "2,25", "10,0"], [1.5, 2.25, 10.0], "decimal_comma"),
-        (["1,500", "2", "12,34,567"], [1500, 2, 1234567], "numbers_as_text"),
-        (["1,234,567.5", "3.5"], [1234567.5, 3.5], "numbers_as_text"),
+        (["1,500", "2", "12,34,567"], [1500, 2, 1234567], "grouped_digits"),
+        (["1,234,567.5", "3.5"], [1234567.5, 3.5], "grouped_digits"),
+        (["$1,200.50", "$3", "-$7"], [1200.5, 3, -7], "numbers_with_units"),
+        (["₹12,34,567", "₹500"], [1234567, 500], "numbers_with_units"),
+        (["45%", "7.5 %"], [45, 7.5], "numbers_with_units"),
+        (["12 €", "1,5 €"], [12, 1.5], "decimal_comma"),
         (["-0,125", "1,500"], [-0.125, 1.5], "decimal_comma"),
     ],
 )
 def test_commas_in_numbers(values, expected, issue):
     column = profile_column("x", pd.Series(values * 5))
-    assert column["issues"] == [issue]
+    assert issue in column["issues"]
     assert column["stats"]["max"] == max(expected) and column["stats"]["min"] == min(expected)
 
 

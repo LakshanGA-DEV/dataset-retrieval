@@ -9,7 +9,7 @@ from typing import Any
 
 from .intelligence.explain import GIVES_AWAY, related_columns, target_column
 from .schemas import DatasetRecord, Understanding
-from .snippets import loading_code
+from .snippets import file_code, loading_code
 
 # How to get one table from what each library returns. Sources that are missing here return pictures,
 # sound, graphs or text collections, for which a single table makes no sense.
@@ -22,6 +22,9 @@ _AS_FRAME = {
     "scikit-learn:openml": "frame = dataset.frame",
     "Hugging Face datasets": "frame = next(iter(dataset.values())).to_pandas()",
 }
+
+
+WRITTEN_NUMBERS = {"numbers_as_text", "decimal_comma", "grouped_digits", "numbers_with_units"}
 
 
 def _lines(text: str) -> list[str]:
@@ -50,9 +53,11 @@ def _plain(value: Any) -> str:
     return " ".join(text.split())
 
 
-def _loader(record: DatasetRecord, inspected: bool) -> tuple[dict[str, str], str | None] | None:
-    examples = loading_code(record)
-    if inspected:
+def _loader(
+    record: DatasetRecord, profile: dict[str, Any] | None
+) -> tuple[dict[str, str], str | None] | None:
+    examples = loading_code(record, profile)
+    if profile is not None:
         # Column names and gaps are known for the file, which can differ from what the library returns.
         examples.sort(key=lambda example: example["title"] != "pandas")
     for example in examples:
@@ -87,12 +92,18 @@ def _cleaning(profile: dict[str, Any] | None) -> str:
             lines.append(
                 f"frame[{name}] = frame[{name}].mask(frame[{name}].astype(str).str.strip().isin({wanted}))"
             )
-            if column["type"] in {"integer", "float"} and "decimal_comma" not in column["issues"]:
-                lines.append(f'frame[{name}] = pd.to_numeric(frame[{name}], errors="coerce")')
-        if "decimal_comma" in column["issues"]:
-            lines.append(
-                f'frame[{name}] = pd.to_numeric(frame[{name}].astype(str).str.replace(",", "."), errors="coerce")'
-            )
+        issues = set(column["issues"])
+        if column["type"] in {"integer", "float"} and (marks or issues & WRITTEN_NUMBERS):
+            values = f"frame[{name}]"
+            if issues & {"decimal_comma", "grouped_digits", "numbers_with_units"}:
+                values += ".astype(str)"
+            if "numbers_with_units" in issues:
+                values += '.str.replace(r"[^0-9.,+-]", "", regex=True)'
+            if "decimal_comma" in issues:
+                values += '.str.replace(",", ".")'
+            elif "grouped_digits" in issues:
+                values += '.str.replace(",", "")'
+            lines.append(f'frame[{name}] = pd.to_numeric({values}, errors="coerce")')
         if (code := column.get("code_for_unknown")) is not None:
             lines.append(
                 f"# {name} repeats {code:g}, which may mean “unknown”. Check the documentation, then use:"
@@ -102,7 +113,7 @@ def _cleaning(profile: dict[str, Any] | None) -> str:
 
 
 def _table_cells(
-    record: DatasetRecord, project: Understanding | None, profile: dict[str, Any] | None
+    declared: str | None, project: Understanding | None, profile: dict[str, Any] | None
 ) -> list[dict[str, Any]]:
     cells = [
         _text("## Look at the data"),
@@ -115,13 +126,15 @@ def _table_cells(
     cleaning = _cleaning(profile)
     if cleaning:
         cells += [
-            _text("## Turn hidden gaps into missing values\n\nFound when DataFindr inspected the file."),
+            _text(
+                "## Clean what the inspection found\n\nHidden gaps become missing values, and numbers written as text become numbers."
+            ),
             _code(cleaning),
         ]
     task = str(project.task.value) if project and project.task.value else None
-    target = target_column(project, profile, record.target) if profile else None
-    if target is None and record.target and "," not in record.target:
-        target = record.target
+    target = target_column(project, profile, declared) if profile else None
+    if target is None and not profile and declared and "," not in declared:
+        target = declared
     if task == "clustering":
         return [*cells, *_clusters()]
     if task not in {None, "classification", "regression", "anomaly_detection", "forecasting"}:
@@ -150,7 +163,17 @@ def _table_cells(
     if task == "forecasting":
         dates = [c for c in (profile or {}).get("columns", []) if c["type"] == "datetime"]
         return [*cells, *_forecast(dates[0]["name"] if dates else None)]
-    return [*cells, *_model(task)]
+    known = next((c for c in (profile or {}).get("columns", []) if c["name"] == target), None)
+    return [*cells, *_model(_fitting_task(task, known))]
+
+
+def _fitting_task(task: str | None, target: dict[str, Any] | None) -> str | None:
+    """The measured target wins over the wording of the project: a price cannot be a class."""
+    if not target or target["unique"] < 2:
+        return task
+    if target["type"] in {"categorical", "boolean", "text"}:
+        return "classification"
+    return "regression" if target["type"] == "float" and target["unique"] > 20 else task
 
 
 def _model(task: str | None) -> list[dict[str, Any]]:
@@ -179,6 +202,8 @@ def _model(task: str | None) -> list[dict[str, Any]]:
             f"{decide}\n"
             "rows = frame.dropna(subset=[target]).drop_duplicates()\n"
             "X, y = rows.drop(columns=[target]), rows[target]\n"
+            'for name in X.select_dtypes(exclude=["number", "bool"]):\n'
+            "    X[name] = X[name].astype(str).where(X[name].notna())  # one type per column\n"
             "enough = classes and y.value_counts().min() >= 2\n"
             "X_train, X_test, y_train, y_test = train_test_split(\n"
             "    X, y, test_size=0.2, random_state=0, stratify=y if enough else None\n"
@@ -254,45 +279,19 @@ def _clusters() -> list[dict[str, Any]]:
             "from sklearn.cluster import KMeans\n"
             "from sklearn.metrics import silhouette_score\n"
             "from sklearn.preprocessing import StandardScaler\n\n"
-            'numbers = StandardScaler().fit_transform(frame.select_dtypes("number").dropna())\n'
-            "for groups in range(2, 8):\n"
+            "# Numbers, and categories with few values as yes/no columns. Gaps take the middle value.\n"
+            "used = [c for c in frame if pd.api.types.is_numeric_dtype(frame[c]) or frame[c].nunique() <= 20]\n"
+            "table = pd.get_dummies(frame[used]).astype(float)\n"
+            'table = table.fillna(table.median()).dropna(axis="columns", how="all")\n'
+            "numbers = StandardScaler().fit_transform(table)\n"
+            "for groups in range(2, min(8, len(numbers))):\n"
             "    labels = KMeans(groups, n_init=10, random_state=0).fit_predict(numbers)\n"
             "    print(groups, round(silhouette_score(numbers, labels, sample_size=min(2000, len(numbers)), random_state=0), 3))"
         ),
     ]
 
 
-def starter_notebook(
-    record: DatasetRecord,
-    label: str,
-    project: Understanding | None = None,
-    profile: dict[str, Any] | None = None,
-    models: list[dict[str, str]] | None = None,
-) -> str | None:
-    """The notebook as JSON, or None when no loading code is known for the dataset."""
-    loader = _loader(record, profile is not None)
-    if loader is None:
-        return None
-    example, as_frame = loader
-    tabular = as_frame is not None and not (
-        record.modalities and not {"tabular", "time_series", "geospatial"} & set(record.modalities)
-    )
-    packages = example["install"].removeprefix("pip install ").split()
-    if tabular:
-        packages += [p for p in ("pandas", "scikit-learn") if p not in packages]
-    cells = [
-        _text(_header(record, label)),
-        _code(f"%pip install -q {' '.join(packages)}"),
-        _text("## Load"),
-        _code(example["code"] + (f"\n\n{as_frame}" if tabular and as_frame else "")),
-    ]
-    if tabular:
-        cells += _table_cells(record, project, profile)
-    if models:
-        ideas = "\n".join(f"- **{_plain(m['model'])}**: {_plain(m['why'])}" for m in models)
-        cells.append(_text(f"## Worth trying next\n\n{ideas}"))
-    if project:
-        cells.append(_text(f"Written for the project “{_plain(project.title)}”."))
+def _book(cells: list[dict[str, Any]]) -> str:
     for number, cell in enumerate(cells):
         cell["id"] = f"cell-{number}"
     book = {
@@ -305,3 +304,64 @@ def starter_notebook(
         "nbformat_minor": 5,
     }
     return json.dumps(book, ensure_ascii=False, indent=1) + "\n"
+
+
+def _closing(project: Understanding | None, models: list[dict[str, str]] | None) -> list[dict[str, Any]]:
+    cells = []
+    if models:
+        ideas = "\n".join(f"- **{_plain(m['model'])}**: {_plain(m['why'])}" for m in models)
+        cells.append(_text(f"## Worth trying next\n\n{ideas}"))
+    if project:
+        cells.append(_text(f"Written for the project “{_plain(project.title)}”."))
+    return cells
+
+
+def _setup(install: str, tabular: bool) -> dict[str, Any]:
+    packages = install.removeprefix("pip install ").split()
+    if tabular:
+        packages += [p for p in ("pandas", "scikit-learn") if p not in packages]
+    return _code(f"%pip install -q {' '.join(packages)}")
+
+
+def starter_notebook(
+    record: DatasetRecord,
+    label: str,
+    project: Understanding | None = None,
+    profile: dict[str, Any] | None = None,
+    models: list[dict[str, str]] | None = None,
+) -> str | None:
+    """The notebook as JSON, or None when no loading code is known for the dataset."""
+    loader = _loader(record, profile)
+    if loader is None:
+        return None
+    example, as_frame = loader
+    tabular = as_frame is not None and not (
+        record.modalities and not {"tabular", "time_series", "geospatial"} & set(record.modalities)
+    )
+    cells = [
+        _text(_header(record, label)),
+        _setup(example["install"], tabular),
+        _text("## Load"),
+        _code(example["code"] + (f"\n\n{as_frame}" if tabular and as_frame else "")),
+    ]
+    if tabular:
+        cells += _table_cells(record.target, project, profile)
+    return _book([*cells, *_closing(project, models)])
+
+
+def file_notebook(name: str, project: Understanding | None, profile: dict[str, Any]) -> str | None:
+    """A notebook for a file the caller already has, to be put into the same folder. None for pictures."""
+    example = file_code(name, profile["format"], profile.get("reading") or {}, local=True)
+    if example is None:
+        return None
+    cells = [
+        _text(
+            f"# {_plain(name)}\n\nPut this notebook in the same folder as the file.\n\n"
+            "Starter notebook written by DataFindr."
+        ),
+        _setup(example["install"], True),
+        _text("## Load"),
+        _code(example["code"]),
+        *_table_cells(None, project, profile),
+    ]
+    return _book([*cells, *_closing(project, None)])

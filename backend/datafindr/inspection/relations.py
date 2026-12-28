@@ -85,7 +85,7 @@ def relations(frame: pd.DataFrame, columns: list[dict[str, Any]]) -> dict[str, A
             series = series.mask(text.isin([*marks, ""]))
         if column["type"] in {"integer", "float"}:
             if not pd.api.types.is_numeric_dtype(series):
-                series, _ = to_numbers(series)
+                series = to_numbers(series).values
             series = series.astype(float).replace([np.inf, -np.inf], np.nan)
             code = column.get("code_for_unknown")
             if code is not None:

@@ -136,6 +136,12 @@ def preprocessing(
             "Read decimal commas as decimal points",
             f'{names(commas)} write numbers like 1,5. With pandas, use decimal="," when you load the file.',
         )
+    units = [c for c in columns if "numbers_with_units" in c["issues"]]
+    if units:
+        add(
+            "Remove currency and percent signs",
+            f"{names(units)} hold values such as $1,200 or 45%.",
+        )
     if profile["duplicate_rows"]:
         add(
             "Review duplicate rows",
