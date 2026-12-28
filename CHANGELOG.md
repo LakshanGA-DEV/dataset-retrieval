@@ -1,6 +1,43 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (December 2026)
+
+More accurate in every step, and more useful once a dataset is found. Every defect below has a regression test.
+
+Added
+- Relationships between columns, with a warning when a column gives the answer away
+- A page that checks a file of your own without storing it
+- Starter notebooks for datasets and for your own files: load, clean, split and train a first baseline
+- Similar datasets on the dataset page
+- A choice of sources for each search, and "/" to jump to the title
+- 198 more datasets in the bundled catalogue: PMLB, PyTorch Geometric, torchvision and torchaudio (575 in total)
+- A second ranking test, 132 labelled titles and 40 labelled duplicate pairs
+
+Changed: accuracy
+- Titles are read with rules that know method names, abbreviations such as RL, places and many more subjects
+- Ranking gives more weight to the words of the title, and lowers datasets with the wrong type of data
+- Copies are recognised by distinctive names, and by an unusual size with the same subject
+- Scoring version `suitability-1.2`, ranking version `hybrid-1.2`
+
+Fixed: inspection
+- Gaps written as "?" or "-" counted as values, so quality was reported too high
+- "1,5" was read as 15 in files with decimal commas, and "$1,200" or "45%" as text
+- The first record was still taken as column names in some files, such as the Adult census table
+- Dates written as 20240131 were treated as ordinary numbers
+
+Fixed: results
+- Loading code ignored the separator, encoding, missing header, archive member and even the file that had been inspected
+- "Machine learning" could be read as machinery, "social media text" as finding objects in pictures, and "country" as counting
+- BibTeX split names written as "Family, Given", and a collection export could repeat a citation key
+- The number of strong matches stayed the same after an inspection changed the scores
+
+Fixed: interface
+- A new search could not be started while another one was running, and nothing said why
+- Repeating a search that was still running showed it as waiting
+- An incomplete link showed a technical message, and message pages had no main heading
+- Bars left an empty gap before their values, and long titles ran out of their card
+
+## 0.2.0
 
 A full audit of the project. Every defect below has a regression test.
 

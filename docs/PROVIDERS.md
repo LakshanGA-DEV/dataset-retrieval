@@ -14,8 +14,14 @@
 ## Verification status
 
 The adapters are tested offline: OpenML against real recorded answers, the others against answers shaped like the
-documented contract. **None of the seven remote sources has been called live yet**, because the development
-machine's network does not allow it. A service may have changed since its client package was released. To check:
+documented contract. In December 2026 the live checks were also run by hand, with keys for Kaggle and Data.gov:
+
+| Source | Live result |
+| --- | --- |
+| Hugging Face, UCI, OpenML, Zenodo, Kaggle, Data.gov | Passed |
+| World Bank | Answered, but refused a request in which one of the listed indicators was invalid, so no result came back. When that happens the adapter now asks for each indicator separately. This correction is tested offline and **has not been run live yet** |
+
+A service can change at any time. To check again:
 
 ```bash
 cd backend && uv run pytest -m live -rA
