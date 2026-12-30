@@ -36,6 +36,7 @@ def explain(
                 else (next((r for r in item.reasons if "not" in r), lead))
             )
             weaknesses.append(f"{item.label}: {detail}")
+    limits += record.notices
     for key in ("quality", "sufficiency", "schema", "access", "task", "freshness"):
         limits += by_key[key].missing
     if record.license.category == "non_commercial":

@@ -40,6 +40,7 @@ SUMMARY_FIELDS = (
     "updated_at",
     "access",
     "access_note",
+    "notices",
     "size_bytes",
     "geography",
     "time_coverage",
