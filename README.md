@@ -12,6 +12,19 @@ dataset sources, removes duplicates, and ranks what it finds with a score you ca
 
 *Every feature in pictures: [Screenshots](#screenshots).*
 
+## Landing page
+
+Open `/landing.html` in the running app. Everything on it moves and can be tried out.
+
+![DataFindr landing page](docs/images/landing-page.webp)
+
+<details>
+<summary>On a phone</summary>
+
+<img src="docs/images/landing-page-phone.webp" alt="DataFindr landing page on a phone" width="300">
+
+</details>
+
 ## Why I built it
 
 Finding a dataset usually means opening six websites, repeating the same search and guessing from a title

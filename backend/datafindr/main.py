@@ -36,6 +36,10 @@ CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; "
     "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
+# The landing page loads two typefaces from Fontshare. No other page may contact another host.
+LANDING_CSP = CSP.replace("style-src 'self'", "style-src 'self' https://api.fontshare.com").replace(
+    "font-src 'self'", "font-src 'self' https://cdn.fontshare.com"
+)
 
 
 def create_app(
@@ -178,7 +182,9 @@ def create_app(
             headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
             headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
             if request.url.path != "/api/docs":  # the interactive docs load assets from a CDN
-                headers["Content-Security-Policy"] = CSP
+                headers["Content-Security-Policy"] = (
+                    LANDING_CSP if request.url.path == "/landing.html" else CSP
+                )
             if settings.secure_cookies:
                 headers["Strict-Transport-Security"] = "max-age=31536000"
             if api:
