@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>DataFindr — Type a title. Find the data.</title>
+<meta name="description" content="DataFindr turns a project title, description, PDF or DOCX into ranked, explained, comparable datasets.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <canvas id="contours" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a class="logo" href="#top"><span class="pin" aria-hidden="true"></span>DataFindr<sup>®</sup></a>
+    <div class="links">
+      <a href="#expedition">Expedition</a>
+      <a href="#features">Features</a>
+      <a href="#inspect">Inspect</a>
+      <a href="#export">Cite &amp; export</a>
+    </div>
+    <a class="pill pill-coral" href="/" style="margin-left:auto">Start searching</a>
+  </nav>
+
+  <div class="hero-inner" id="top">
+    <div class="hero-meta">
+      <span><b>Expedition 01</b> — dataset discovery</span>
+      <span>Lat <span class="dot">●</span> your project title</span>
+      <span>Lon <span class="dot">●</span> evidence, not vibes</span>
+    </div>
+    <h1>
+      <span class="row">Type a title.</span>
+      <span class="row outline">Find the</span>
+      <span class="row">data<span class="coral">.</span></span>
+    </h1>
+    <p class="hero-sub">DataFindr reads your project title, description, PDF or DOCX, searches sources in parallel, merges duplicates, and ranks what it finds with <strong>scores it can explain</strong> — so you pick a dataset you can defend, not just download.</p>
+    <div class="hero-cta">
+      <a class="pill pill-coral" href="#expedition">Run the live expedition ↓</a>
+      <a class="pill pill-ghost" href="#features">How scoring works</a>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <span><b>4</b> ways in — title · description · PDF · DOCX</span>
+    <span><b>4</b> explained score parts</span>
+    <span><b>5</b> datasets side by side</span>
+  </div>
+  <div class="side-note" aria-hidden="true">Search — Dedupe — Explain — Compare — Cite</div>
+</header>
+
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee"><div class="marquee-track" id="marqueeTrack"></div></div>
+</div>
+
+<!-- ============ LIVE DEMO ============ -->
+<section class="demo-sec" id="expedition">
+  <div class="wrap">
+    <div class="kicker reveal"><span class="n">01</span> The expedition</div>
+    <h2 class="reveal">Watch a title<br>become a <span class="coral">shortlist.</span></h2>
+    <p class="lede reveal">Type a project title, pick a task, and run the search. Sources are queried in parallel, duplicates merge into one record, and every score below is computed live from the sample catalogue — change the weights and the ranking re-sorts itself.</p>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <h3>Live demo</h3>
+        <span class="sample-tag">Sample catalogue · computed in your browser</span>
+      </div>
+
+      <label class="field-label" for="titleInput">Your project title</label>
+      <div class="title-row">
+        <input id="titleInput" type="text" autocomplete="off" spellcheck="false"
+               value="Predicting crop yield from rainfall in Tamil Nadu">
+        <button class="pill pill-coral" id="runBtn" type="button">Search →</button>
+      </div>
+      <div class="chips" id="presetChips" role="group" aria-label="Example project titles"></div>
+
+      <div class="understood" id="understood" aria-live="polite"></div>
+
+      <span class="field-label" id="taskLabel">Task type</span>
+      <div class="seg" id="taskSeg" role="group" aria-labelledby="taskLabel"></div>
+
+      <div class="steps" id="steps" aria-hidden="true">
+        <div class="step" data-step="0">Step 01<b>Understand</b></div>
+        <div class="step" data-step="1">Step 02<b>Search in parallel</b></div>
+        <div class="step" data-step="2">Step 03<b>Deduplicate</b></div>
+        <div class="step" data-step="3">Step 04<b>Score &amp; rank</b></div>
+      </div>
+
+      <div class="sources" id="sources" aria-live="polite"></div>
+
+      <div class="weights">
+        <h4>Your call: what matters most?</h4>
+        <p>Drag the weights. Totals are a weighted average of the four parts — and a part with <b style="color:var(--sand)">no evidence is left out of the average</b>, never counted as zero. Missing is not low.</p>
+        <div class="weight-grid" id="weightGrid"></div>
+      </div>
+
+      <div class="results-head">
+        <h4>Ranked datasets</h4>
+        <span id="resultsNote">Press Search to run the expedition.</span>
+      </div>
+      <div class="results" id="results">
+        <div class="empty">No results yet.<br>The expedition starts the moment you press <b>Search</b>.</div>
+      </div>
+
+      <div class="gap-note" id="gapNote"></div>
+
+      <div class="compare" id="compareBox">
+        <h4>Side by side</h4>
+        <p class="compare-sub" id="compareSub">Comparing up to 5 datasets. Best value in each row is marked in gold.</p>
+        <div class="compare-grid" id="compareGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MANIFESTO ============ -->
+<section class="manifesto">
+  <div class="wrap">
+    <div class="kicker reveal"><span class="n">02</span> Why it exists</div>
+    <p class="big reveal">A dataset is not a <span class="hollow">download link.</span> It is a <span class="coral">decision</span> your whole project stands on.</p>
+    <p class="reveal">Most dataset hunts end with whichever result ranked first on one site, for reasons nobody can see. DataFindr shows its working: why each dataset scored what it scored, what evidence was missing, what problems hide inside the file, and where no dataset exists at all — the research gap.</p>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="kicker reveal"><span class="n">03</span> The full kit</div>
+    <h2 class="reveal">Everything between<br>title &amp; <span class="coral">training.</span></h2>
+    <p class="lede reveal">Tap a row to open it. Every capability below is part of the product — the demo above runs the first five live.</p>
+    <div class="rows" id="featureRows"></div>
+  </div>
+</section>
+
+<!-- ============ INSPECTION ============ -->
+<section class="inspect" id="inspect">
+  <div class="wrap">
+    <div class="kicker reveal"><span class="n">04</span> File inspection</div>
+    <h2 class="reveal">The problems<br>hide <span class="coral">inside.</span></h2>
+    <p class="lede reveal">A perfect title match can still be a broken file. DataFindr inspects rows, columns, missing values and duplicates — and hunts the quiet saboteurs: <span class="mono">?</span> placeholders, <span class="mono">-999</span> sentinels, decimal commas and leakage columns. Try it on this sample file.</p>
+
+    <div class="lab reveal">
+      <div class="lab-grid">
+        <div>
+          <span class="field-label" style="margin-top:0">Sample file — admissions_sample.csv</span>
+          <div id="sampleTable"></div>
+          <div class="lab-actions">
+            <button class="pill pill-ink" id="inspectBtn" type="button">Inspect the file</button>
+            <button class="pill" id="cleanBtn" type="button" style="border-color:rgba(5,42,46,.4);color:var(--ink);background:transparent" disabled>Preview cleaned</button>
+          </div>
+          <p class="lab-note" id="labNote">Nothing has been inspected yet. The file looks tidy — that is exactly the trap.</p>
+        </div>
+        <div>
+          <div class="stat-grid" id="inspectStats">
+            <div class="stat-box"><div class="v">—</div><div class="k">Rows</div></div>
+            <div class="stat-box"><div class="v">—</div><div class="k">Columns</div></div>
+            <div class="stat-box"><div class="v">—</div><div class="k">Missing cells</div></div>
+            <div class="stat-box"><div class="v">—</div><div class="k">Duplicate rows</div></div>
+          </div>
+          <div class="flags" id="inspectFlags"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat-big reveal"><div class="v">4</div><div class="k">Ways in<br>title · description · PDF · DOCX</div></div>
+      <div class="stat-big reveal"><div class="v">4</div><div class="k">Score parts, each<br>with its evidence shown</div></div>
+      <div class="stat-big reveal"><div class="v">5</div><div class="k">Datasets compared<br>side by side</div></div>
+      <div class="stat-big reveal"><div class="v">4</div><div class="k">Export formats<br>Markdown · CSV · JSON · BibTeX</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPORT ============ -->
+<section class="export" id="export">
+  <div class="wrap">
+    <div class="kicker reveal"><span class="n">05</span> Cite &amp; carry on</div>
+    <h2 class="reveal">Leave with code,<br>not just <span class="coral">a CSV.</span></h2>
+    <p class="lede reveal">The top-ranked dataset from your expedition above generates its load code, a starter-notebook outline and a BibTeX entry. The shortlist itself exports as Markdown, CSV or JSON — generated from the ranking on this page, right now.</p>
+
+    <div class="export-grid">
+      <div class="code-card reveal">
+        <div class="code-tabs" id="codeTabs" role="group" aria-label="Code type">
+          <button type="button" data-tab="load" class="on">Load code</button>
+          <button type="button" data-tab="notebook">Starter notebook</button>
+          <button type="button" data-tab="bibtex">BibTeX</button>
+        </div>
+        <pre id="codeOut"></pre>
+        <div class="lab-actions">
+          <button class="pill pill-coral" id="copyBtn" type="button">Copy</button>
+        </div>
+        <div class="toast" id="copyToast" aria-live="polite"></div>
+      </div>
+
+      <div class="dl-card reveal">
+        <h3>Export the shortlist</h3>
+        <p>Your current ranking — titles, scores, evidence and licences — as a file you can drop into a report, a spreadsheet or a script. Re-run the search or move the weights and the export follows.</p>
+        <div class="dl-btns">
+          <button class="dl-btn" type="button" data-export="md">.md<span>Markdown report</span></button>
+          <button class="dl-btn" type="button" data-export="csv">.csv<span>Spreadsheet-ready</span></button>
+          <button class="dl-btn" type="button" data-export="json">.json<span>Machine-readable</span></button>
+        </div>
+        <div class="toast" id="exportToast" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+  <div class="wrap">
+    <div class="kicker reveal"><span class="n">06</span> Your move</div>
+    <h2 class="reveal">Bring a title.<br><span class="hollow">Leave with</span><br>data<span style="color:var(--coral)">.</span></h2>
+    <p class="lede reveal">One title in. A ranked, explained, comparable shortlist out — with the gaps named and the citation ready.</p>
+    <div class="hero-cta reveal">
+      <a class="pill pill-coral" href="#expedition">Run the expedition ↑</a>
+      <a class="pill pill-ghost" href="#features">Re-read the kit</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-meta">
+    <span>DataFindr — dataset retrieval, explained</span>
+    <span>Search · Dedupe · Explain · Compare · Cite</span>
+    <span>Demo data is a labelled sample</span>
+  </div>
+  <div class="foot-word" aria-hidden="true">DataFindr<span class="coral">.</span></div>
+</footer>
+
+<script src="landing.js"></script>
+</body>
+</html>

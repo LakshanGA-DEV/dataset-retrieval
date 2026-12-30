@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A landing page at `/landing.html`, linked from the workspace menu
+
 ## 0.3.0 (December 2026)
 
 More accurate in every step, and more useful once a dataset is found. Every defect below has a regression test.

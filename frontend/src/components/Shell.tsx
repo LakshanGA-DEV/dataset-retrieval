@@ -95,6 +95,7 @@ function Account() {
             {info && <p>{plural(info.searches, "search", "searches")}, {plural(info.collections, "collection")}, {plural(info.saved, "saved dataset")}</p>}
             {config && <p className="muted">Searches are deleted after {config.search_retention_days} days. Uploaded documents are never stored.</p>}
             <a className="popover__link" href="/api/docs" target="_blank" rel="noreferrer"><Settings2 size={16} aria-hidden="true" /> API documentation</a>
+            <a className="popover__link" href="/landing.html"><Compass size={16} aria-hidden="true" /> About DataFindr</a>
             <button type="button" className="popover__link popover__link--danger" onClick={() => { close(); setConfirm(true); }}>
               <Trash2 size={16} aria-hidden="true" /> Delete all my data
             </button>
