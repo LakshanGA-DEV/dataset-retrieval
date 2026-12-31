@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./datafindr.db"
     log_level: str = "INFO"
     static_dir: Path | None = None
-    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     secure_cookies: bool = False
     # Demonstration mode swaps every remote provider for bundled fixtures and labels the whole UI.
     demo_mode: bool = False
