@@ -178,6 +178,8 @@ class DatasetRecord(BaseModel):
     size_bytes: int | None = None
     access: Access = "unverified"
     access_note: str | None = None
+    #: What to know before using this copy, for example that its publisher has corrected it since.
+    notices: list[str] = []
     missing_values: int | None = None
     has_missing_values: bool | None = None
     geography: str | None = None

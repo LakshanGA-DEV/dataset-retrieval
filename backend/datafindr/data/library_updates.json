@@ -1,0 +1,26 @@
+{
+  "vega/airports": {
+    "file": "https://raw.githubusercontent.com/vega/vega-datasets/main/data/airports.csv",
+    "note": "The publisher has changed this file since the linked copy was made. 8 of 3,376 rows have another latitude or longitude. The current file is listed too.",
+    "sha256": "caeb10d97cf2946792f7f2b4e28b692c655bb6c5f0a8e048ea3625b538266dd3"
+  },
+  "vega/crimea": {
+    "file": "https://raw.githubusercontent.com/vega/vega-datasets/main/data/crimea.json",
+    "note": "The publisher has changed this file since the linked copy was made. It has new columns army_size, and other values. The current file is listed too.",
+    "sha256": "97edd09474812cd2c433fffc066b4b3900f68e3325eb2b63c888ee494ba4762a"
+  },
+  "vega/iris": {
+    "note": "The publisher no longer offers this file. The link leads to an older copy."
+  },
+  "vega/seattle-temps": {
+    "note": "The publisher no longer offers this file. The link leads to an older copy."
+  },
+  "vega/seattle-weather": {
+    "file": "https://raw.githubusercontent.com/vega/vega-datasets/main/data/seattle-weather.csv",
+    "note": "The publisher has changed this file since the linked copy was made. 391 of 1,461 rows have another weather. The current file is listed too.",
+    "sha256": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be"
+  },
+  "vega/sf-temps": {
+    "note": "The publisher no longer offers this file. The link leads to an older copy."
+  }
+}

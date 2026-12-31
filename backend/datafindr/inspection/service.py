@@ -110,6 +110,7 @@ async def inspect_upload(name: str, data: bytes, settings: Settings) -> Inspecti
         await asyncio.to_thread(path.write_bytes, data)
         profile = await run_worker(path, clean, False, settings)
     profile["file_bytes"] = len(data)
+    profile["file_complete"] = True
     digest = hashlib.sha256(data).hexdigest()
     return Inspection(profile, DatasetFile(name=clean, url=""), digest, profile["level"])
 
@@ -135,4 +136,8 @@ async def inspect_dataset(
         report(0.65, "Reading and profiling the file")
         profile = await run_worker(fetched.path, file.name.rsplit("/", 1)[-1], fetched.truncated, settings)
     profile["file_bytes"] = fetched.size
+    # The hash identifies the file only when all of it was read.
+    profile["file_complete"] = not fetched.truncated
+    if file.url == record.files[0].url:
+        profile["warnings"] = [*record.notices, *profile["warnings"]]
     return Inspection(profile, file, fetched.sha256, profile["level"])

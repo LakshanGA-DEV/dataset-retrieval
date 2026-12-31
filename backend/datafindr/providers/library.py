@@ -18,12 +18,16 @@ from .base import Provider
 
 @lru_cache
 def load_library() -> tuple[DatasetRecord, ...]:
-    data = json.loads((PACKAGE_DIR / "data" / "library.json").read_text(encoding="utf-8"))
-    return tuple(parse(entry) for entry in data["datasets"])
+    folder = PACKAGE_DIR / "data"
+    data = json.loads((folder / "library.json").read_text(encoding="utf-8"))
+    updates = json.loads((folder / "library_updates.json").read_text(encoding="utf-8"))
+    return tuple(parse(entry, updates.get(entry["id"])) for entry in data["datasets"])
 
 
-def parse(entry: dict) -> DatasetRecord:
+def parse(entry: dict, update: dict | None = None) -> DatasetRecord:
+    """``update`` says how the linked copy differs from what its publisher offers today."""
     file = entry.get("file")
+    current = (update or {}).get("file")
     kind = format_from_name(file) if file else None
     target = entry.get("target")
     return DatasetRecord(
@@ -46,7 +50,15 @@ def parse(entry: dict) -> DatasetRecord:
         has_missing_values=entry.get("has_missing_values"),
         documentation_url=entry["url"],
         formats=[kind] if kind else [],
-        files=[DatasetFile(name=file.rsplit("/", 1)[-1], url=file, format=kind)] if file else [],
+        files=[
+            DatasetFile(name=name, url=url, format=kind)
+            for name, url in (
+                (file.rsplit("/", 1)[-1] if file else "", file),
+                (f"current/{current.rsplit('/', 1)[-1]}" if current else "", current),
+            )
+            if url
+        ],
+        notices=[update["note"]] if update else [],
         access="direct" if file else "metadata_only",
         access_note=entry.get("note") or (None if file else f"Load it with the {entry['origin']} package."),
         raw={key: entry[key] for key in ("id", "origin", "call") if key in entry},

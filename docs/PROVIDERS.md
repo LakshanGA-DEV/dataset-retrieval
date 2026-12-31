@@ -35,6 +35,9 @@ without a key. These tests are not part of CI, so automated runs never send traf
 - **OpenML** has no free-text search. Its list of active datasets is cached for a day and matched by name.
 - **World Bank** indicators are presented as one dataset each, by country and year.
 - **UCI** details are loaded for the first eight matches of a query.
+- **Open Library Catalogs** come from packages, and a package can hold an old copy. `scripts/check_library_files.py` compares
+  the links with what the publisher offers today. A changed or removed file carries a notice under *Check first*, and the
+  current file is listed next to the old one. The link that was there before stays the default.
 - **Kaggle** files need a signed-in account, so the app links to the page and does not inspect them.
 - **Data.gov.in** is a separate source from Data.gov. Its documented API reads one resource at a time and offers no
   catalogue search, so it is listed as planned and never searched.

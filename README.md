@@ -49,6 +49,7 @@ predict how accurate a model will be.
 - Lists research gaps, meaning project needs that no result meets.
 - Inspects a published file on request: rows, columns, types, missing values, duplicates and distributions. You can
   choose which file. Archives of pictures are read too: sizes, damaged files, duplicates and class balance.
+- **Warns when a catalogue links to an old copy** that the publisher has changed since, and lists the current file too.
 - Points out problems that are easy to miss: gaps written as "?" or -999, decimal commas, prices such as "$1,200", columns
   that repeat each other, and columns that give the answer away.
 - Shows which columns go together, starting with the one you want to predict.
@@ -156,6 +157,8 @@ and the Titanic passenger list.
 | ![Distribution of every column](docs/images/columns.jpg) | ![Suggested preparation, loading code and starter notebook](docs/images/prepare-and-load.jpg) |
 | **Similar datasets** | **Files and licence before a download** |
 | ![Similar datasets](docs/images/similar.jpg) | ![Files and licence before a download](docs/images/download.jpg) |
+| **An outdated copy is named, and the current file is offered** | |
+| ![An outdated copy is named, and the current file is offered](docs/images/outdated-file.jpg) | |
 
 ### Your own data
 
